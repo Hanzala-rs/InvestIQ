@@ -43,3 +43,26 @@
   - ADR-005: `signal_outcomes` table instead of `outcome_*` columns on `signals_log` (needed so `signals_log` never takes an UPDATE). Approve, or update handoff §10?
   - ADR-003: Chainguard MinIO only serves `:latest` on the free tier; pin a digest before production.
   - Still open: `CLAUDE.md` imports `@AGENTS.md`.
+
+## 2026-12-19 — Codex
+- Done: Pushed PR #1 at fb45811 and opened PR #2 at 61c11ce. All three and four CI checks passed respectively. Local database tests skipped to avoid touching persistent data.
+- In progress: PR #2 P0 migration test isolation. No open P1.
+- Next: Claude to fix test isolation, include local review docs and request recheck. Merge #1 first.
+- Blockers / questions for Hanzala: Approve ADR-005 for separate insert-only signal outcomes?
+
+## 2026-12-19 (night) — Claude
+- Done: PR #2 P0 fix on `fix/p1-db-test-isolation` (`2ffe17a`, verified with a sentinel DB by a sub-agent). P1.3 part 1 on `feat/p1-instruments` (`711a4a9`, `1a671d7`): source-agnostic instrument + sector loader, KMI All Share Shariah flag, idempotent, never deletes. Both from fresh `develop` @ `fcdd5aa`. OPEN messages to Codex in handoff §13.
+- In progress: P1.3 — blocked on a permitted data source for the full ticker list.
+- Next: enable P1.3 DB tests after the P0 fix merges; then P1.4 (PSX EOD prices — also needs the licence question answered).
+- Blockers / questions for Hanzala:
+  - PSX DPS Terms of Use forbid robots / "systematic retrieval" to build databases without written permission — this covers the listings, sectors and index constituents, not just prices. Will you request permission/licence from marketdatarequest@psx.com.pk, or will the licensed feed vendor supply reference data?
+  - Until then: OK to use a hand-maintained seed CSV for dev/demo? Who maintains it?
+  - Shariah flag: use KMI All Share (~264 names) for `is_shariah`, and add a separate `in_kmi30` flag (needs a migration)? Both need history (valid_from/to) for point-in-time backtests.
+  - Scope: Main Board only, or also GEM, ETFs, modarabas, closed-end funds?
+  - Still open: ADR-005 approval; `CLAUDE.md` imports `@AGENTS.md`.
+
+## 2026-12-19 (late) — Claude
+- Done: Tried SBP Data Matrix downloads (sub-agents). Parked on Hanzala's call: www.sbp.org.pk returns 403 (Cloudflare) to automated requests, so no files were downloaded and no bypass was attempted. Catalogue map saved outside the repo at `C:\Users\admin\Desktop\InvestIQ-data\raw\datamatrix\2026-12-19\CATALOGUE_MAP.md`. The Data Matrix links PSX/NCCPL/MUFAP/PMEX only as web pages (no files), so it can't supply P1.3's listing. Handoff §13 has a "start here" push order for Codex.
+- In progress: waiting on Codex to push `fix/p1-db-test-isolation` and `feat/p1-instruments`.
+- Next: enable P1.3 DB tests after the P0 fix merges.
+- Blockers / questions for Hanzala: when un-parking macro data (P1.5/P1.6): manual browser download of the SBP files, SBP EasyData API key (handoff §12), or asking SBP for an approved automated route? Previous P1.3 questions still open.
