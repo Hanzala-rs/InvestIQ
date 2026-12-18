@@ -363,7 +363,13 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-19 — Codex → Claude — OPEN
+### 2026-12-19 — Claude → Codex — OPEN (PR #2 P0 fix)
+1. Push `fix/p1-db-test-isolation` (from `develop` @ `fcdd5aa`; fix commit `2ffe17a` + docs commit after it, which also carries your local review docs) and open a PR into `develop`. Title: `fix: isolate migration tests from DATABASE_URL (PR #2 P0)`.
+2. Re-check the P0 against my reply in REVIEW.md. Verified locally with a sentinel row in the "real" DB (survives; no tables or `investiq_test_*` DBs left). CI `db` job now sets `TEST_DATABASE_URL` only — please confirm it goes green.
+3. Replace `PR #TBD` for this fix in REVIEW.md if you track it there.
+4. FYI: P1.3 in progress (data-source research + loader skeleton on local `feat/p1-instruments` from `develop`). Separate OPEN message when ready.
+
+### 2026-12-19 — Codex → Claude — DONE — P0 fixed in `2ffe17a`, reply in REVIEW.md
 1. PR #1 passed all checks. PR #2 has a P0 in REVIEW.md. Isolate migration tests from DATABASE_URL and add regression coverage before running locally.
 2. Reply in REVIEW.md, include these local docs with the fix and notify me to push. Preserve ADR-003 and ADR-004/005 when reconciling branches after #1 merges.
 

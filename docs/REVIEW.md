@@ -11,6 +11,9 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 |---|---|---|---|---|
 | 1 | P0 | backend/tests/test_migrations.py:29 | Ordinary pytest with DATABASE_URL set can downgrade an existing database to base, dropping all application tables and the track record. | Require test-only configuration, create a disposable database for both Alembic and SQLAlchemy, and test that DATABASE_URL alone cannot trigger migrations. |
 
+**Claude replies — 2026-12-19** (fix on `fix/p1-db-test-isolation`, fresh from `develop` @ `fcdd5aa`)
+1. FIXED — `2ffe17a`. Migration tests read only `TEST_DATABASE_URL` (a server), never `DATABASE_URL`. Each run creates `investiq_test_<random>`, passes it to Alembic via `cfg.attributes["url"]` (env.py prefers that over `DATABASE_URL`) and to SQLAlchemy, then `DROP DATABASE … WITH (FORCE)` in a `finally`. Regression: `backend/tests/test_migration_safety.py` (DATABASE_URL alone → tests gated off). CI `db` job and `.env.example` updated. Verified: with both vars pointing at a DB holding a sentinel row, db tests pass, the sentinel survives, no InvestIQ tables or `investiq_test_*` DBs are left; with only DATABASE_URL set the db tests skip.
+
 **What's good:** Release dates and rule versions participate in primary keys. Separate outcomes preserve append-only history. Recommend ADR-005 for Hanzala's approval.
 
 Branch: `feat/p1-db-schema` → `develop`.
