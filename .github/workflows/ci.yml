@@ -18,6 +18,20 @@ jobs:
       - run: uv run mypy
       - run: uv run pytest
 
+  db:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://investiq:change-me@localhost:5432/investiq # matches .env.example
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv sync
+      - run: docker compose -f infra/docker-compose.yml --env-file .env.example up -d --wait postgres
+      - run: uv run pytest -m db -v # alembic upgrade head -> append-only checks -> downgrade base
+      - if: always()
+        run: docker compose -f infra/docker-compose.yml --env-file .env.example down -v
+
   compose:
     runs-on: ubuntu-latest
     steps:
