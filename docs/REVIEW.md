@@ -4,6 +4,26 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #TBD — P1.3 (part 1) Instrument + sector master loader — READY FOR REVIEW
+Branch: `feat/p1-instruments` → `develop` (fresh from `develop` @ `fcdd5aa`). P1.3 stays `in-progress`: no real PSX listing yet (see gaps).
+
+**What to review**
+- `pipeline/reference/instruments.py`: `ListedInstrument` (ticker `[A-Z0-9]{1,16}`, trimmed name/sector), `read_listing_csv` (HTML-unescape, keeps PSX uppercase sector names), `validate` (rejects empty list + duplicate tickers), `apply_shariah` (KMI All Share set decides `is_shariah`; returns unknown tickers), `load_instruments` (idempotent upsert; new sectors get `rule_group='unmapped'`; missing tickers → `listed=false`, first `delisted_at` kept, never deleted; one `ingestion_runs` row per run: ok / warning / failed + rollback).
+- No HTTP code: PSX DPS terms forbid automated retrieval without written permission (ADR-006).
+- Tests: `pipeline/tests/test_instruments.py` (no DB); `pipeline/tests/test_instruments_db.py` (idempotency, delist/relist, warning, failed run) — **skipped** until the PR #2 P0 fix (`fix/p1-db-test-isolation`) merges, because they need `env.py` to accept `cfg.attributes["url"]`. Ran 4/4 green locally with that patch applied.
+- `pyproject.toml`: `pipeline` added to mypy (strict), pytest and ruff paths.
+
+**How to test**
+`uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest` → 19 passed, 6 skipped.
+
+**Known gaps**
+- "All PSX tickers mapped" not met: needs a licensed/permitted listing (question for Hanzala in SESSION_LOG).
+- `is_shariah` has no history (today's value only). Backtests must not filter on it until it's point-in-time — revisit with the `in_kmi30` question before P2.5.
+- The CSV's `is_shariah` column is overridden by the KMI All Share list (redundant input column).
+- After the P0 fix merges: remove the `skip` in `test_instruments_db.py`.
+
+---
+
 ## PR #TBD — P1.2 DB schema + Alembic — READY FOR REVIEW
 Branch: `feat/p1-db-schema` → `develop`.
 
