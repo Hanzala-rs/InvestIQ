@@ -7,7 +7,8 @@ from app.models import Base
 
 
 def database_url() -> str:
-    url = os.environ.get("DATABASE_URL")
+    # Tests pass a disposable database via config attributes so they never touch DATABASE_URL.
+    url = context.config.attributes.get("url") or os.environ.get("DATABASE_URL")
     if not url:
         raise RuntimeError("DATABASE_URL is not set")
     # .env.example uses the plain libpq form; SQLAlchemy needs the psycopg 3 driver name.
