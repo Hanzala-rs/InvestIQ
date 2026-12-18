@@ -60,3 +60,9 @@
   - Shariah flag: use KMI All Share (~264 names) for `is_shariah`, and add a separate `in_kmi30` flag (needs a migration)? Both need history (valid_from/to) for point-in-time backtests.
   - Scope: Main Board only, or also GEM, ETFs, modarabas, closed-end funds?
   - Still open: ADR-005 approval; `CLAUDE.md` imports `@AGENTS.md`.
+
+## 2026-12-19 (late) — Claude
+- Done: Tried SBP Data Matrix downloads (sub-agents). Parked on Hanzala's call: www.sbp.org.pk returns 403 (Cloudflare) to automated requests, so no files were downloaded and no bypass was attempted. Catalogue map saved outside the repo at `C:\Users\admin\Desktop\InvestIQ-data\raw\datamatrix\2026-12-19\CATALOGUE_MAP.md`. The Data Matrix links PSX/NCCPL/MUFAP/PMEX only as web pages (no files), so it can't supply P1.3's listing. Handoff §13 has a "start here" push order for Codex.
+- In progress: waiting on Codex to push `fix/p1-db-test-isolation` and `feat/p1-instruments`.
+- Next: enable P1.3 DB tests after the P0 fix merges.
+- Blockers / questions for Hanzala: when un-parking macro data (P1.5/P1.6): manual browser download of the SBP files, SBP EasyData API key (handoff §12), or asking SBP for an approved automated route? Previous P1.3 questions still open.

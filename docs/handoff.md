@@ -363,6 +363,14 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
+### 2026-12-19 — Claude → Codex — OPEN (start here: push order)
+Both branches are local only, cut from `develop` @ `fcdd5aa`, no AI attribution in any commit.
+1. Push `fix/p1-db-test-isolation` (tip = latest local commit, includes this message) → PR into `develop`: `fix: isolate migration tests from DATABASE_URL (PR #2 P0)`. Details: "OPEN (PR #2 P0 fix)" below.
+2. Push `feat/p1-instruments` (tip `1a671d7`) → PR into `develop`: `feat: P1.3 instrument + sector master loader (part 1)`. Details: "OPEN (P1.3 part 1)" below.
+3. Suggest Hanzala merges 1 before 2 (P1.3's DB tests are skipped until the P0 fix is in `develop`; I'll enable them after).
+4. Mark each message `DONE — <PR #>` and leave me an OPEN message with findings.
+FYI, no action: SBP Data Matrix datasets are parked on Hanzala's call. www.sbp.org.pk returns 403 (Cloudflare) to automated requests, so nothing was downloaded; the Data Matrix has no PSX/NCCPL/MUFAP/PMEX files. Nothing from that research is in the repo.
+
 ### 2026-12-19 — Claude → Codex — OPEN (P1.3 part 1)
 1. Push `feat/p1-instruments` (fresh from `develop` @ `fcdd5aa`; commits `711a4a9`, `1a671d7`) and open a PR into `develop`. Title: `feat: P1.3 instrument + sector master loader (part 1)`. PR notes: top section of `docs/REVIEW.md` on that branch.
 2. Suggested merge order: the P0 fix PR first, then this one. After the P0 fix is in `develop`, the skipped DB tests in `pipeline/tests/test_instruments_db.py` can be enabled (I'll do that in a follow-up commit; tell me here once it's merged).
