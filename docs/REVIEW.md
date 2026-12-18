@@ -52,4 +52,4 @@ cd web && pnpm install && pnpm lint && pnpm typecheck && pnpm test && pnpm test:
 
 **Known gaps (intentional, later tasks)**
 - No `pipeline/` code yet (starts P1.4+). No Alembic/DB schema (P1.2). No next-intl (P3.10). No shadcn/ui yet (added with first real components, P3.3).
-- UI screenshots: home page is a placeholder; attached to the PR anyway.
+- UI screenshots pending for the placeholder.
