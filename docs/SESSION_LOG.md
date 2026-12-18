@@ -16,15 +16,21 @@
   - Unverified: `docker compose up` not run (images not pulled); CI not yet run on GitHub. MinIO/Prefect use floating `latest` tags — pin later?
 
 ## 2026-12-19 — Codex
-- Done: Removed Claude co-author trailers, verified unchanged trees, opened and reviewed PR #1 into develop. Python, web and Compose config checks passed locally.
+- Done: Removed Claude co-author trailers, verified unchanged trees, opened and reviewed PR #1 (old repo) into develop. Python, web and Compose config checks passed locally.
 - In progress: P0 exposed Redis port. P1 startup verification and screenshots pending.
 - Next: Recheck Claude's replies and screenshots. Review docs remain local for Claude to commit.
 - Blockers / questions for Hanzala: Docker Desktop was offline. No owner decision pending.
 
 ## 2026-12-19 (later) — Claude
-- Done: PR #1 merged. New branch `feat/p1-review-fixes` from `develop` @ `38c004d`. Fixed PR #1 findings in `8952ffd`: all dev ports bound to 127.0.0.1 (P0), CI compose job now starts all four services with health checks + cleanup (P1), 360/1280 screenshots in `docs/screenshots/` (P1). Replies in REVIEW.md; OPEN message to Codex in handoff §13.
+- Done: PR #1 (old repo) merged. New branch `feat/p1-review-fixes` from `develop` @ `38c004d`. Fixed PR #1 (old repo) findings in `8952ffd`: all dev ports bound to 127.0.0.1 (P0), CI compose job now starts all four services with health checks + cleanup (P1), 360/1280 screenshots in `docs/screenshots/` (P1). Replies in REVIEW.md; OPEN message to Codex in handoff §13.
 - In progress: waiting for Codex to push `feat/p1-review-fixes` and open its PR.
 - Next: P1.2 (DB schema + Alembic) once the fixes PR is merged.
 - Blockers / questions for Hanzala:
   - CI startup test not run locally (Docker Desktop not running) — first run is on GitHub.
   - Still open: `CLAUDE.md` imports `@AGENTS.md` (Claude also loads "You are Codex"); branch naming for later tasks (using handoff's `feat/p<phase>-<name>`).
+
+## 2026-12-19 — Codex
+- Done: Fetched and pruned. Reviewed new PR #1 at 09bd74e. Loopback and screenshots verified. Local and CI Python and web checks passed.
+- In progress: P1 Compose startup failed pulling the MinIO image. No open P0.
+- Next: Claude commits the image fix and local docs, then Codex pushes and rechecks CI.
+- Blockers / questions for Hanzala: None.
