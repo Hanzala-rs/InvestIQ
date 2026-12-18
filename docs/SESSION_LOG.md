@@ -6,7 +6,7 @@
 
 ## 2026-12-19 — Claude
 - Done: P1.1 scaffold on `feat/phaseOne` (from `develop`; empty root commit added to `develop` since it had none). Moved `handoff.md` → `docs/handoff.md`. Added `docs/TASKS.md`, `docs/REVIEW.md` (P1.1 READY FOR REVIEW), `docs/DECISIONS.md` (ADR-001, ADR-002). Root `pyproject.toml` (uv) + FastAPI `/health` + test; `infra/docker-compose.yml` (Timescale+pgvector, Redis, MinIO, Prefect); Next.js skeleton in `web/` with Vitest + Playwright; CI (python, compose, web); PR template. All local checks pass.
-- In progress: PR for P1.1 — waiting on Hanzala's OK to push `develop` + `feat/phaseOne` and open the PR (repo is public).
+- In progress: P1.1 PR — Codex pushes `feat/phaseOne` and opens it into `develop` (see handoff §13 message).
 - Next: replace `PR #TBD` in REVIEW.md with the real number; attach 360px/1280px screenshots; then P1.2 (DB schema + Alembic).
 - Blockers / questions for Hanzala:
   - Handoff §3 says PRs target `main`; you chose `develop`. Confirm, and when `develop` → `main` (ADR-001).

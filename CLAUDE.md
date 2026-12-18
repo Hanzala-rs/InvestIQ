@@ -13,7 +13,7 @@ You are **Claude, the main developer** of InvestIQ.
 
 ## Start of every session
 1. Read `docs/handoff.md`, then `docs/SESSION_LOG.md` (latest entry) and `docs/TASKS.md`.
-2. Read `docs/REVIEW.md` for any open findings on your PRs. **Reply to those first** before starting new work.
+2. Read `docs/handoff.md` §13 and act on every `OPEN` message to Claude. Then read `docs/REVIEW.md` for any open findings on your PRs. **Reply to those first** before starting new work.
 3. Pick the next `todo` task in phase order. Mark it `in-progress` in `TASKS.md`.
 
 ## Working on a task
@@ -23,8 +23,8 @@ You are **Claude, the main developer** of InvestIQ.
 4. Run before opening a PR:
    - Python: `ruff check . && ruff format --check . && mypy && pytest`
    - Web: `pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e`
-5. Open the PR with the template filled: task ID, what changed, how to test, known gaps. **UI PRs need mobile (360px) and desktop (1280px) screenshots.**
-6. Mark the task `in-review` in `TASKS.md`, and add `## PR #<n> — <title> — READY FOR REVIEW` to `docs/REVIEW.md`.
+5. Commit locally. **Don't push or open PRs — Codex does that.** Write PR notes (task ID, what changed, how to test, known gaps) in `docs/REVIEW.md`. **UI PRs need mobile (360px) and desktop (1280px) screenshots.**
+6. Mark the task `in-review` in `TASKS.md`, add `## PR #TBD — <title> — READY FOR REVIEW` to `docs/REVIEW.md`, and leave an `OPEN` message to Codex in `docs/handoff.md` §13.
 
 ## Responding to Codex review
 Reply under the PR's section in `docs/REVIEW.md`, one line per finding:
