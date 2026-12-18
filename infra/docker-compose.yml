@@ -30,7 +30,9 @@ services:
       retries: 5
 
   minio:
-    image: minio/minio:latest
+    # minio/minio was pulled from Docker Hub; Chainguard's build is maintained (ADR-003).
+    # shortcut: free Chainguard tier only serves :latest, pin a digest before production (P5.8)
+    image: cgr.dev/chainguard/minio:latest
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
@@ -40,11 +42,7 @@ services:
       - "127.0.0.1:9001:9001"
     volumes:
       - miniodata:/data
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+    # No healthcheck: the image has no shell/mc/curl. CI checks /minio/health/live from the host.
 
   prefect:
     image: prefecthq/prefect:3-latest
