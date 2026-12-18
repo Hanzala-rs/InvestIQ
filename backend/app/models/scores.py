@@ -5,7 +5,16 @@ from decimal import Decimal
 from typing import Any
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import BigInteger, ForeignKey, Identity, Numeric, String, Text, func
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    ForeignKey,
+    Identity,
+    Numeric,
+    String,
+    Text,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -38,8 +47,7 @@ class StockScore(Base):
 
 
 class SignalLog(Base):
-    """Append-only. A DB trigger (initial migration) blocks DELETE/TRUNCATE and any UPDATE
-    except filling a NULL outcome_* column once. See ADR-003."""
+    """Append-only: DB triggers (initial migration) block every UPDATE/DELETE/TRUNCATE."""
 
     __tablename__ = "signals_log"
 
@@ -49,9 +57,20 @@ class SignalLog(Base):
     signal: Mapped[str] = mapped_column(String(32))
     score: Mapped[Decimal] = mapped_column(Score)
     rule_version: Mapped[str] = mapped_column(String(32))
-    outcome_1m: Mapped[Decimal | None] = mapped_column(Numeric(12, 6))
-    outcome_3m: Mapped[Decimal | None] = mapped_column(Numeric(12, 6))
-    outcome_6m: Mapped[Decimal | None] = mapped_column(Numeric(12, 6))
+
+
+class SignalOutcome(Base):
+    """Append-only, one row per (signal, horizon). Replaces §10's outcome_* columns (ADR-005)."""
+
+    __tablename__ = "signal_outcomes"
+    __table_args__ = (
+        CheckConstraint("horizon IN ('1m', '3m', '6m')", name="ck_signal_outcomes_horizon"),
+    )
+
+    signal_id: Mapped[int] = mapped_column(ForeignKey("signals_log.id"), primary_key=True)
+    horizon: Mapped[str] = mapped_column(String(2), primary_key=True)
+    value: Mapped[Decimal] = mapped_column(Numeric(12, 6))
+    recorded_at: Mapped[dt.datetime] = mapped_column(server_default=func.now())
 
 
 class IngestionRun(Base):

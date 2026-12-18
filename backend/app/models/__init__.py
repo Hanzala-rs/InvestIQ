@@ -8,7 +8,14 @@ from app.models.market import (
     PriceDaily,
     Sector,
 )
-from app.models.scores import DocChunk, IngestionRun, SectorScore, SignalLog, StockScore
+from app.models.scores import (
+    DocChunk,
+    IngestionRun,
+    SectorScore,
+    SignalLog,
+    SignalOutcome,
+    StockScore,
+)
 
 __all__ = [
     "Base",
@@ -23,5 +30,6 @@ __all__ = [
     "Sector",
     "SectorScore",
     "SignalLog",
+    "SignalOutcome",
     "StockScore",
 ]

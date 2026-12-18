@@ -23,31 +23,20 @@ RATIO = sa.Numeric(12, 6)
 NOW = sa.text("now()")
 TZ = sa.DateTime(timezone=True)
 
-# Append-only guard: DELETE/TRUNCATE always fail; UPDATE may only fill a NULL outcome_* once.
-SIGNALS_LOG_GUARD = """
-CREATE FUNCTION signals_log_append_only() RETURNS trigger AS $$
+APPEND_ONLY_TABLES = ("signals_log", "signal_outcomes")
+# Append-only guard (handoff §4.4): every UPDATE, DELETE and TRUNCATE fails. No exceptions.
+APPEND_ONLY_FN = """
+CREATE FUNCTION append_only() RETURNS trigger AS $$
 BEGIN
-    IF TG_OP = 'UPDATE' THEN
-        IF (NEW.id, NEW.created_at, NEW.entity, NEW.signal, NEW.score, NEW.rule_version)
-               IS NOT DISTINCT FROM
-               (OLD.id, OLD.created_at, OLD.entity, OLD.signal, OLD.score, OLD.rule_version)
-           AND (OLD.outcome_1m IS NULL OR NEW.outcome_1m IS NOT DISTINCT FROM OLD.outcome_1m)
-           AND (OLD.outcome_3m IS NULL OR NEW.outcome_3m IS NOT DISTINCT FROM OLD.outcome_3m)
-           AND (OLD.outcome_6m IS NULL OR NEW.outcome_6m IS NOT DISTINCT FROM OLD.outcome_6m)
-        THEN
-            RETURN NEW;
-        END IF;
-    END IF;
-    RAISE EXCEPTION 'signals_log is append-only: % not allowed', TG_OP;
+    RAISE EXCEPTION '% is append-only: % not allowed', TG_TABLE_NAME, TG_OP;
 END;
 $$ LANGUAGE plpgsql;
-
-CREATE TRIGGER signals_log_no_update_delete
-    BEFORE UPDATE OR DELETE ON signals_log
-    FOR EACH ROW EXECUTE FUNCTION signals_log_append_only();
-CREATE TRIGGER signals_log_no_truncate
-    BEFORE TRUNCATE ON signals_log
-    FOR EACH STATEMENT EXECUTE FUNCTION signals_log_append_only();
+"""
+APPEND_ONLY_TRIGGERS = """
+CREATE TRIGGER {t}_no_update_delete BEFORE UPDATE OR DELETE ON {t}
+    FOR EACH ROW EXECUTE FUNCTION append_only();
+CREATE TRIGGER {t}_no_truncate BEFORE TRUNCATE ON {t}
+    FOR EACH STATEMENT EXECUTE FUNCTION append_only();
 """
 
 
@@ -134,10 +123,20 @@ def upgrade() -> None:
         sa.Column("signal", sa.String(32), nullable=False),
         sa.Column("score", SCORE, nullable=False),
         sa.Column("rule_version", sa.String(32), nullable=False),
-        *(sa.Column(f"outcome_{h}", RATIO, nullable=True) for h in ("1m", "3m", "6m")),
     )
     op.create_index(op.f("ix_signals_log_entity"), "signals_log", ["entity"])
-    op.execute(SIGNALS_LOG_GUARD)
+    # Outcomes are known 1/3/6 months later, so they are new rows, never updates (ADR-005).
+    op.create_table(
+        "signal_outcomes",
+        sa.Column("signal_id", sa.BigInteger(), sa.ForeignKey("signals_log.id"), primary_key=True),
+        sa.Column("horizon", sa.String(2), primary_key=True),
+        sa.Column("value", RATIO, nullable=False),
+        sa.Column("recorded_at", TZ, nullable=False, server_default=NOW),
+        sa.CheckConstraint("horizon IN ('1m', '3m', '6m')", name="ck_signal_outcomes_horizon"),
+    )
+    op.execute(APPEND_ONLY_FN)
+    for t in APPEND_ONLY_TABLES:
+        op.execute(APPEND_ONLY_TRIGGERS.format(t=t))
     op.create_table(
         "ingestion_runs",
         sa.Column("id", sa.BigInteger(), sa.Identity(), primary_key=True),
@@ -163,6 +162,7 @@ def downgrade() -> None:
     for table in (
         "doc_chunks",
         "ingestion_runs",
+        "signal_outcomes",
         "signals_log",
         "stock_scores",
         "sector_scores",
@@ -175,6 +175,6 @@ def downgrade() -> None:
         "sectors",
     ):
         op.drop_table(table)
-    op.execute("DROP FUNCTION signals_log_append_only()")
+    op.execute("DROP FUNCTION append_only()")
     op.execute("DROP EXTENSION IF EXISTS vector")
     op.execute("DROP EXTENSION IF EXISTS timescaledb")

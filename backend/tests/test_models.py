@@ -11,6 +11,7 @@ EXPECTED_TABLES = {
     "sector_scores",
     "stock_scores",
     "signals_log",
+    "signal_outcomes",
     "ingestion_runs",
     "doc_chunks",
 }

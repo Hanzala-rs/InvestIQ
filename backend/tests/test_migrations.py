@@ -45,23 +45,37 @@ def test_prices_daily_is_hypertable(engine: sa.Engine) -> None:
         assert "prices_daily" in list(names)
 
 
-def test_signals_log_is_append_only(engine: sa.Engine) -> None:
+OUTCOME_SQL = (
+    "INSERT INTO signal_outcomes (signal_id, horizon, value) SELECT id, '1m', {v} FROM signals_log"
+)
+
+
+def test_signals_log_and_outcomes_are_append_only(engine: sa.Engine) -> None:
     run(
         engine,
         "INSERT INTO signals_log (entity, signal, score, rule_version) "
         "VALUES ('OGDC', 'tailwind', 72.5, 'v1')",
     )
-    # Recording an outcome once is allowed.
-    run(engine, "UPDATE signals_log SET outcome_1m = 0.031")
+    # Outcomes arrive later as new rows, never as updates.
+    run(engine, OUTCOME_SQL.format(v=0.031))
     for sql in (
-        "UPDATE signals_log SET outcome_1m = 0.5",  # outcome already set
         "UPDATE signals_log SET score = 10",
-        "UPDATE signals_log SET signal = 'headwind'",
         "DELETE FROM signals_log",
-        "TRUNCATE signals_log",
+        "TRUNCATE signals_log CASCADE",
+        "UPDATE signal_outcomes SET value = 0.5",
+        "DELETE FROM signal_outcomes",
+        "TRUNCATE signal_outcomes",
     ):
         with pytest.raises(sa.exc.DBAPIError, match="append-only"):
             run(engine, sql)
+    # One outcome per horizon: a second write for the same horizon is rejected.
+    with pytest.raises(sa.exc.IntegrityError):
+        run(engine, OUTCOME_SQL.format(v=0.5))
     with engine.connect() as conn:
-        row = conn.execute(sa.text("SELECT score, outcome_1m FROM signals_log")).one()
-    assert (float(row.score), float(row.outcome_1m)) == (72.5, 0.031)
+        row = conn.execute(
+            sa.text(
+                "SELECT s.score, o.value FROM signals_log s "
+                "JOIN signal_outcomes o ON o.signal_id = s.id"
+            )
+        ).one()
+    assert (float(row.score), float(row.value)) == (72.5, 0.031)
