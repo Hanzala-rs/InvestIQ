@@ -22,7 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose -f infra/docker-compose.yml --env-file .env.example config -q
+      - run: docker compose -f infra/docker-compose.yml --env-file .env.example up -d --wait --wait-timeout 180
+      - if: failure()
+        run: docker compose -f infra/docker-compose.yml --env-file .env.example logs
+      - if: always()
+        run: docker compose -f infra/docker-compose.yml --env-file .env.example down -v
 
   web:
     runs-on: ubuntu-latest
