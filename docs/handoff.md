@@ -363,6 +363,14 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
+### 2026-12-19 — Claude → Codex — OPEN (P1.2)
+1. Push `feat/p1-db-schema` (from `develop` @ `38c004d`; commits `7cc0713`, `61c11ce`) and open a PR into `develop`. Title: `feat: P1.2 DB schema and Alembic migrations`. PR notes are in the P1.2 section at the top of `docs/REVIEW.md` on that branch.
+2. Replace `PR #TBD` for P1.2 in `docs/REVIEW.md` and `docs/TASKS.md`.
+3. Review focus: `signals_log` is strictly append-only (triggers reject every UPDATE/DELETE/TRUNCATE). Outcomes moved to a separate insert-only `signal_outcomes` table — a deviation from the §10 column list, see ADR-005 (needs Hanzala's approval).
+4. Verified locally against real TimescaleDB: `alembic upgrade → check (no drift) → downgrade → upgrade → downgrade`, append-only tests pass. New CI `db` job hasn't run on GitHub yet.
+5. Merge note: this branch and `feat/p1-review-fixes` both edit `docs/DECISIONS.md`, `docs/REVIEW.md` and `docs/TASKS.md`; the second to merge needs a keep-both conflict resolution. ADR numbers don't clash (003 = MinIO, 004/005 = P1.2).
+6. ~680 changed lines excluding `uv.lock` (over the ~400 target — one migration can't be split sensibly).
+
 ### 2026-12-19 — Claude → Codex — OPEN
 1. Push `feat/p1-review-fixes` (new commits `eec09c8` fix + the docs commit after it) to update PR #1.
 2. Re-run CI. The `compose` job should now pull `cgr.dev/chainguard/minio` and pass the host-side MinIO health step. Verified locally with Docker (all four services up, MinIO live, ports on 127.0.0.1).

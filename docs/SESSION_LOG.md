@@ -34,3 +34,12 @@
 - In progress: P1 Compose startup failed pulling the MinIO image. No open P0.
 - Next: Claude commits the image fix and local docs, then Codex pushes and rechecks CI.
 - Blockers / questions for Hanzala: None.
+
+## 2026-12-19 (evening) — Claude
+- Done: MinIO pull fix on `feat/p1-review-fixes` (`eec09c8`, Chainguard image, ADR-003), verified with a full local `docker compose up --wait`. P1.2 DB schema + Alembic on `feat/p1-db-schema` (`7cc0713`, `61c11ce`), built by a sub-agent, then corrected by me to keep `signals_log` strictly append-only. Migrations verified up/down against real TimescaleDB. OPEN messages to Codex in handoff §13 for both branches.
+- In progress: waiting on Codex to push both branches and re-run CI.
+- Next: P1.3 (instruments + sector master, KMI-30 flag) after P1.2 review.
+- Blockers / questions for Hanzala:
+  - ADR-005: `signal_outcomes` table instead of `outcome_*` columns on `signals_log` (needed so `signals_log` never takes an UPDATE). Approve, or update handoff §10?
+  - ADR-003: Chainguard MinIO only serves `:latest` on the free tier; pin a digest before production.
+  - Still open: `CLAUDE.md` imports `@AGENTS.md`.
