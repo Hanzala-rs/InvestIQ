@@ -1,0 +1,349 @@
+# InvestIQ — Agent Handoff
+
+> Read this file fully before starting any work. It is the single source of truth for the project, the roles, and the workflow.
+> If something here conflicts with a chat message, ask Hanzala. Don't guess.
+
+---
+
+## 1. What we are building
+
+**InvestIQ** is a web app for Pakistani retail investors. It scores PSX stocks and sectors using:
+
+- **Macro data** (SBP, PBS) — policy rate, KIBOR, T-bill yields, CPI, USD/PKR, FX reserves, remittances, sector-wise private credit
+- **Flows** — NCCPL foreign/local investor flows (FIPI/LIPI), MUFAP mutual fund NAVs and net sales
+- **Commodities** — PMEX (gold, crude, cotton)
+- **Market data** — PSX prices (end-of-day first, licensed live feed later)
+
+Core idea: **economy → sector → stock**. Every score comes with a plain explanation of *why*, in English and Roman Urdu.
+
+Data discovery reference: SBP Pakistan Economic Dataset Matrix — https://datamatrix.sbp.org.pk (a catalogue of links, not a data API).
+
+### Non-negotiable product rules (regulatory)
+
+SECP's amended Research Analyst Regulations (Jan 2026) require registration for anyone issuing research or recommendations. Until a legal decision is made:
+
+| Do | Don't |
+|---|---|
+| Use "score", "signal", "outlook", "tailwind / headwind", "worth a look" | Never use "buy", "sell", "hold", "target price", "guaranteed", "advice", "advisor" in UI, explanations or LLM output |
+| Show the disclaimer on every page with scores: *"Educational information, not investment advice."* | Don't predict specific future prices |
+| Show the methodology and track record publicly | Don't hide losing signals |
+
+Both agents must enforce this. Codex treats any violation as **P0**.
+
+---
+
+## 2. Roles
+
+| Role | Who | Responsibilities |
+|---|---|---|
+| **Owner** | Hanzala (human) | Final decisions, merges every PR, resolves disagreements, owns secrets and accounts |
+| **Main developer** | Claude | Writes all code (backend, pipeline, frontend), tests, docs. Picks tasks from `docs/TASKS.md`, opens PRs, responds to reviews |
+| **Reviewer** | Codex | Reviews every Claude PR for **code** and **UI**. Writes findings on the PR and logs a summary in `docs/REVIEW.md`. Does **not** push feature code to Claude's branches |
+
+Codex may open a separate small PR **only** if Hanzala asks (e.g. a fix Claude disagreed with).
+
+---
+
+## 3. How we work together (PRs + shared files)
+
+### Shared files (all in `docs/`)
+
+| File | Owner | Purpose |
+|---|---|---|
+| `handoff.md` | Hanzala (agents propose edits via PR) | This file |
+| `TASKS.md` | Claude updates | Task board: `todo / in-progress / in-review / done`, with phase and task ID |
+| `REVIEW.md` | Codex writes, Claude replies | Review log, one section per PR |
+| `DECISIONS.md` | Claude writes, Hanzala approves | Short ADRs: decision, reason, date |
+| `SESSION_LOG.md` | Both | End-of-session handoff notes (template in §11) |
+
+### The loop
+
+```
+1. Claude picks the next task from TASKS.md → marks it in-progress
+2. Claude creates a branch: feat/p<phase>-<short-name>   (e.g. feat/p1-sbp-connector)
+3. Claude implements + writes tests + updates docs
+4. Claude opens a PR using the PR template, marks the task in-review,
+   and adds "## PR #<n> — <title> — READY FOR REVIEW" to REVIEW.md
+5. Codex reviews the PR (code + UI checklists in §8, §9)
+   → inline comments on the PR
+   → summary with severity labels under that PR's section in REVIEW.md
+6. Claude replies to every finding in REVIEW.md: FIXED (commit hash) / WON'T FIX (reason) / QUESTION
+7. Hanzala reads REVIEW.md, decides on disagreements, merges
+8. Claude marks the task done in TASKS.md
+```
+
+### Review is advisory
+
+- Codex's review does **not** block the merge. Hanzala decides.
+- But Claude **must reply in writing** to every P0 and P1 finding before asking Hanzala to merge.
+- If Claude marks a P0 as WON'T FIX, Claude must flag it to Hanzala in the PR description.
+
+### Severity labels
+
+| Label | Meaning | Examples |
+|---|---|---|
+| **P0** | Critical, should not ship | Security hole, leaked secret, wrong scoring math, look-ahead bias in backtest, data corruption, regulatory wording violation (§1) |
+| **P1** | Important | Missing tests for core logic, unhandled source failure, broken UI state, accessibility blocker |
+| **P2** | Should fix soon | Performance, duplication, unclear naming, missing docs |
+| **Nit** | Optional | Style, small wording |
+
+### Git rules
+
+- `main` is protected. No direct pushes.
+- One task = one branch = one PR. Keep PRs under ~400 changed lines where possible.
+- Commit messages: Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`).
+- PR description must include: task ID, what changed, how to test, screenshots for UI changes, known gaps.
+
+---
+
+## 4. Architecture
+
+```
+SOURCES        SBP/PBS | NCCPL/MUFAP | PMEX | PSX (EOD → licensed live)
+                    │                               │
+INGESTION      Batch ETL (Prefect, daily/monthly)   Live ingest (WebSocket adapter)
+                    │                               │
+STORAGE        MinIO (raw files) → Postgres+TimescaleDB → pgvector      Redis (cache, streams)
+                    │
+ENGINES        Scoring engine | Backtester | AI explainer (LLM+RAG) | Live triggers
+                    │
+API            FastAPI (REST + SSE, auth)
+                    │
+CLIENTS        Next.js web app | Notifications (web push, email)
+```
+
+### Daily cycle (PKT)
+
+| When | What runs |
+|---|---|
+| Market hours | Live feed → Redis → trigger rules → alerts (Phase 5) |
+| After close | ETL: PSX EOD, NCCPL, MUFAP, PMEX, SBP daily rates → MinIO → validate → Postgres |
+| Evening | Scoring → append to `signals_log` → AI explanation cards |
+| Next morning | Morning brief (email/push) |
+| On release | SBP/PBS monthly releases (CPI, remittances, credit) and policy rate decisions refresh the macro layer |
+
+### Design principles
+
+1. **Scores are deterministic.** The LLM only *explains* scores. It never creates or changes a signal.
+2. **Rules are config.** Macro → sector mappings live in versioned YAML (`pipeline/rules/*.yaml`). Every score row stores `rule_version`.
+3. **Point-in-time data.** Every macro row stores `period` **and** `release_date`. Scoring and backtests may only use data whose `release_date` ≤ the scoring date. No look-ahead.
+4. **`signals_log` is append-only.** No updates or deletes, ever. It powers the public track record.
+5. **One connector per source**, each with its own validation. One broken scraper must not stop the others.
+6. **Raw first.** Every downloaded file goes to MinIO before parsing, so any source can be re-processed without fetching again.
+7. **Same code for backtest and live scoring.**
+8. **Time:** store UTC, display Asia/Karachi.
+
+---
+
+## 5. Tech stack
+
+| Layer | Choice |
+|---|---|
+| Frontend | Next.js (App Router, TypeScript strict), Tailwind CSS, shadcn/ui |
+| Charts | TradingView Lightweight Charts (prices), ECharts (macro, heatmaps) |
+| Backend API | FastAPI (Python 3.12), Pydantic v2, SQLAlchemy 2 + Alembic |
+| Live push | Server-Sent Events (SSE) |
+| Pipeline | Prefect 3, Polars/pandas, Pandera (validation) |
+| Database | PostgreSQL 16 + TimescaleDB + pgvector |
+| Cache / streams | Redis 7 |
+| Raw storage | MinIO (S3-compatible) |
+| Background jobs | ARQ (Redis-based) |
+| LLM | **Azure OpenAI** behind a `llm/` wrapper (provider configured by env) |
+| Auth | Auth.js (email + Google) |
+| Infra | Docker Compose on a single VPS, Caddy (HTTPS reverse proxy) |
+| CI/CD | GitHub Actions: lint → typecheck → test → build → deploy |
+| Monitoring | Sentry (errors), Prometheus + Grafana (pipeline health), Prefect UI |
+
+Language support: **English + Roman Urdu** (no right-to-left layout needed). All UI strings go through an i18n layer (`next-intl`), with keys in `web/messages/en.json` and `web/messages/ur-roman.json`.
+
+---
+
+## 6. Repo structure (monorepo)
+
+```
+investiq/
+├── docs/                 handoff.md, TASKS.md, REVIEW.md, DECISIONS.md, SESSION_LOG.md
+├── backend/              FastAPI app
+│   ├── app/api/          routers
+│   ├── app/models/       SQLAlchemy models
+│   ├── app/services/     business logic
+│   ├── app/llm/          Azure OpenAI wrapper, prompts, guardrails
+│   └── tests/
+├── pipeline/             Prefect flows + connectors + scoring
+│   ├── connectors/       sbp/, pbs/, psx/, nccpl/, mufap/, pmex/
+│   ├── validation/       Pandera schemas
+│   ├── rules/            macro→sector YAML rules (versioned)
+│   ├── scoring/          factor modules + composer
+│   ├── backtest/
+│   └── tests/
+├── web/                  Next.js app
+│   ├── app/              routes
+│   ├── components/
+│   ├── messages/         en.json, ur-roman.json
+│   └── tests/            Playwright e2e
+├── infra/                docker-compose.yml, Caddyfile, deploy scripts
+├── .github/              workflows, PR template
+├── .env.example
+├── CLAUDE.md             → "Read docs/handoff.md first"
+└── AGENTS.md             → "Read docs/handoff.md first" (Codex reads this)
+```
+
+---
+
+## 7. Build plan (all phases)
+
+Each task has an ID (`P<phase>.<n>`). Claude copies these into `TASKS.md` at the start.
+
+### Phase 1 — Data foundation
+
+| ID | Task | Done when |
+|---|---|---|
+| P1.1 | Monorepo scaffold, `.env.example`, Docker Compose (Postgres+Timescale+pgvector, Redis, MinIO, Prefect), CI skeleton, CLAUDE.md, AGENTS.md, PR template | `docker compose up` works; CI runs lint + tests |
+| P1.2 | DB schema + Alembic migrations (§10) | Migrations run clean up and down |
+| P1.3 | Instruments + sector master, KMI-30 Shariah flag | All PSX tickers mapped to sectors |
+| P1.4 | PSX end-of-day prices connector + 10-year history backfill | Daily OHLCV loaded, validated, idempotent |
+| P1.5 | SBP connector (EasyData API: policy rate, KIBOR, T-bills, USD/PKR, reserves, remittances, sector credit) | Series stored with `period` + `release_date` |
+| P1.6 | PBS CPI connector | Monthly CPI with release dates |
+| P1.7 | NCCPL FIPI/LIPI connector | Daily flows by sector |
+| P1.8 | MUFAP connector (NAV, returns, expense ratios, net sales) | Daily + monthly data loaded |
+| P1.9 | PMEX connector (gold, crude, cotton) | Daily settlement prices loaded |
+| P1.10 | Pandera validation + failure alerts for every connector | Bad data is quarantined, not loaded |
+
+### Phase 2 — Scoring + backtest
+
+| ID | Task | Done when |
+|---|---|---|
+| P2.1 | Macro→sector rules YAML v1 + loader | Rules versioned and unit-tested |
+| P2.2 | Factor modules: macro, flows, commodity, valuation, momentum, quality | Each returns 0–100 with components |
+| P2.3 | Score composer (weights in config) → `sector_scores`, `stock_scores` | Deterministic; same inputs = same output |
+| P2.4 | `signals_log` (append-only, DB-level enforced) | Updates/deletes rejected by the database |
+| P2.5 | Backtester (point-in-time, 2015 → today), transaction costs included | Report: hit rate, returns vs KSE-100, drawdown |
+| P2.6 | Backtest report → `docs/backtest/` | **Hanzala reviews before Phase 3 UI work on scores goes live** |
+
+### Phase 3 — Web MVP
+
+| ID | Task | Done when |
+|---|---|---|
+| P3.1 | FastAPI endpoints: sectors, stocks, scores, macro series, comparator, watchlist | OpenAPI docs complete, tests pass |
+| P3.2 | Auth (Auth.js) + user profile (risk level, horizon, Shariah-only toggle) | Login works, profile saved |
+| P3.3 | Market overview page (KSE-100, key macro, top sector moves) | Responsive, all states handled |
+| P3.4 | Sector heatmap + sector detail (score breakdown, macro drivers) | |
+| P3.5 | Stock page (chart, score breakdown, valuation, flows) | |
+| P3.6 | Screener (filters: sector, score, Shariah, dividend yield, P/E) | |
+| P3.7 | Comparator: stock vs equity fund (MUFAP) vs savings certificates vs bank deposit | Uses real rates from data |
+| P3.8 | Watchlist | |
+| P3.9 | Methodology page + disclaimer component on every score page | |
+| P3.10 | English / Roman Urdu toggle | All strings translated |
+
+### Phase 4 — AI layer (Azure OpenAI)
+
+| ID | Task | Done when |
+|---|---|---|
+| P4.1 | `llm/` wrapper: Azure OpenAI client, retries, cost logging, timeouts | Provider swappable by env |
+| P4.2 | Explanation cards: score JSON → short EN + Roman Urdu text | Cached per score row |
+| P4.3 | Output guardrails: banned-word filter (§1), no price predictions, numbers must match input JSON | Failing output is regenerated or replaced with a fallback |
+| P4.4 | RAG index: Data Matrix catalogue + SBP/PBS report chunks → pgvector | Re-ingestion per file, no full rebuild |
+| P4.5 | "Ask the economy" chat with source links on every answer | No answer without a citation |
+| P4.6 | LLM eval set (≥50 questions) + scoring script | Run in CI on prompt changes |
+
+### Phase 5 — Live layer + extras
+
+| ID | Task | Done when |
+|---|---|---|
+| P5.1 | Live feed adapter interface + **mock feed** (real licensed feed plugs in later) | Works end-to-end with mock |
+| P5.2 | Redis Streams + live trigger rules engine | Alerts fire on rule match |
+| P5.3 | SSE price updates in UI | |
+| P5.4 | Web push + email notifications, morning brief | User can choose channels |
+| P5.5 | Public track record page (from `signals_log`) | Shows wins **and** losses |
+| P5.6 | Event calendar (policy rate meetings, CPI releases) with portfolio exposure | |
+| P5.7 | Rate simulator ("What if SBP cuts 1%?") | |
+| P5.8 | Production deploy: VPS, Caddy, backups, Sentry, Grafana | Restore from backup tested |
+
+**Do not scrape live PSX prices.** Live data must come from a licensed PSX feed or vendor. Until Hanzala provides one, use the mock feed.
+
+---
+
+## 8. Codex code review checklist
+
+| Area | Check |
+|---|---|
+| Correctness | Logic matches the task; edge cases (holidays, missing days, stock splits, delisted tickers) |
+| Data integrity | Point-in-time respected (`release_date` ≤ scoring date); no look-ahead in backtest; idempotent loads |
+| Scoring | Deterministic; `rule_version` stored; weights from config, not hard-coded |
+| Tests | Core logic has unit tests; connectors have fixture-based tests; no live network calls in tests |
+| Security | No secrets in code; inputs validated; SQL parameterized; auth on private endpoints; CORS strict |
+| Errors | Source failures caught, logged, alerted; no silent `except: pass` |
+| Performance | No N+1 queries; heavy queries indexed; Timescale used for time-series |
+| LLM | Prompts versioned; guardrails applied; cost and latency logged |
+| Regulatory | No banned words (§1) in code strings, prompts, or outputs |
+| Code quality | Typed (mypy / TS strict), readable names, no dead code |
+
+## 9. Codex UI review checklist
+
+| Area | Check |
+|---|---|
+| States | Every data view has loading, empty, error, and stale-data states |
+| Responsive | Works at 360px (mobile), 768px, 1280px+ |
+| Accessibility | WCAG AA contrast, keyboard navigation, focus visible, alt text, chart data available as a table |
+| Color meaning | Green/red not the only signal; icons or text labels too (colour-blind users) |
+| Consistency | shadcn/ui components and Tailwind tokens; no one-off styles |
+| Copy | Clear English; natural Roman Urdu; no banned words; disclaimer visible |
+| Numbers | PKR formatting (lakh/crore option), % with sign, dates in PKT, "as of" timestamp on every data panel |
+| Trust | Every score shows "why" and links to methodology |
+| Performance | Lighthouse ≥ 90 on key pages; charts lazy-loaded |
+| Screenshots | Claude attaches mobile + desktop screenshots to UI PRs; Codex checks them against the code |
+
+---
+
+## 10. Core database tables
+
+| Table | Key columns |
+|---|---|
+| `instruments` | ticker, name, sector_id, is_shariah, listed, delisted_at |
+| `sectors` | id, name, rule_group |
+| `prices_daily` (hypertable) | ticker, date, open, high, low, close, volume |
+| `macro_series` | series_id, period, value, unit, source, release_date |
+| `flows_daily` | date, sector_id, investor_type, net_usd, net_pkr |
+| `fund_data` | fund_id, date, nav, return_1m, expense_ratio, category |
+| `commodities_daily` | symbol, date, settle_price |
+| `sector_scores` / `stock_scores` | date, entity, total, factor components (json), rule_version |
+| `signals_log` (append-only) | id, created_at, entity, signal, score, rule_version, outcome_1m/3m/6m |
+| `users`, `profiles`, `watchlists`, `alerts` | user side |
+| `doc_chunks` | source_url, title, chunk, embedding (pgvector), ingested_at |
+| `ingestion_runs` | source, run_at, status, rows, error |
+
+---
+
+## 11. Standards
+
+| Topic | Rule |
+|---|---|
+| Python | 3.12, `ruff` (lint + format), `mypy --strict` on `backend/` and `pipeline/scoring/`, `pytest` |
+| TypeScript | strict mode, ESLint, Prettier, Playwright for e2e |
+| Secrets | Only via env vars. `.env` never committed. Every new var added to `.env.example` |
+| Scraping | Respect robots.txt and site terms, rate-limit, set a clear User-Agent, cache raw files |
+| Docs | Every connector has a README: source URL, update frequency, fields, known issues |
+| Definition of done | Code + tests pass in CI + docs updated + TASKS.md updated + PR template filled + screenshots for UI |
+
+### Session handoff note (append to `docs/SESSION_LOG.md` at the end of every session)
+
+```
+## <date> — <agent: Claude | Codex>
+- Done:
+- In progress:
+- Next:
+- Blockers / questions for Hanzala:
+```
+
+---
+
+## 12. Open items for Hanzala
+
+| Item | Needed by |
+|---|---|
+| SBP EasyData API key | P1.5 |
+| PSX data licence (EOD for commercial use; live feed vendor) | Before public launch / P5.1 |
+| Azure OpenAI endpoint, deployment name, key | P4.1 |
+| Legal check: SECP registration vs "educational" framing | Before public launch |
+| Domain name + VPS | P5.8 |
+| Factor weights sign-off after backtest | P2.6 |

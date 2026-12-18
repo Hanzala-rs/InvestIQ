@@ -1,0 +1,63 @@
+# TASKS — InvestIQ
+
+Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done when" are in `handoff.md` §7.
+
+## Phase 1 — Data foundation
+| ID | Task | Status | Branch / PR |
+|---|---|---|---|
+| P1.1 | Monorepo scaffold, `.env.example`, Docker Compose, CI skeleton, PR template | in-review | `feat/phaseOne` |
+| P1.2 | DB schema + Alembic migrations | todo | |
+| P1.3 | Instruments + sector master, KMI-30 Shariah flag | todo | |
+| P1.4 | PSX EOD prices connector + 10-year backfill | todo | |
+| P1.5 | SBP connector (EasyData API) | todo | |
+| P1.6 | PBS CPI connector | todo | |
+| P1.7 | NCCPL FIPI/LIPI connector | todo | |
+| P1.8 | MUFAP connector | todo | |
+| P1.9 | PMEX connector | todo | |
+| P1.10 | Pandera validation + failure alerts | todo | |
+
+## Phase 2 — Scoring + backtest
+| ID | Task | Status | Branch / PR |
+|---|---|---|---|
+| P2.1 | Macro→sector rules YAML v1 + loader | todo | |
+| P2.2 | Factor modules | todo | |
+| P2.3 | Score composer | todo | |
+| P2.4 | `signals_log` append-only | todo | |
+| P2.5 | Backtester | todo | |
+| P2.6 | Backtest report (Hanzala review) | todo | |
+
+## Phase 3 — Web MVP
+| ID | Task | Status | Branch / PR |
+|---|---|---|---|
+| P3.1 | FastAPI endpoints | todo | |
+| P3.2 | Auth + user profile | todo | |
+| P3.3 | Market overview page | todo | |
+| P3.4 | Sector heatmap + detail | todo | |
+| P3.5 | Stock page | todo | |
+| P3.6 | Screener | todo | |
+| P3.7 | Comparator | todo | |
+| P3.8 | Watchlist | todo | |
+| P3.9 | Methodology page + disclaimer component | todo | |
+| P3.10 | English / Roman Urdu toggle | todo | |
+
+## Phase 4 — AI layer
+| ID | Task | Status | Branch / PR |
+|---|---|---|---|
+| P4.1 | `llm/` wrapper | todo | |
+| P4.2 | Explanation cards | todo | |
+| P4.3 | Output guardrails | todo | |
+| P4.4 | RAG index | todo | |
+| P4.5 | "Ask the economy" chat | todo | |
+| P4.6 | LLM eval set + script | todo | |
+
+## Phase 5 — Live layer + extras
+| ID | Task | Status | Branch / PR |
+|---|---|---|---|
+| P5.1 | Live feed adapter + mock feed | todo | |
+| P5.2 | Redis Streams + trigger rules | todo | |
+| P5.3 | SSE price updates in UI | todo | |
+| P5.4 | Web push + email, morning brief | todo | |
+| P5.5 | Public track record page | todo | |
+| P5.6 | Event calendar | todo | |
+| P5.7 | Rate simulator | todo | |
+| P5.8 | Production deploy | todo | |
