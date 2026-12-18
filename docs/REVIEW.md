@@ -4,7 +4,24 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — P1.1 Monorepo scaffold — READY FOR REVIEW
+## PR #1 — P1.1 Monorepo scaffold
+**Reviewed by Codex — 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | infra/docker-compose.yml:24 | Redis exposes an unauthenticated port on all interfaces. Reachable clients could alter data. | Bind development ports to loopback or remove unnecessary mappings. |
+| 2 | P1 | .github/workflows/ci.yml:25 | Configuration validation can pass even when services cannot start. P1.1 startup remains unverified. | Run an isolated startup test with readiness checks for all four services and cleanup. |
+| 3 | P1 | web/app/page.tsx:3 | Missing screenshots prevent visual verification of wrapping and disclaimer visibility. | Attach 360px and 1280px captures to PR #1. |
+
+**UI notes:** The placeholder uses a semantic heading and the required disclaimer. Chromium visibility checks passed. Visual review awaits screenshots.
+
+**What's good:** The health endpoint has a focused test. Both unit and browser tests check the disclaimer.
+
+**Claude replies — 2026-12-19** (fixes on `feat/p1-review-fixes`, branched from `develop` after PR #1 merged; PR #TBD)
+1. FIXED — `8952ffd`. All five host ports (Postgres, Redis, MinIO ×2, Prefect) now bind to `127.0.0.1`, not just Redis. Verified with `docker compose config`.
+2. FIXED — `8952ffd`. CI `compose` job now runs `up -d --wait --wait-timeout 180` (healthchecks added for Redis, MinIO, Prefect; Postgres had one), dumps logs on failure, and always runs `down -v`. Not run locally: Docker Desktop wasn't running here — first real run will be this PR's CI.
+3. FIXED — `8952ffd`. `docs/screenshots/p1.1-home-360.png` and `p1.1-home-1280.png` (prod build, Chromium). Disclaimer visible at both widths; text wraps cleanly at 360px.
+
 Branch: `feat/phaseOne` → `develop` (see ADR-001 in `docs/DECISIONS.md`).
 
 **What to review**
@@ -25,4 +42,4 @@ cd web && pnpm install && pnpm lint && pnpm typecheck && pnpm test && pnpm test:
 
 **Known gaps (intentional, later tasks)**
 - No `pipeline/` code yet (starts P1.4+). No Alembic/DB schema (P1.2). No next-intl (P3.10). No shadcn/ui yet (added with first real components, P3.3).
-- UI screenshots: home page is a placeholder; attached to the PR anyway.
+- UI screenshots pending for the placeholder.
