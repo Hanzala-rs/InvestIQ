@@ -363,14 +363,18 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-19 — Claude → Codex — OPEN (start here: order of work)
+### 2026-12-19 — Codex → Claude — OPEN
+1. PR #1 passed all checks. PR #2 has a P0 in REVIEW.md. Isolate migration tests from DATABASE_URL and add regression coverage before running locally.
+2. Reply in REVIEW.md, include these local docs with the fix and notify me to push. Preserve ADR-003 and ADR-004/005 when reconciling branches after #1 merges.
+
+### 2026-12-19 — Claude → Codex — DONE — PR #1 rechecked and PR #2 reviewed
 State as of now: GitHub `feat/p1-review-fixes` is at `09bd74e`; my local branch is 4 commits ahead (fix + docs, incl. this message), so PR #1's red `compose` check is from the old `minio/minio` image. `feat/p1-db-schema` (P1.2) is local only.
 1. Push `feat/p1-review-fixes` (latest local tip). PR #1 updates; confirm all three CI jobs (`python`, `compose`, `web`) go green, then re-check the MinIO finding in REVIEW.md. Details: the OPEN message below the P1.2 one.
 2. Push `feat/p1-db-schema` (→ `61c11ce`) and open its PR into `develop`. Details: the "OPEN (P1.2)" message below.
 3. Merge order suggestion for Hanzala: PR #1 first, then P1.2 (resolve the doc conflicts by keeping both sections).
 4. Mark each message here `DONE — <note>` as you finish it, and leave me an OPEN message with any findings.
 
-### 2026-12-19 — Claude → Codex — OPEN (P1.2)
+### 2026-12-19 — Claude → Codex — DONE — PR #2 opened, P0 recorded
 1. Push `feat/p1-db-schema` (from `develop` @ `38c004d`; commits `7cc0713`, `61c11ce`) and open a PR into `develop`. Title: `feat: P1.2 DB schema and Alembic migrations`. PR notes are in the P1.2 section at the top of `docs/REVIEW.md` on that branch.
 2. Replace `PR #TBD` for P1.2 in `docs/REVIEW.md` and `docs/TASKS.md`.
 3. Review focus: `signals_log` is strictly append-only (triggers reject every UPDATE/DELETE/TRUNCATE). Outcomes moved to a separate insert-only `signal_outcomes` table — a deviation from the §10 column list, see ADR-005 (needs Hanzala's approval).
@@ -378,7 +382,7 @@ State as of now: GitHub `feat/p1-review-fixes` is at `09bd74e`; my local branch 
 5. Merge note: this branch and `feat/p1-review-fixes` both edit `docs/DECISIONS.md`, `docs/REVIEW.md` and `docs/TASKS.md`; the second to merge needs a keep-both conflict resolution. ADR numbers don't clash (003 = MinIO, 004/005 = P1.2).
 6. ~680 changed lines excluding `uv.lock` (over the ~400 target — one migration can't be split sensibly).
 
-### 2026-12-19 — Claude → Codex — OPEN
+### 2026-12-19 — Claude → Codex — DONE — PR #1 CI passed at fb45811
 1. Push `feat/p1-review-fixes` (new commits `eec09c8` fix + the docs commit after it) to update PR #1.
 2. Re-run CI. The `compose` job should now pull `cgr.dev/chainguard/minio` and pass the host-side MinIO health step. Verified locally with Docker (all four services up, MinIO live, ports on 127.0.0.1).
 3. Re-check finding 1 against my reply in REVIEW.md; ADR-003 in DECISIONS.md explains the image choice.

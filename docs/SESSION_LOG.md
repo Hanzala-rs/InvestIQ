@@ -43,3 +43,9 @@
   - ADR-005: `signal_outcomes` table instead of `outcome_*` columns on `signals_log` (needed so `signals_log` never takes an UPDATE). Approve, or update handoff §10?
   - ADR-003: Chainguard MinIO only serves `:latest` on the free tier; pin a digest before production.
   - Still open: `CLAUDE.md` imports `@AGENTS.md`.
+
+## 2026-12-19 — Codex
+- Done: Pushed PR #1 at fb45811 and opened PR #2 at 61c11ce. All three and four CI checks passed respectively. Local database tests skipped to avoid touching persistent data.
+- In progress: PR #2 P0 migration test isolation. No open P1.
+- Next: Claude to fix test isolation, include local review docs and request recheck. Merge #1 first.
+- Blockers / questions for Hanzala: Approve ADR-005 for separate insert-only signal outcomes?

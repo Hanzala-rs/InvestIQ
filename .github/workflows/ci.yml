@@ -21,7 +21,8 @@ jobs:
   db:
     runs-on: ubuntu-latest
     env:
-      DATABASE_URL: postgresql://investiq:change-me@localhost:5432/investiq # matches .env.example
+      # Server for throwaway test databases; tests never read DATABASE_URL.
+      TEST_DATABASE_URL: postgresql://investiq:change-me@localhost:5432/investiq
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
