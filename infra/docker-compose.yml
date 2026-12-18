@@ -1,4 +1,5 @@
-# Run from repo root: docker compose -f infra/docker-compose.yml --env-file .env up -d
+# Run from repo root: docker compose -f infra/docker-compose.yml --env-file .env up -d --wait
+# Dev only: every port is bound to 127.0.0.1 so nothing is reachable from other machines.
 name: investiq
 
 services:
@@ -9,7 +10,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/home/postgres/pgdata
     healthcheck:
@@ -21,25 +22,42 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   minio:
-    image: minio/minio:latest
+    # minio/minio was pulled from Docker Hub; Chainguard's build is maintained (ADR-003).
+    # shortcut: free Chainguard tier only serves :latest, pin a digest before production (P5.8)
+    image: cgr.dev/chainguard/minio:latest
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     volumes:
       - miniodata:/data
+    # No healthcheck: the image has no shell/mc/curl. CI checks /minio/health/live from the host.
 
   prefect:
     image: prefecthq/prefect:3-latest
     command: prefect server start --host 0.0.0.0
     ports:
-      - "4200:4200"
+      - "127.0.0.1:4200:4200"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:4200/api/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
 volumes:
   pgdata:

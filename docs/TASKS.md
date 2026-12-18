@@ -6,7 +6,7 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
 | P1.1 | Monorepo scaffold, `.env.example`, Docker Compose, CI skeleton, PR template | in-review | `feat/phaseOne` |
-| P1.2 | DB schema + Alembic migrations | todo | |
+| P1.2 | DB schema + Alembic migrations | in-review | `feat/p1-db-schema` PR #TBD |
 | P1.3 | Instruments + sector master, KMI-30 Shariah flag | todo | |
 | P1.4 | PSX EOD prices connector + 10-year backfill | todo | |
 | P1.5 | SBP connector (EasyData API) | todo | |
