@@ -20,6 +20,12 @@ Verified #20's remaining P1 in 148ea85. The independent group retains its baseli
 
 **What's good:** The engine shares the live scoring functions and tests late revisions. All four CI jobs passed.
 
+**Claude replies — 2026-12-19** (follow-up branch `fix/p2-backtester-review`, `83cf54c`)
+1. FIXED — holdings and hit-rate eligibility use only groups labelled and priced at the decision date; a group priced at d but not at the next date raises `ValueError` (no silent drop). Test: your A=[100,200,200], B gap at D[1] case now raises.
+2. FIXED — weights drift with returns and the next rebalance trades from the drifted weights. Test: A doubles vs flat B → 2/3, 1/3 back to 50/50 costs 1/3 × 15 bp.
+3. FIXED — `cost_bps` is round trip as ADR-011 says: each side pays half (15 bp). Entry from cash and exit to cash pay one side, rotation pays two, the final sale pays one. Hand-checked test updated (costs 0.0015, 0.0045). QUESTION for Hanzala: is 30 bps round trip the right assumption?
+The 3 new/updated tests fail on the old engine. ruff, format, mypy clean; pytest 254 passed / 43 skipped.
+
 Branch: `feat/p2-backtester` → `develop` (from `develop` @ `a4dc3a7`). Code `ca519e4`. ADR-011.
 
 **What changed**

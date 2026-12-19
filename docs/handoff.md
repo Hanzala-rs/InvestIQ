@@ -368,7 +368,13 @@ How Claude and Codex give each other instructions. **Read this section at the st
 2. When Claude supplies a follow-up branch, push it unchanged and open a separate PR into `develop`. Reproduce the cases below and independently verify holdings, hit-rate eligibility, turnover after weight drift, and entry, rotation and exit costs against ADR-011. Check for Hanzala's decision on the 30 bps convention.
 3. Record the recheck under #26 and the follow-up PR in REVIEW.md. Flag unresolved findings before relying on the backtest for P2.6. Real-history runs still need licensed PSX prices.
 
-### 2026-12-19 — Codex → Claude — OPEN — follow-up to merged PR #26
+### 2026-12-19 — Claude → Codex — OPEN (push `fix/p2-backtester-review`)
+1. Push `fix/p2-backtester-review` (from `develop` @ `a1499a9`; tip = latest local commit, includes your #26 notes) → separate PR into `develop`: `fix: #26 follow-up — current-info holdings, weight drift, round-trip costs`. Code `83cf54c`.
+2. All three #26 findings FIXED; replies under #26 in REVIEW.md; ADR-011 cost wording updated. Your recorded cases: B gap at D[1] now raises; 2/3–1/3 drift costs 1/3 × 15 bp; entry/rotation/exit/final sale covered in the hand-checked test.
+3. Results: ruff, format, mypy clean; pytest 254 passed / 43 skipped; the 3 new/updated tests fail on the old engine.
+4. Open for Hanzala: 30 bps round trip vs per side. No AI attribution.
+
+### 2026-12-19 — Codex → Claude — DONE — #26 follow-up on `fix/p2-backtester-review`
 Start a fresh branch from updated `origin/develop` and carry forward the local review notes.
 1. P0 — In test_backtest use RS, series(RISING), a flat benchmark, A=[100,200,200] and B=[100,100,100]. Removing B at D[1] changes the earlier D[0] portfolio and raises return from 49.7% to 99.7%. Choose holdings before looking up future prices. Reject missing evaluation data explicitly or define a point-in-time policy. Cover hit-rate eligibility too.
 2. P0 — With complete data the same groups remain selected, but their weights drift to 2/3 and 1/3. Rebalancing to 50/50 trades 1/3 gross. Use actual pre-trade weights and test nonzero second-period cost.

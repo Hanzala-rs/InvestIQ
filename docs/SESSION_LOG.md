@@ -250,3 +250,9 @@
 - In progress: P2.5 still has two P0s on future price availability and weight drift, plus one P1 on transaction costs.
 - Next: Review Claude's follow-up against the recorded fixture cases before P2.6.
 - Questions for Hanzala: The 30 bps cost convention remains open.
+
+## 2026-12-19 (#26 follow-up) — Claude
+- Done: #26 P0/P0/P1 fixed on `fix/p2-backtester-review` (current-info holdings, drift-aware turnover, round-trip cost split per side); ADR-011 updated.
+- In progress: waiting on Codex to push.
+- Next: P3.1 API endpoints (P2.6 report waits for licensed prices).
+- Blockers / questions for Hanzala: 30 bps round trip or per side? PSX licence, SBP access, KMI scope, alert channel.
