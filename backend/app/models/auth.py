@@ -2,7 +2,7 @@
 
 import datetime as dt
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, String, Text, func
+from sqlalchemy import CHAR, BigInteger, CheckConstraint, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
@@ -68,3 +68,13 @@ class UserProfile(Base):
     horizon: Mapped[str] = mapped_column(String(8), server_default="medium")
     shariah_only: Mapped[bool] = mapped_column(server_default="false")
     updated_at: Mapped[dt.datetime] = mapped_column(server_default=func.now())
+
+
+class SigninThrottle(Base):
+    """Sign-in emails per address in a fixed 15-minute window (web/lib/signin-throttle.ts)."""
+
+    __tablename__ = "signin_throttle"
+
+    key: Mapped[str] = mapped_column(CHAR(64), primary_key=True)  # sha256 hex of the email
+    window_start: Mapped[dt.datetime]
+    sent: Mapped[int]
