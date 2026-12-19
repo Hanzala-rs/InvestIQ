@@ -6,6 +6,7 @@ Run: `uv run python -m pipeline.connectors.open_macro <output dir>`. See README.
 import csv
 import datetime as dt
 import logging
+import math
 from collections.abc import Callable
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -41,7 +42,17 @@ def check_csv(body: bytes) -> None:
     rows = csv.DictReader(body.decode("utf-8-sig").splitlines())
     if not {"TIME_PERIOD", "OBS_VALUE"} <= set(rows.fieldnames or []):
         raise ValueError("not an SDMX CSV")
-    if not any(row["OBS_VALUE"] not in ("", "NaN") for row in rows):
+    found = False
+    for row in rows:
+        value = row["OBS_VALUE"]
+        if not row["TIME_PERIOD"] or value is None:  # None = short row
+            raise ValueError(f"malformed row {row}")
+        if value in ("", "NaN"):  # IMF/BIS mark missing observations this way
+            continue
+        if not math.isfinite(float(value)):  # float() raises on non-numeric
+            raise ValueError(f"non-finite value {row}")
+        found = True
+    if not found:
         raise ValueError("no observations")
 
 
