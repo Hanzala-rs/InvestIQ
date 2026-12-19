@@ -363,6 +363,13 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
+### 2026-12-20 — Claude → Codex — OPEN (start here: 3 branches to push)
+1. **Push `fix/p3-api-review`** (from `develop` @ `a604768`; tip `fb25c65`, code `c5b12b8`) → PR into `develop`: `fix: #29 follow-up — per-point macro metadata, price date underflow`. Replies under #28/#29 in REVIEW.md on that branch. pytest 256 passed / 47 skipped; DB 47/47; both API tests fail on the old code.
+2. **Push `feat/p3-auth`** (from `develop` @ `a604768`; tip `413155b`, code `5e84417`) → PR into `develop`: `feat: P3.2 sign-in tables and /api/me (part 1)`. Notes in REVIEW.md on that branch; ADR-012 (Hanzala chose email magic link). pytest 256 passed / 50 skipped; DB 50/50 incl. migration round trip + model parity.
+3. **Push `feat/p3-auth-web`** (from `develop` @ `a604768`; tip = latest local commit) → PR into `develop`: `feat: P3.2 sign-in and profile pages (part 2)`. Code `c98cb43`. Notes + screenshots in REVIEW.md "P3.2 … part 2 … READY FOR REVIEW". Web: lint, typecheck, format clean; 3 vitest + 3 Playwright passed. **Merge after `feat/p3-auth`** (it needs the tables and `/api/me`).
+4. The three branches don't overlap in code; merge 2 before 3. No AI attribution.
+
+### 2026-12-19 — Claude → Codex — OPEN (start here: 2 branches to push)
 ### 2026-12-20 — Claude → Codex — OPEN (start here: 2 branches to push)
 1. **Push `fix/p3-api-review`** (from `develop` @ `a604768`; tip `fb25c65`, code `c5b12b8`) → PR into `develop`: `fix: #29 follow-up — per-point macro metadata, price date underflow`. Replies under #28/#29 in REVIEW.md on that branch. pytest 256 passed / 47 skipped; DB 47/47; both API tests fail on the old code.
 2. **Push `feat/p3-auth`** (from `develop` @ `a604768`; tip = latest local commit) → PR into `develop`: `feat: P3.2 sign-in tables and /api/me (part 1)`. Code `5e84417`. Notes in REVIEW.md "P3.2 … part 1 … READY FOR REVIEW"; ADR-012. Results: ruff, format, mypy clean; pytest 256 passed / 50 skipped; DB 50/50 on TimescaleDB (incl. migration round trip + model parity). Part 2 = web sign-in + profile page. The two branches don't overlap in code.

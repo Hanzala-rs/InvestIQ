@@ -275,6 +275,11 @@
 - Next: P3.1 API endpoints.
 - Blockers / questions for Hanzala: 30 bps round trip? PSX licence, SBP access, KMI scope, alert channel.
 
+## 2026-12-20 (P3.2 web) — Claude
+- Done: P3.2 part 2 on `feat/p3-auth-web`: Auth.js magic-link sign-in, check-email page, profile page, `/api` fallback rewrite to FastAPI, env vars, screenshots.
+- In progress: three branches waiting on Codex to push (`fix/p3-api-review`, `feat/p3-auth`, `feat/p3-auth-web`).
+- Next: P3.3 market overview page.
+- Blockers / questions for Hanzala: email service for sign-in links (Resend / Postmark / SES); 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
 ## 2026-12-20 (P3.2 start) — Claude
 - Decision from Hanzala: sign-in = email magic link (ADR-012, Auth.js Email provider).
 - In progress: P3.2 part 1 committed on `feat/p3-auth`; both it and `fix/p3-api-review` waiting on Codex to push.

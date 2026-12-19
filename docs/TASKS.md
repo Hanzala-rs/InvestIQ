@@ -30,6 +30,7 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
 | P3.1 | FastAPI endpoints | in-progress | `feat/p3-api-endpoints` (part 1: read-only) |
+| P3.2 | Auth + user profile | in-progress | `feat/p3-auth` (backend), `feat/p3-auth-web` (web) |
 | P3.2 | Auth + user profile | in-progress | `feat/p3-auth` (part 1: tables + /api/me) |
 | P3.1 | FastAPI endpoints | in-progress | Read-only API merged in #29. Two P1 fixes pending. Comparator and watchlist follow P3.2 auth. |
 | P3.2 | Auth + user profile | todo | |
