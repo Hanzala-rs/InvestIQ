@@ -11,9 +11,16 @@ type Point = {
 type Macro = { points: Point[] };
 type SectorScores = {
   date: string;
-  items: { sector_id: number; name: string; total: number }[];
+  items: {
+    sector_id: number;
+    name: string;
+    total: number;
+    rule_version: string;
+  }[];
 };
 type Move = { name: string; total: number; change: number | null };
+// "first" = no earlier run (404); "error" = the earlier run failed to load.
+type Prev = "ok" | "first" | "error";
 
 const SERIES = [
   ["SBP_POLICY_RATE", "Policy rate"],
@@ -125,10 +132,11 @@ function Table({
   );
 }
 
-function macroRow(label: string, m: Macro | null): string[] {
-  const pts = m?.points ?? [];
-  const last = pts.at(-1);
+function macroRow(label: string, m: Macro | null | "error"): string[] {
+  if (m === "error") return [label, "Couldn't load", "—", "—", "—"];
+  const last = m?.points.at(-1);
   if (!last) return [label, "Not released yet", "—", "—", "—"];
+  const pts = m!.points;
   const prev = pts.at(-2);
   return [
     label,
@@ -140,9 +148,9 @@ function macroRow(label: string, m: Macro | null): string[] {
 }
 
 function KeyMacro() {
-  const [rows, setRows] = useState<(Macro | null)[] | "loading" | "error">(
-    "loading",
-  );
+  const [rows, setRows] = useState<
+    (Macro | null | "error")[] | "loading" | "error"
+  >("loading");
   useEffect(() => {
     Promise.allSettled(
       SERIES.map(([id]) => getJson<Macro>(`/api/macro/${id}`)),
@@ -150,7 +158,7 @@ function KeyMacro() {
       setRows(
         res.every((r) => r.status === "rejected")
           ? "error"
-          : res.map((r) => (r.status === "fulfilled" ? r.value : null)),
+          : res.map((r) => (r.status === "fulfilled" ? r.value : "error")),
       ),
     );
   }, []);
@@ -169,22 +177,39 @@ function KeyMacro() {
   );
 }
 
-function SectorMoves() {
+function SectorMoves({ ruleVersion }: { ruleVersion: string }) {
   const [state, setState] = useState<
-    { date: string; moves: Move[] } | "loading" | "none" | "error"
+    { date: string; moves: Move[]; prev: Prev } | "loading" | "none" | "error"
   >("loading");
   useEffect(() => {
+    const rv = `rule_version=${encodeURIComponent(ruleVersion)}`;
+    // Defensive: never mix rule versions, even if the API returns extra rows.
+    const only = (s: SectorScores | null) =>
+      s?.items.filter((i) => i.rule_version === ruleVersion);
     (async () => {
-      const latest = await getJson<SectorScores>("/api/scores/sectors");
-      if (!latest) return setState("none");
+      const latest = await getJson<SectorScores>(`/api/scores/sectors?${rv}`);
+      const items = only(latest);
+      if (!latest || !items?.length) return setState("none");
       const prevDate = new Date(Date.parse(latest.date) - DAY)
         .toISOString()
         .slice(0, 10);
-      const prev = await getJson<SectorScores>(
-        `/api/scores/sectors?date=${prevDate}`,
-      ).catch(() => null);
-      const before = new Map(prev?.items.map((s) => [s.sector_id, s.total]));
-      const moves = latest.items
+      const earlier = await getJson<SectorScores>(
+        `/api/scores/sectors?date=${prevDate}&${rv}`,
+      ).then(
+        (d) => d ?? ("first" as const),
+        () => "error" as const,
+      );
+      const prev: Prev = typeof earlier === "string" ? earlier : "ok";
+      if (typeof earlier === "string") {
+        const byName = items
+          .map((s) => ({ name: s.name, total: s.total, change: null }))
+          .sort((a, b) => a.name.localeCompare(b.name));
+        return setState({ date: latest.date, moves: byName, prev });
+      }
+      const before = new Map(
+        (only(earlier) ?? []).map((s) => [s.sector_id, s.total]),
+      );
+      const moves = items
         .map((s) => {
           const p = before.get(s.sector_id);
           return {
@@ -199,9 +224,9 @@ function SectorMoves() {
             (a.change === null ? -1 : Math.abs(a.change)),
         )
         .slice(0, 5);
-      setState({ date: latest.date, moves });
+      setState({ date: latest.date, moves, prev });
     })().catch(() => setState("error"));
-  }, []);
+  }, [ruleVersion]);
   if (state === "loading") return <p role="status">Loading sector scores…</p>;
   if (state === "none") return <p>No sector scores yet.</p>;
   if (state === "error")
@@ -210,9 +235,28 @@ function SectorMoves() {
         Couldn&apos;t load sector scores. Refresh to try again.
       </p>
     );
+  const asOf = `as of ${fmtDate(state.date)}${daysAgo(state.date) > 3 ? STALE : ""}`;
+  if (state.prev !== "ok")
+    return (
+      <>
+        {state.prev === "first" ? (
+          <p>No earlier run to compare with yet.</p>
+        ) : (
+          <p role="alert">
+            Couldn&apos;t load the earlier run, so changes aren&apos;t shown.
+            Refresh to try again.
+          </p>
+        )}
+        <Table
+          caption={`Sector scores, ${asOf}`}
+          head={["Sector", "Score"]}
+          rows={state.moves.map((m) => [m.name, m.total.toFixed(1)])}
+        />
+      </>
+    );
   return (
     <Table
-      caption={`Biggest score changes, as of ${fmtDate(state.date)}${daysAgo(state.date) > 3 ? STALE : ""}`}
+      caption={`Biggest score changes, ${asOf}`}
       head={["Sector", "Score", "Change"]}
       rows={state.moves.map((m) => [
         m.name,
@@ -224,9 +268,9 @@ function SectorMoves() {
 }
 
 export default function MarketOverview({
-  showScores,
+  ruleVersion,
 }: {
-  showScores: boolean;
+  ruleVersion?: string; // set only when scores are public; the approved rule version
 }) {
   return (
     <div className="flex flex-col gap-8">
@@ -238,8 +282,8 @@ export default function MarketOverview({
         <KeyMacro />
       </Section>
       <Section id="sectors" title="Sector moves">
-        {showScores ? (
-          <SectorMoves />
+        {ruleVersion ? (
+          <SectorMoves ruleVersion={ruleVersion} />
         ) : (
           <p>Sector scores will appear here after the methodology review.</p>
         )}

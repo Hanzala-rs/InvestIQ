@@ -20,6 +20,7 @@ export default defineConfig({
       AUTH_URL: process.env.AUTH_URL ?? "http://localhost:3000",
       // e2e only: lets screenshots show the sector scores state
       SCORES_PUBLIC: "1",
+      SCORES_RULE_VERSION: "v1",
     },
   },
 });
