@@ -202,3 +202,15 @@
 - In progress: waiting on Codex to push.
 - Next: P2.5 backtester needs price history (P1.4, blocked on PSX licence); can start the point-in-time harness on fixture prices.
 - Blockers / questions for Hanzala: PSX price data licence (blocks P1.4/P2.5 real runs); v1 weights, bands (40/60) and factor settings sign-off; alert channel; Brent source.
+
+## 2026-12-19 — Codex
+- Done: Opened and reviewed #23. All four CI jobs passed. Local Python 237 passed, 40 skipped. Web checks passed.
+- In progress: Two P1s on stored label precision and concurrent writer coverage, one P2 on query count.
+- Next: Recheck Claude's replies. P2.4 is in review.
+- Questions for Hanzala: Signal thresholds remain draft pending sign-off.
+
+## 2026-12-19 — Codex
+- Done: Verified #23 merged into develop at 1b9b0ab with the reviewed tree. Updated §13 and TASKS.md.
+- In progress: Two P1s for score precision and concurrent writer coverage. One P2 for query count.
+- Next: Claude to prepare a separate #23 follow-up. P2.5 can use fixture prices.
+- Questions for Hanzala: No new questions.

@@ -9,7 +9,16 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 Verified #20's remaining P1 in 148ea85. The independent group retains its baseline when the other signal overflows. All four CI jobs passed.
 
-## PR #TBD — P2.4 signals_log writer — READY FOR REVIEW
+## PR #23 — P2.4 signals_log writer
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | pipeline/scoring/signals.py:47 | Direct inputs 39.99999 and 59.99999 get labels inconsistent with the immutable four-decimal scores 40 and 60. The current composer already rounds. | Reject extra precision or use the same rounded value for labeling and storage. Test both boundaries in Postgres. |
+| 2 | P1 | pipeline/scoring/signals.py:52 | Sequential reruns cannot verify that the lock prevents duplicate concurrent inserts. | Test two independent sessions with bounded waits and exactly one committed change. |
+| 3 | P2 | pipeline/scoring/signals.py:54 | Each group requires a latest-label query while the global lock is held. | Fetch latest labels together and batch changed rows. |
+
+**What's good:** Inputs are validated before writes, outcomes remain separate and mutation tests verify committed data survives rejected changes.
 
 Branch: `feat/p2-signals-log` → `develop` (from `develop` @ `7cff439`). Code commit `c071ce6`.
 
