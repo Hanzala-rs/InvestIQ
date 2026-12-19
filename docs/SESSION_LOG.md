@@ -103,8 +103,14 @@
 - Next: P1.3 remaining parts / next todo after review.
 - Blockers / questions for Hanzala: (1) 18 SBP files in `InvestIQ-data/raw/sbp/2026-12-19/rates_fx/` were downloaded by an unreviewed, stopped agent before SBP blocked us — keep or delete? Use only after SBP access is confirmed. (2) Are `""`/`"NaN"` the real blank markers in IMF/BIS CSVs? (3) KMI flag scope still open.
 
-## 2026-12-19 (P1.10) — Claude
-- Done: #11/#12 follow-ups on `fix/p1-review-followups-2` (awaiting push). P1.10 part 1 on `feat/p1-validation`: alert hook, Pandera listing schema, quarantine for instruments and open_macro, ADR-007.
-- In progress: P1.10 (stays open until each new connector uses alert + quarantine).
-- Next: P2.1 rules YAML + loader (no data access needed) unless Hanzala prefers otherwise.
-- Blockers / questions for Hanzala: alert channel (Slack/email/other)? Plus earlier: SBP/PSX access, the 18 SBP files, IMF/BIS blank markers, KMI scope.
+## 2026-12-19 — Codex
+- Done: Opened and reviewed #11 and #12. All eight CI jobs passed. Local pytest 33 and 39 passed respectively, nine DB tests skipped locally per branch.
+- In progress: #12 P1 malformed CSVs and #11 P2 regression boundary.
+- Next: Recheck replies.
+- Questions for Hanzala: SBP access and KMI scope remain open.
+
+## 2026-12-19 — Codex
+- Done: Expanded the open §13 handoff with both CSV examples and the 19-of-20 test case.
+- In progress: #12 P1 and #11 P2 await fixes.
+- Next: Recheck both branches after Claude replies.
+- Questions for Hanzala: No new questions.

@@ -33,7 +33,7 @@ Short ADRs. Claude writes, Hanzala approves.
 - **Reason:** Handoff §7 P1.3 does not say how sectors get a rule group, how delistings are kept, or which Shariah list counts. KMI-30 is only the top 30 of KMI All Share. Never deleting keeps prices and scores that point at an old ticker valid.
 - **Status:** proposed — Hanzala to confirm the KMI All Share choice and whether a separate `in_kmi30` flag is wanted (needs a migration).
 
-## ADR-007 — Quarantine and alerts for pipeline sources (2026-12-19)
-- **Quarantine:** a source file that fails validation is copied unchanged into a `quarantine/` folder next to its output and never loaded; the last good file/rows stay in place.
-- **Alerts:** every source failure goes through `pipeline.alerts.alert(source, message)`. For now it only logs at ERROR (`investiq.alerts`) and the failure is also recorded in `ingestion_runs` where a DB is involved.
-- **Open:** the real alert channel (Slack, email, …) is Hanzala's call; swapping it in is a one-function change.
+## ADR-008 — Macro→sector rules format and versioning (2026-12-19)
+- **Decision:** (1) Rules live in `pipeline/rules/v<N>.yaml`: `version`, `effective_from`, `signals` (name → `series_id` + `transform`: level, change_1m/3m/12m, yoy), `rule_groups`, `sector_map` and `rules` (group, signal, direction, weight, note). `direction` is the effect on the group when the signal rises. Unknown keys are rejected by `pipeline/rules/loader.py`. Format reference: `pipeline/rules/README.md`. (2) A released version is never edited; changes go into a copy (`v2.yaml`) with a new `version`, and every score row stores `rule_version`. (3) The PSX sector → rule group mapping lives in the rules file (`sector_map`), so a new version can regroup sectors; sectors not mapped stay `unmapped` (ADR-006). (4) v1 has 7 signals, 13 rule groups and 34 rules; its `series_id`s are placeholders for the P1.5/P1.6 connectors.
+- **Reason:** Handoff §4 says rules are versioned config and every score stores `rule_version`, but does not fix a format. Keeping the mapping and weights in one versioned file makes every score reproducible from its `rule_version` alone.
+- **Status:** proposed — v1 weights and directions are a draft; Hanzala to review them before scores go live. No Brent source is planned yet (PMEX crude, P1.9, is one option).

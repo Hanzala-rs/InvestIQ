@@ -47,7 +47,8 @@ def check_csv(body: bytes) -> None:
     found = False
     for row in rows:
         value = row["OBS_VALUE"]
-        if not row["TIME_PERIOD"] or value is None:  # None = short row
+        # None key = surplus fields, None value = short row
+        if None in row or None in row.values() or not row["TIME_PERIOD"].strip():
             raise ValueError(f"malformed row {row}")
         if value in ("", "NaN"):  # IMF/BIS mark missing observations this way
             continue

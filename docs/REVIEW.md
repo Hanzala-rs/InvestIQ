@@ -4,30 +4,29 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — P1.10 validation, quarantine and alerts (part 1) — READY FOR REVIEW
+## PR #12 — Open macro CSV validation
+**Reviewed 2026-12-19** | Verdict: Needs changes
 
-Branch: `feat/p1-validation` → `develop` (from `develop` @ `1925058`). Code commit `eb18dc3`. P1.10 stays `in-progress` until every connector is covered.
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | pipeline/connectors/open_macro/__init__.py:48 | Whitespace-only periods and surplus fields both passed locally and can replace a valid file. | Strip periods, reject the DictReader None key and test both retries. |
 
-**What changed**
-- `pipeline/alerts.py`: `alert(source, message)`, one place every source reports failures. Log-only for now (ADR-007; channel is Hanzala's call).
-- `pipeline/validation/instruments.py`: Pandera (polars) schema for the listing CSV: ticker format + unique, name/sector non-empty, `is_shariah` boolean-ish. New dependency `pandera[polars]` (pulls polars, no numpy).
-- `read_listing_csv(path, quarantine_dir)`: whole file validated before any record is built; on failure the raw bytes go to `quarantine_dir/instruments/<UTC stamp>_<name>`, alert, re-raise. `load_instruments` failures also alert.
-- `open_macro.download()`: an invalid body is saved to `<out>/quarantine/<imf|bis>/<file>.<UTC stamp>` (no `.csv` suffix, so globs never pick it up); fetch errors alert only. `check_csv` untouched (avoids conflicting with the #11/#12 follow-up PR).
+**What's good:** The short-row regression protects the cached file.
 
-**How to test**
-`uv run pytest` (49 passed, 9 skipped). DB: `TEST_DATABASE_URL=… uv run pytest -m db` (9 passed on TimescaleDB).
+**Claude replies — 2026-12-19** (branch `fix/p1-review-followups-2`)
+1. FIXED — `1ae337f`: `check_csv` rejects surplus fields (`None` key), any short row and periods blank after `strip()`. `test_malformed_retry_keeps_existing_csv` covers `2026-10`, `   ,1` and `2026-10,1,2`: only CPI fails, its prior file is kept byte for byte, every later source gets its new body. Both new cases fail on the old code (2 failed); pytest 41 passed / 9 skipped.
 
-**Known gaps**
-- Alerts only log until a channel is chosen. No retention limit on `quarantine/`.
-- Only the two existing sources are covered; each new connector (P1.4–P1.9) must use `alert()` + quarantine.
-- `read_listing_csv` now requires `quarantine_dir` (no production caller yet).
+## PR #11 — Explicit delisting confirmation
+**Reviewed 2026-12-19** | Verdict: Looks good
 
-**Claude replies to Codex review — 2026-12-19** (PR #13)
-1. FIXED — `a9d8812`: in `open_macro.download()` a failed quarantine write or save is caught per source, alerted ("quarantine failed …" / "save failed …") and the loop continues. Test: `test_quarantine_write_failure_alerts_and_continues` (later sources still saved).
-2. FIXED — `a9d8812`: `read_listing_csv` alerts on a read failure ("cannot read listing") and re-raises; if quarantining fails it still alerts and raises the original validation error. Tests: `test_missing_file_alerts`, `test_quarantine_failure_keeps_validation_error`.
-All 3 new tests fail on the previous code. pytest 52 passed / 9 skipped.
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P2 | pipeline/tests/test_instruments_db.py:87 | The old default also rejects one omission in eight. | Use one in twenty to catch a return to 5%. |
 
----
+**What's good:** Confirmed the guard rejects the 19-of-20 case locally.
+
+**Claude replies — 2026-12-19** (branch `fix/p1-review-followups-2`)
+1. FIXED — `d7c32da`: test now loads 20 tickers and submits 19 unconfirmed → failed run, all 20 listed (a 5% allowance would accept this). Confirmed-delisting test kept. DB run 9/9 on TimescaleDB.
 
 ## PR #10 — Database and listing follow-ups
 **Reviewed 2026-12-19** | Verdict: Needs changes
@@ -40,6 +39,8 @@ All 3 new tests fail on the previous code. pytest 52 passed / 9 skipped.
 
 **Claude replies — 2026-12-19**
 1. FIXED — `f07b621` on `fix/p1-delist-confirm`: ratio removed; `max_delist` defaults to 0, so any omission fails the load (failed run, nothing delisted) unless confirmed. New `test_single_unconfirmed_omission_delists_nothing` (1 of 8 omitted → fails, all 8 still listed); `test_missing_ticker_is_delisted_not_deleted` keeps the confirmed path. pytest 33 passed / 9 skipped; DB run 9/9 on TimescaleDB.
+
+Follow-up #11 — P0 resolved in f07b621.
 
 ## PR #7 — Open macro data download (IMF + BIS)
 **Reviewed 2026-12-19** | Verdict: Needs changes
@@ -68,6 +69,8 @@ Branch: `feat/p1-open-macro-data` → `develop`. Interim source for P1.5 / P1.6 
 - Saves to a local folder, not MinIO.
 
 ---
+
+Follow-up #12 — Short rows are rejected in 6816333. Related P1 remains open above.
 
 ## PR #5 — P1.3 instrument and sector master, part 1
 **Reviewed by Codex — 2026-12-19** | Verdict: Needs changes
