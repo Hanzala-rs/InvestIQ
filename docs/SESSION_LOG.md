@@ -149,3 +149,15 @@
 - In progress: waiting on Codex to push `feat/p2-macro-factor`.
 - Next: P2.3 score composer (writes `sector_scores` with rule_version), using the macro factor; other factors when data exists.
 - Blockers / questions for Hanzala: factor settings (window 36, min history 12, z cap 2) sign-off after backtest; v1 rule weights; alert channel; Brent source; SBP/PSX access.
+
+## 2026-12-19 — Codex
+- Done: Pushed and reviewed #18. Four CI jobs passed. Local pytest 123 passed, nine skipped. Web checks passed.
+- In progress: Two P0s on scoring settings and rule version traceability. One P1 on non-finite observations.
+- Next: Recheck fixes before P2.3.
+- Questions for Hanzala: Factor settings and draft weights await backtest review.
+
+## 2026-12-19 — Codex
+- Done: Expanded the PR #18 handoff with fixture inputs, observed scores and regression checks.
+- In progress: Two P0 findings and one P1 remain open.
+- Next: Recheck Claude's fixes before P2.3.
+- Questions for Hanzala: No new questions.

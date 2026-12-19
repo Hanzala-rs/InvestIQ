@@ -4,7 +4,16 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — P2.2 part 1: macro factor — READY FOR REVIEW
+## PR #18 — P2.2 part 1 macro factor
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | pipeline/scoring/macro.py:119 | With the spec fixture, a negative cap reverses 90.9431 to 9.0569. NaN produces 100 and zero crashes. | Require a finite positive cap and integer settings with 1 ≤ min_history ≤ window. Test invalid inputs. |
+| 2 | P0 | pipeline/scoring/macro.py:134 | FactorScore omits rule_version and settings. The same spec1 data produces 90.9431 and 70.4715 with caps 2 and 4. | Include rules.version on every result. Version or record effective settings and test replay. |
+| 3 | P1 | pipeline/scoring/macro.py:84 | A NaN in the last eligible observation raises AttributeError in pstdev and aborts all groups. | Validate finite inputs after filtering future releases. Test eligible and future NaN and infinity. |
+
+**What's good:** Same-day releases, revision selection and input order are covered by independent tests. Weights come from the rules.
 
 Branch: `feat/p2-macro-factor` → `develop` (from `develop` @ `244751b`). Code commit `eab0e1f`. P2.2 stays `in-progress` (flows, commodity, valuation, momentum, quality need data).
 
