@@ -42,6 +42,19 @@ class Rule(_Model):
         return self
 
 
+class SignalBands(_Model):
+    """Score cut-offs for the signal label: < headwind_below, >= tailwind_from, else neutral."""
+
+    headwind_below: float = Field(ge=0, le=100, allow_inf_nan=False)
+    tailwind_from: float = Field(ge=0, le=100, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if self.headwind_below > self.tailwind_from:
+            raise ValueError("signal_bands: headwind_below must be <= tailwind_from")
+        return self
+
+
 class RuleSet(_Model):
     version: str = Field(min_length=1)  # stored as rule_version on every score row
     effective_from: dt.date
@@ -52,6 +65,7 @@ class RuleSet(_Model):
     factor_weights: dict[Factor, Annotated[float, Field(gt=0, allow_inf_nan=False)]] = Field(
         min_length=1
     )
+    signal_bands: SignalBands
 
     @model_validator(mode="after")
     def _cross_check(self) -> Self:

@@ -28,6 +28,7 @@ def ruleset(version: str = "v1", weight: float = 1.0) -> RuleSet:
             "rule_groups": ["a", "b"],
             "sector_map": {"SECTOR A": "a", "SECTOR B": "b"},
             "factor_weights": {"macro": weight},
+            "signal_bands": {"headwind_below": 40, "tailwind_from": 60},
             "rules": [
                 {"id": f"{g}_s", "rule_group": g, "signal": "s", "direction": "tailwind",
                  "weight": 1.0, "note": "n"}
