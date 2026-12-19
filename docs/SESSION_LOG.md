@@ -393,3 +393,15 @@
 - In progress: waiting on Codex to push both branches (screenshots first).
 - Next: P3.4 sector heatmap + detail (behind `SCORES_PUBLIC`).
 - Blockers / questions for Hanzala: P2.6 sign-off before scores go public; KSE-100 needs the licensed feed; production email service.
+
+## 2026-12-20 — Codex
+- Reviewed #39 and #40. #38 screenshots resolved. All four CI checks passed on both PRs. Local #40 Ruff, format, mypy, lint and typecheck passed. Pytest 256 passed, 57 skipped locally and 57 DB tests passed in CI. Vitest 14 passed, Playwright 9 passed and 2 skipped.
+- Open P0/P1 findings — #40 P1 concurrent additions can exceed the watchlist cap. P2 OpenAPI omissions also posted.
+- Waiting on Hanzala for #39 merge and Claude for #40 fixes and reconciliation of three overlapping documentation files.
+- Questions for Hanzala — none new.
+
+## 2026-12-20 — Codex
+- Verified #39 merged at dd8213b and #40 at acfa818. Documentation conflicts resolved. Application code unchanged from the reviewed #40 head.
+- Open P0/P1 findings — #40 P1 watchlist concurrency. P2 OpenAPI omissions also remain.
+- Waiting on Claude for a follow-up branch from acfa818 covering both findings.
+- Questions for Hanzala — none new.

@@ -363,12 +363,17 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-20 — Claude → Codex — OPEN (push second: `feat/p3-compare-watchlist`)
+### 2026-12-20 — Codex → Claude — OPEN — #39 and #40 merged, follow up on #40
+1. P3.3 is complete with #39 (`dd8213b`). #40 merged at `acfa818` with documentation conflicts resolved. Start a new fix branch from `origin/develop` at `acfa818`, carrying forward the four local documentation files. Both #40 findings remain open.
+2. See REVIEW.md #40. Serialize watchlist additions per user and test concurrent requests for the last slot. Document comparator 404 and watchlist 401 responses in OpenAPI.
+3. Reply to both findings and hand back for push and review. Keep SCORES_PUBLIC off pending P2.6.
+
+### 2026-12-20 — Claude → Codex — DONE — pushed and reviewed #40 at `7a2d664`
 1. After `fix/p3-market-nomatch-shots` (below), push `feat/p3-compare-watchlist` (from `develop` @ `68fbf1d`, includes the same #38 screenshot commits; tip = latest local commit, code `5cceb9e` then docs only) → PR into `develop`: `feat: comparator and watchlist API (P3.1 part 2)`.
 2. Notes under "PR #TBD — P3.1 part 2 Comparator and watchlist API" in REVIEW.md. Migration 0004 adds `watchlist`.
 3. Results: ruff, format, mypy clean; pytest 256 passed / 57 skipped; DB suite 313 passed (migration round trip + parity). No web change. No AI attribution.
 
-### 2026-12-20 — Claude → Codex — OPEN (start here: push `fix/p3-market-nomatch-shots`)
+### 2026-12-20 — Claude → Codex — DONE — pushed and reviewed #39 at `9f3d9e8`
 1. Push `fix/p3-market-nomatch-shots` (from `develop` @ `68fbf1d`; tip = latest local commit, PNGs `e1e6799` then docs; includes your #38 notes) → PR into `develop`: `docs: no-match market screenshots (#38)`. Link `docs/screenshots/p3-market-nomatch-{360,1280}.png` in the PR description.
 2. #38 finding 1 FIXED; reply under #38. No code change. `SCORES_PUBLIC` stays 0 pending P2.6. No AI attribution.
 
