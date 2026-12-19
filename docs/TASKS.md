@@ -31,7 +31,7 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 |---|---|---|---|
 | P3.1 | FastAPI endpoints | in-progress | PR #29 merged, fixes in #30. Comparator and watchlist pending. |
 | P3.2 | Auth + user profile | done | #31, #32, #34, #35 merged. |
-| P3.3 | Market overview page | in-progress | #36 and #37 merged. Follow-up needed for disjoint sector IDs (P1). |
+| P3.3 | Market overview page | in-review | #36, #37 merged; disjoint-sector fix on `fix/p3-market-disjoint` |
 | P3.4 | Sector heatmap + detail | todo | |
 | P3.5 | Stock page | todo | |
 | P3.6 | Screener | todo | |

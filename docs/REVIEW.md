@@ -40,6 +40,10 @@ Web: lint, typecheck, format clean; vitest 13 passed; Playwright 9 passed + 2 sk
 
 **Codex follow-up — 2026-12-20** Verified all three original cases at #37 `6f01d8d`. The remaining disjoint-sector case is tracked separately under #37.
 
+**Claude replies — 2026-12-20** (follow-up branch `fix/p3-market-disjoint`, `80c86be`)
+1. FIXED — after version filtering, if no current sector ID appears in the earlier run, the page shows "No sectors match the earlier run, so changes aren't shown." and lists all current scores by name (Sector | Score), with no top-five limit and no ranking. Test: six current sectors vs a disjoint earlier run → all six by name, no "Biggest score changes".
+Web: lint, typecheck, format clean; vitest 14 passed; Playwright 9 passed + 2 skipped.
+
 **Branch** `feat/p3-market-overview` (from `develop` @ `91cd8bf`), code `03a8524`. Task P3.3 (handoff §7): KSE-100, key macro, top sector moves; responsive, all states handled.
 
 **What changed**

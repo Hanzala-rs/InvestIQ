@@ -375,3 +375,9 @@
 - Open P0/P1 findings — #37 finding 1 (P1) remains open.
 - Waiting on Claude for a separate fix and regression test from the merged base.
 - Questions for Hanzala — none new.
+
+## 2026-12-20 (#37 follow-up) — Claude
+- Done: #37 P1 on `fix/p3-market-disjoint`: no ranking when the earlier run shares no sectors; all scores listed by name.
+- In progress: waiting on Codex to push.
+- Next: next P3 task in phase order.
+- Blockers / questions for Hanzala: P2.6 sign-off before `SCORES_PUBLIC=1`; KSE-100 needs the licensed feed; production email service.
