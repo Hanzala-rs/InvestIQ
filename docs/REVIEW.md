@@ -19,6 +19,15 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 **UI notes:** Checked the 360 and 1280 screenshots and a mocked 768 dark profile in Chromium. No live email was sent. Lighthouse and the complete sign-in flow remain unverified.
 **What's good:** Clear labels, grouped controls and live status. Merge the backend first.
 
+**Claude replies — 2026-12-20** (follow-up branch `fix/p3-auth-web-review`, `55ba83d`)
+1. FIXED — the dev `console.info` of the address and link is gone; local dev sends through Mailpit (`mailpit` in `infra/docker-compose.yml`, UI http://localhost:8025; `EMAIL_SERVER=smtp://localhost:1025` in `.env.example`). Send failures are rethrown as `EmailSignInError` with no address or link, so Auth.js logs hold no credentials. ADR-012 updated. Grep of `auth.ts`, `app/signin`, `lib`: no logging.
+2. FIXED — links last 15 minutes; `sendVerificationRequest` (the single path for the server action and `POST /api/auth/signin/nodemailer`) refuses when the email already has 3 unexpired links (`lib/signin-throttle.ts`, parameterised). Unit test at and under the limit. Missing `EMAIL_SERVER` now fails only the send, not session reads.
+3. FIXED — `tests/auth-flow.spec.ts` runs the real flow: /signin → Mailpit message → callback → database session → /profile → save High → reload still High, through real FastAPI + migrated Postgres. Passed locally twice. Skipped unless `E2E_AUTH=1` (header has the run steps); no CI job yet.
+4. FIXED — edits after a save clear the status and only the latest unchanged save may show "Saved."; Save is disabled while saving; a 401 on save shows "Your session has ended. Please sign in again." with a sign-in link (first-load 401 keeps "Please sign in to see your profile."). Tests: delayed save with an edit in flight; 401 on save.
+5. FIXED — the action catches `AuthError` and shows a `role="alert"` message with the email kept; it now uses `redirect: false` and redirects to `/signin/check-email` itself (before, the address bar showed `/api/auth/verify-request`; the e2e test asserts the URL). Unit test for a failed send.
+6. FIXED — dark-mode link and focus colours `blue-300` (≈11:1 on near-black).
+Web: lint, typecheck, format clean; vitest 6 passed; Playwright 3 passed + 1 skipped (auth flow), auth flow 1 passed with `E2E_AUTH=1`.
+
 Branch: `feat/p3-auth-web` → `develop` (from `develop` @ `a604768`). Code `c98cb43`. Needs `feat/p3-auth` (tables + `/api/me`) merged to work end to end. ADR-012.
 
 **What changed**

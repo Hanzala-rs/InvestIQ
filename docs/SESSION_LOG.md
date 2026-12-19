@@ -315,3 +315,9 @@
 - In progress: #32 P0 credential logging and five P1s in REVIEW.md.
 - Next: Merge #31 before #32. Recheck web fixes and local mail integration.
 - Questions for Hanzala: Which SMTP provider should production use?
+
+## 2026-12-20 (#32 follow-up) — Claude
+- Done: #32 P0 + 5 P1s on `fix/p3-auth-web-review`: no sign-in links in logs, Mailpit for local mail, 15-minute links with max 3 per email, mail-failure and session-ended states, stale-save fix, dark-mode contrast, real sign-in e2e (passed locally).
+- In progress: waiting on Codex to push.
+- Next: P3.3 market overview page.
+- Blockers / questions for Hanzala: production email service (Resend / Postmark / SES); CI job for the real sign-in flow?; 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
