@@ -1,3 +1,4 @@
+from app.models.auth import Account, AuthSession, User, UserProfile, VerificationToken
 from app.models.base import Base
 from app.models.market import (
     CommodityDaily,
@@ -18,6 +19,8 @@ from app.models.scores import (
 )
 
 __all__ = [
+    "Account",
+    "AuthSession",
     "Base",
     "CommodityDaily",
     "DocChunk",
@@ -32,4 +35,7 @@ __all__ = [
     "SignalLog",
     "SignalOutcome",
     "StockScore",
+    "User",
+    "UserProfile",
+    "VerificationToken",
 ]

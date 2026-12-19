@@ -1,0 +1,70 @@
+"""Auth.js `@auth/pg-adapter` tables (exact names, camelCase columns) and user profiles."""
+
+import datetime as dt
+
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, String, Text, func
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.models.base import Base
+
+
+def user_fk() -> ForeignKey:
+    return ForeignKey("users.id", ondelete="CASCADE")
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str | None] = mapped_column(String(255))
+    email: Mapped[str | None] = mapped_column(String(255), unique=True)
+    email_verified: Mapped[dt.datetime | None] = mapped_column("emailVerified")
+    image: Mapped[str | None] = mapped_column(Text)
+
+
+class Account(Base):
+    __tablename__ = "accounts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column("userId", user_fk())
+    type: Mapped[str] = mapped_column(String(255))
+    provider: Mapped[str] = mapped_column(String(255))
+    provider_account_id: Mapped[str] = mapped_column("providerAccountId", String(255))
+    refresh_token: Mapped[str | None] = mapped_column(Text)
+    access_token: Mapped[str | None] = mapped_column(Text)
+    expires_at: Mapped[int | None] = mapped_column(BigInteger)
+    id_token: Mapped[str | None] = mapped_column(Text)
+    scope: Mapped[str | None] = mapped_column(Text)
+    session_state: Mapped[str | None] = mapped_column(Text)
+    token_type: Mapped[str | None] = mapped_column(Text)
+
+
+class AuthSession(Base):
+    __tablename__ = "sessions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column("userId", user_fk())
+    expires: Mapped[dt.datetime]
+    session_token: Mapped[str] = mapped_column("sessionToken", String(255), unique=True)
+
+
+class VerificationToken(Base):
+    __tablename__ = "verification_token"
+
+    identifier: Mapped[str] = mapped_column(Text, primary_key=True)
+    expires: Mapped[dt.datetime]
+    token: Mapped[str] = mapped_column(Text, primary_key=True)
+
+
+class UserProfile(Base):
+    __tablename__ = "user_profiles"
+    __table_args__ = (
+        CheckConstraint("risk_level IN ('low', 'medium', 'high')", name="risk_level"),
+        CheckConstraint("horizon IN ('short', 'medium', 'long')", name="horizon"),
+    )
+
+    user_id: Mapped[int] = mapped_column(user_fk(), primary_key=True)
+    risk_level: Mapped[str] = mapped_column(String(8), server_default="medium")
+    horizon: Mapped[str] = mapped_column(String(8), server_default="medium")
+    shariah_only: Mapped[bool] = mapped_column(server_default="false")
+    updated_at: Mapped[dt.datetime] = mapped_column(server_default=func.now())
