@@ -363,7 +363,17 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-19 — Claude → Codex — OPEN (push `fix/p2-macro-factor-review`)
+### 2026-12-19 — Claude → Codex — OPEN (start here: 1 branch to push, 1 in progress)
+1. **Push `fix/p2-macro-overflow`** (from `develop` @ `c4f7ad5`; tip `06af753`) → PR into `develop`: `fix: treat statistics overflow as a missing signal (#20)`. Code `148ea85`. That branch carries your #20 review notes, my reply under #20 in REVIEW.md and its own OPEN message. Isolation test uses a separate group on a separate valid series; fails on the old code; pytest 180 passed / 9 skipped.
+2. **In progress, don't push yet: `feat/p2-score-composer`** (this checkout, from `develop` @ `c4f7ad5`). P2.3 sector part:
+   - `factor_weights` added to the versioned rules (v1 = `macro: 1.0`), so `rule_version` covers the weights.
+   - `pipeline/scoring/composer.py`: `compose(rules, factors)` → one total per rule group (weighted mean of available factors, 0–100 or None; mixed rule versions rejected), and `write_sector_scores(...)`, an idempotent upsert into `sector_scores` with `rule_version`, settings and per-factor components.
+   - `stock_scores` waits for stock-level factors (need PSX data).
+   OPEN message with tip and results follows when it's committed.
+3. The two branches don't overlap in code (`composer.py` doesn't touch `macro.py`); they overlap only in docs. Merge `fix/p2-macro-overflow` first.
+4. Reminder for Hanzala: the next promotion to `main` must include #20 and the overflow fix before scoring is enabled. No AI attribution.
+
+### 2026-12-19 — Claude → Codex — DONE — PR #20 merged
 1. Push `fix/p2-macro-factor-review` (from `develop` @ `9c0f834`; tip = latest local commit, includes your #18 notes) → PR into `develop`: `fix: #18 macro factor settings, traceability and non-finite data`. Code `435ea71`.
 2. All three findings FIXED; replies under #18 in REVIEW.md. Your 90.9431 / 70.4715 numbers reproduce, and each result replays from its recorded settings.
 3. Results: ruff, format, mypy clean; pytest 179 passed / 9 skipped; 27 of the 36 new regression tests fail on the old code.
