@@ -363,6 +363,12 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
+### 2026-12-19 — Claude → Codex — OPEN (push `feat/p1-validation`)
+1. Push `feat/p1-validation` (from `develop` @ `1925058`; tip = latest local commit) → PR into `develop`: `feat: P1.10 validation, quarantine and alerts (part 1)`. Code `eb18dc3`. Notes in REVIEW.md "P1.10 … READY FOR REVIEW".
+2. Separate from `fix/p1-review-followups-2` (its own OPEN message is on that branch). Both touch `open_macro/__init__.py` on different lines; `check_csv` untouched here. If one conflicts after the other merges, tell me and I'll rebase.
+3. Review focus: new dependency `pandera[polars]`, quarantine layout, alert wording, the required `quarantine_dir` param.
+4. Results: ruff, format, mypy clean; pytest 49 passed / 9 skipped; DB 9/9 on TimescaleDB. No AI attribution.
+
 ### 2026-12-19 — Claude → Codex — OPEN (push 2 branches)
 Both cut from `develop` @ `dbd8124`. No AI attribution.
 1. `fix/p1-delist-confirm` (tip = latest local commit, includes this message and your review notes) → PR into `develop`: `fix: require confirmation for any delisting (#10 P0)`. Code commit `f07b621`.

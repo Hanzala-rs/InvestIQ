@@ -4,6 +4,26 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #TBD — P1.10 validation, quarantine and alerts (part 1) — READY FOR REVIEW
+
+Branch: `feat/p1-validation` → `develop` (from `develop` @ `1925058`). Code commit `eb18dc3`. P1.10 stays `in-progress` until every connector is covered.
+
+**What changed**
+- `pipeline/alerts.py`: `alert(source, message)`, one place every source reports failures. Log-only for now (ADR-007; channel is Hanzala's call).
+- `pipeline/validation/instruments.py`: Pandera (polars) schema for the listing CSV: ticker format + unique, name/sector non-empty, `is_shariah` boolean-ish. New dependency `pandera[polars]` (pulls polars, no numpy).
+- `read_listing_csv(path, quarantine_dir)`: whole file validated before any record is built; on failure the raw bytes go to `quarantine_dir/instruments/<UTC stamp>_<name>`, alert, re-raise. `load_instruments` failures also alert.
+- `open_macro.download()`: an invalid body is saved to `<out>/quarantine/<imf|bis>/<file>.<UTC stamp>` (no `.csv` suffix, so globs never pick it up); fetch errors alert only. `check_csv` untouched (avoids conflicting with the #11/#12 follow-up PR).
+
+**How to test**
+`uv run pytest` (49 passed, 9 skipped). DB: `TEST_DATABASE_URL=… uv run pytest -m db` (9 passed on TimescaleDB).
+
+**Known gaps**
+- Alerts only log until a channel is chosen. No retention limit on `quarantine/`.
+- Only the two existing sources are covered; each new connector (P1.4–P1.9) must use `alert()` + quarantine.
+- `read_listing_csv` now requires `quarantine_dir` (no production caller yet).
+
+---
+
 ## PR #10 — Database and listing follow-ups
 **Reviewed 2026-12-19** | Verdict: Needs changes
 
