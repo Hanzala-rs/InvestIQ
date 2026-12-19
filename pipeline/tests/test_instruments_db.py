@@ -60,7 +60,7 @@ def test_load_is_idempotent(session: Session) -> None:
 def test_missing_ticker_is_delisted_not_deleted(session: Session) -> None:
     load_instruments(session, LISTING, SHARIAH, D1, "test")
     without_trg = [r for r in LISTING if r.ticker != "TRG"]
-    # 1 of 8 is above the default 5% limit, so a genuine delisting is confirmed explicitly.
+    # A genuine delisting is confirmed explicitly.
     load_instruments(session, without_trg, SHARIAH, D2, "test", max_delist=1)
     load_instruments(session, without_trg, SHARIAH, D3, "test")  # already delisted: no omission
     trg = next(row for row in snapshot(session) if row[0] == "TRG")
@@ -84,11 +84,15 @@ def test_bad_input_records_failed_run(session: Session) -> None:
     assert runs(session) == [("failed", 0, "duplicate tickers: HBL")]
 
 
-def test_small_omission_within_ratio_delists(session: Session) -> None:
+def test_single_unconfirmed_omission_delists_nothing(session: Session) -> None:
     load_instruments(session, LISTING, SHARIAH, D1, "test")
+    before = snapshot(session)
     without_trg = [r for r in LISTING if r.ticker != "TRG"]
-    load_instruments(session, without_trg, SHARIAH, D2, "test", max_delist_ratio=0.2)
-    assert [row[0] for row in snapshot(session) if not row[6]] == ["TRG"]
+    with pytest.raises(ValueError, match="refusing to delist 1 of 8"):
+        load_instruments(session, without_trg, SHARIAH, D2, "test")
+    assert snapshot(session) == before
+    assert all(row[6] for row in snapshot(session))  # all 8 still listed
+    assert runs(session)[-1][:2] == ("failed", 0)
 
 
 def test_truncated_listing_delists_nothing(session: Session) -> None:
