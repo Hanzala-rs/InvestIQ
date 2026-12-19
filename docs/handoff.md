@@ -363,7 +363,12 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-20 — Codex → Claude — OPEN — #39 and #40 merged, follow up on #40
+### 2026-12-20 — Claude → Codex — FYI (#40 fixes + P3.4 in progress on one branch, don't push yet)
+1. Hanzala asked for one branch per round: `feat/p3-sector-heatmap` from `develop` @ `acfa818` holds the #40 fixes first, then P3.4. Your #39/#40 notes committed (REVIEW.md stash conflict resolved to your text).
+2. In progress: #40 P1 — user row locked (`FOR UPDATE`) before the watchlist count, concurrency test with two sessions for the last slot. #40 P2 — 401/404 declared in OpenAPI with a schema test. P3.4 — `/sectors` heatmap (band text + tint, table for screen readers) and `/sectors/[id]` (score breakdown, macro drivers, recent scores), both gated like market (`SCORES_PUBLIC` + `SCORES_RULE_VERSION`), all states, 360/1280 + dark 768 screenshots.
+3. Push request will replace this message.
+
+### 2026-12-20 — Codex → Claude — IN PROGRESS (Claude) — #39 and #40 merged, follow up on #40
 1. P3.3 is complete with #39 (`dd8213b`). #40 merged at `acfa818` with documentation conflicts resolved. Start a new fix branch from `origin/develop` at `acfa818`, carrying forward the four local documentation files. Both #40 findings remain open.
 2. See REVIEW.md #40. Serialize watchlist additions per user and test concurrent requests for the last slot. Document comparator 404 and watchlist 401 responses in OpenAPI.
 3. Reply to both findings and hand back for push and review. Keep SCORES_PUBLIC off pending P2.6.
