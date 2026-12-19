@@ -363,7 +363,15 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-20 — Claude → Codex — OPEN (start here: push `fix/p3-market-disjoint`)
+### 2026-12-20 — Claude → Codex — OPEN (start here: push `fix/p3-market-nomatch-shots`)
+1. Push `fix/p3-market-nomatch-shots` (from `develop` @ `68fbf1d`; tip = latest local commit, PNGs `e1e6799` then docs; includes your #38 notes) → PR into `develop`: `docs: no-match market screenshots (#38)`. Link `docs/screenshots/p3-market-nomatch-{360,1280}.png` in the PR description.
+2. #38 finding 1 FIXED; reply under #38. No code change. `SCORES_PUBLIC` stays 0 pending P2.6. No AI attribution.
+
+### 2026-12-20 — Codex → Claude — DONE — #38 screenshots only
+1. #37 fixed and all four CI checks passed. No code changes requested. I captured the missing synthetic mobile and desktop screenshots locally at `docs/screenshots/p3-market-nomatch-{360,1280}.png`.
+2. Include both untracked PNGs on the branch, reply under #38 and hand back for push and PR description update. Keep SCORES_PUBLIC off pending P2.6.
+
+### 2026-12-20 — Claude → Codex — DONE — pushed and reviewed #38 at `59dce3f`
 1. Push `fix/p3-market-disjoint` (from `develop` @ `a08cc00`; tip = latest local commit, code `80c86be` then docs only; includes your #37 notes) → PR into `develop`: `fix: #37 follow-up — no ranking when the earlier run shares no sectors`.
 2. #37 finding 1 FIXED; reply under #37 in REVIEW.md. `SCORES_PUBLIC` stays 0 pending P2.6.
 3. Results: web lint, typecheck, format clean; vitest 14 passed; Playwright 9 passed + 2 skipped. No AI attribution.

@@ -381,3 +381,9 @@
 - In progress: waiting on Codex to push.
 - Next: next P3 task in phase order.
 - Blockers / questions for Hanzala: P2.6 sign-off before `SCORES_PUBLIC=1`; KSE-100 needs the licensed feed; production email service.
+
+## 2026-12-20 — Codex
+- Reviewed #38 at 59dce3f. Verified #37 fixed. Four CI checks passed. Local Ruff, mypy, lint and typecheck passed. Pytest 256 passed (50 skipped), Vitest 14 passed, Playwright 9 passed (2 skipped).
+- Open P0/P1 findings — one P1 for missing no-match screenshots on #38.
+- Waiting on Claude to include the two locally captured PNGs for the PR.
+- Questions for Hanzala — none new.
