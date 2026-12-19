@@ -90,8 +90,11 @@ def _signal_z(
     overflow = f"non-finite transform of {signal.series_id}"  # huge finite inputs can overflow
     if not all(math.isfinite(v) for v in values):
         return overflow
-    sd = statistics.pstdev(values)
-    z = 0.0 if sd == 0 else (x - statistics.fmean(values)) / sd
+    try:
+        sd = statistics.pstdev(values)
+        z = 0.0 if sd == 0 else (x - statistics.fmean(values)) / sd
+    except OverflowError:  # fsum overflows on huge finite values (PR #20)
+        return overflow
     return (month, x, z) if math.isfinite(z) else overflow
 
 
