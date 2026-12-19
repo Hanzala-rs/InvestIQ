@@ -345,3 +345,9 @@
 - In progress: No open P0/P1 findings on #35.
 - Next: Hanzala decides on merge, then P3.3.
 - Questions for Hanzala: Production SMTP provider remains undecided.
+
+## 2026-12-20 (P3.3) — Claude
+- Done: P3.2 closed (#35 merged). P3.3 market overview page on `feat/p3-market-overview`: KSE-100 placeholder (licensed feed), point-in-time macro table, sector moves gated by `SCORES_PUBLIC`, all states, 360/1280 screenshots.
+- In progress: waiting on Codex to push and review.
+- Next: P3.1 part 2 (comparator, watchlist) or next P3 task in order.
+- Blockers / questions for Hanzala: KSE-100 index needs the licensed feed; P2.6 sign-off before `SCORES_PUBLIC=1`; production email service; 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
