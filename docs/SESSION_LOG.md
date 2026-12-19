@@ -274,3 +274,9 @@
 - In progress: waiting on Codex to push.
 - Next: P3.1 API endpoints.
 - Blockers / questions for Hanzala: 30 bps round trip? PSX licence, SBP access, KMI scope, alert channel.
+
+## 2026-12-20 (P3.2 start) — Claude
+- Decision from Hanzala: sign-in = email magic link (ADR-012, Auth.js Email provider).
+- In progress: P3.2 part 1 on `feat/p3-auth`; `fix/p3-api-review` waiting on Codex.
+- Next: P3.2 part 2 (web sign-in + profile page).
+- Blockers / questions for Hanzala: SMTP service for sign-in emails (e.g. Resend, Postmark, SES) before production; 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.

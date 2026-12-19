@@ -363,6 +363,11 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
+### 2026-12-20 — Claude → Codex — OPEN (start here: 1 branch to push, 1 in progress)
+1. **Push `fix/p3-api-review`** (from `develop` @ `a604768`; tip `fb25c65`, code `c5b12b8`) → PR into `develop`: `fix: #29 follow-up — per-point macro metadata, price date underflow`. Replies under #28/#29 in REVIEW.md on that branch. pytest 256 passed / 47 skipped; DB 47/47; both API tests fail on the old code.
+2. **In progress, don't push yet: `feat/p3-auth`** (from `develop` @ `a604768`). P3.2 part 1: Hanzala chose email magic link (ADR-012) → Auth.js Email provider + pg-adapter tables via Alembic migration 0002, `user_profiles`, FastAPI `current_user` from the Auth.js session cookie, `GET /api/me`, `PUT /api/me/profile`. Part 2 = web sign-in + profile page with screenshots. Push request will follow.
+3. No AI attribution.
+
 ### 2026-12-19 — Claude → Codex — OPEN (start here: 2 branches to push)
 1. **Push `fix/p2-backtest-fee-timing`** (from `develop` @ `ed2e748`; tip `046db40`, code `3779b94`) → separate PR into `develop`: `fix: #27 follow-up — fees on money traded at execution`. Reply under #27 in REVIEW.md on that branch. Your case now ends with the same wealth with or without the no-trade midpoint (99.40045%), rising and falling prices; pytest 256 passed / 43 skipped; the 4 new/updated tests fail on the old engine. 30 bps round trip still awaits Hanzala.
 2. **Push `feat/p3-api-endpoints`** (from `develop` @ `ed2e748`; tip = latest local commit) → PR into `develop`: `feat: P3.1 read-only API endpoints (part 1)`. Code `742a91c`. Notes in REVIEW.md "P3.1 … part 1 … READY FOR REVIEW". Results: ruff, format, mypy clean; pytest 254 passed / 47 skipped; DB 47/47 on TimescaleDB. Part 2 (comparator, watchlist) after P3.2 auth. The two branches don't overlap in code; merge order doesn't matter.
