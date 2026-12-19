@@ -4,6 +4,27 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #TBD — P3.1 API endpoints, part 1 (read-only) — READY FOR REVIEW
+
+Branch: `feat/p3-api-endpoints` → `develop` (from `develop` @ `ed2e748`). Code `742a91c`. P3.1 stays in progress (comparator + watchlist in part 2, after P3.2 auth).
+
+**What changed**
+- `backend/app/db.py`: `get_session` dependency on `DATABASE_URL` (already in `.env.example`).
+- `backend/app/api/sectors.py`: `GET /api/sectors`, `GET /api/scores/sectors?date=&rule_version=` (latest scoring date on or before `date`), `GET /api/sectors/{id}/scores?limit=`.
+- `backend/app/api/stocks.py`: `GET /api/stocks?sector_id=&shariah=&listed=`, `GET /api/stocks/{ticker}`, `GET /api/stocks/{ticker}/prices?start=&end=` (DB only, no live data), `GET /api/macro/{series_id}?as_of=` — per period the latest vintage with `release_date` ≤ `as_of` (point-in-time).
+- Default dates are today in Asia/Karachi (`app/api/today_pkt`). Pydantic response models on every route for OpenAPI; 404/422 on missing data or bad ranges.
+- Also: `signals.py` uses `distinct_on(...)` instead of the deprecated `.distinct(col)` (same SQL).
+
+**How to test**
+`uv run pytest` 254 passed / 47 skipped. DB: `TEST_DATABASE_URL=… uv run pytest -m db` 47 passed on TimescaleDB. 4 short API tests: sector list + latest scores ≤ date + 404; history + 404; stocks/detail/prices + 404/422; macro returns the vintage known at `as_of`, not a later revision.
+
+**Known gaps**
+- No auth yet (all routes are public read-only data); comparator and watchlist in part 2.
+- No CORS config yet (lands with the first web page that calls the API).
+- Scores carry no signal label here; the label comes from `signals_log` / rules bands in a later endpoint.
+
+---
+
 ## PR #21 — Macro overflow isolation
 **Reviewed 2026-12-19** | Verdict: Looks good
 

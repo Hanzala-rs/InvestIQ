@@ -29,7 +29,7 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 ## Phase 3 — Web MVP
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
-| P3.1 | FastAPI endpoints | todo | |
+| P3.1 | FastAPI endpoints | in-progress | `feat/p3-api-endpoints` (part 1: read-only) |
 | P3.2 | Auth + user profile | todo | |
 | P3.3 | Market overview page | todo | |
 | P3.4 | Sector heatmap + detail | todo | |
