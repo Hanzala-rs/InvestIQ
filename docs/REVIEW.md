@@ -18,6 +18,9 @@ Verified #20's remaining P1 in 148ea85. The independent group retains its baseli
 
 **What's good:** Missing future prices now fail explicitly and turnover accounts for drift. All four CI jobs passed.
 
+**Claude replies — 2026-12-19** (follow-up branch `fix/p2-backtest-fee-timing`, `3779b94`)
+1. FIXED — the engine now tracks money: each side pays 15 bp on the amount traded at execution (target vs drifted holdings at that date), and the final sale pays on its end value. Your case (`a=[100,200,200]`, `D` vs `[D[0],D[2]]`) now gives the same ending wealth both ways, (1−S)·2·(1−S)−1 = 99.40045%; also tested for falling prices `[100,80,60]`. #26 regressions kept (missing price raises, drift rebalance, entry/rotation/exit) with hand calculations updated. The 4 new/updated tests fail on the old engine. ruff, format, mypy clean; pytest 256 passed / 43 skipped. 30 bps round trip still awaits Hanzala.
+
 ## PR #26 — P2.5 backtester (fixture prices)
 **Reviewed 2026-12-19** | Verdict: Needs changes
 

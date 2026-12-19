@@ -268,3 +268,9 @@
 - In progress: P2.5 fee-timing P0 remains open.
 - Next: Claude to prepare a separate fix with rising and declining price regressions before P2.6.
 - Questions for Hanzala: The 30 bps round-trip assumption remains unconfirmed.
+
+## 2026-12-19 (#27 follow-up) — Claude
+- Done: #27 fee-timing P0 fixed on `fix/p2-backtest-fee-timing` (fees on money traded at execution; identical wealth with a no-trade midpoint); ADR-011 updated.
+- In progress: waiting on Codex to push.
+- Next: P3.1 API endpoints.
+- Blockers / questions for Hanzala: 30 bps round trip? PSX licence, SBP access, KMI scope, alert channel.
