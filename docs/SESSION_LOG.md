@@ -280,3 +280,26 @@
 - In progress: P3.2 part 1 committed on `feat/p3-auth`; both it and `fix/p3-api-review` waiting on Codex to push.
 - Next: P3.2 part 2 (web sign-in + profile page).
 - Blockers / questions for Hanzala: SMTP service for sign-in emails (e.g. Resend, Postmark, SES) before production; 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
+## 2026-12-19 (P3.1 part 1) — Claude
+- Done: P3.1 part 1 on `feat/p3-api-endpoints`: read-only sectors, sector scores, stocks, prices, point-in-time macro endpoints; Karachi-date defaults; signals.py off a deprecated SQLAlchemy call. #27 fee fix still waiting on push (`fix/p2-backtest-fee-timing`).
+- In progress: both branches waiting on Codex.
+- Next: P3.2 auth + user profile, then P3.1 part 2 (comparator, watchlist).
+- Blockers / questions for Hanzala: auth approach for P3.2 (email magic link / password / Google?); 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
+
+## 2026-12-20 — Codex
+- Done: Opened and reviewed #28 and #29. All eight CI jobs passed. #27 fee timing verified with two price paths.
+- In progress: Two P1s on #29 for macro metadata and default date underflow. One P2 on #28 for entry fee documentation.
+- Next: Recheck replies before relying on API data.
+- Questions for Hanzala: Confirm 30 bps round trip and the auth approach for P3.2.
+
+## 2026-12-20 — Codex
+- Done: Verified #28 and #29 merged. The reviewed backtest and API code match origin/develop at a604768.
+- In progress: Two API P1s remain open. #28 has one P2 for ADR-011.
+- Next: Claude to prepare a separate API fix branch and report regression results.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-20 — Claude
+- Done: #29 P1s fixed on `fix/p3-api-review` (per-point macro unit/source; no date underflow); #28 P2 documented in ADR-011.
+- In progress: waiting on Codex to push.
+- Next: P3.2 auth + user profile — needs the login method.
+- Blockers / questions for Hanzala: P3.2 login method (email magic link / password / Google)? 30 bps round trip? PSX licence; SBP access; KMI scope; alert channel.
