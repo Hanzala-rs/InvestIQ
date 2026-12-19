@@ -79,13 +79,22 @@ def download(out: Path, day: dt.date, get: Callable[[str], bytes] = fetch) -> li
             # No .csv suffix and a separate folder, so nothing globbing good data picks it up.
             stamp = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%S%fZ")
             bad = out / "quarantine" / f"{name}.{stamp}"
-            bad.parent.mkdir(parents=True, exist_ok=True)
-            bad.write_bytes(body)
-            alert("open_macro", f"{name}: invalid body ({error}), quarantined at {bad}")
+            try:
+                bad.parent.mkdir(parents=True, exist_ok=True)
+                bad.write_bytes(body)
+                where = f"quarantined at {bad}"
+            except OSError as qerr:  # a storage error must not stop later sources
+                where = f"quarantine failed ({qerr})"
+            alert("open_macro", f"{name}: invalid body ({error}), {where}")
             failed.append(name)
             continue
         path = out / provider / day.isoformat() / filename
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(body)
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(body)
+        except OSError as error:
+            alert("open_macro", f"{name}: save failed: {error}")
+            failed.append(name)
+            continue
         log.info("saved %s", path)
     return failed

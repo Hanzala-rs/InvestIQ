@@ -60,7 +60,11 @@ def read_listing_csv(path: Path, quarantine_dir: Path) -> list[ListedInstrument]
     unchanged to `quarantine_dir/instruments/`, an alert is sent, and the error is re-raised,
     so nothing from a bad file reaches `load_instruments`.
     """
-    raw = path.read_bytes()
+    try:
+        raw = path.read_bytes()
+    except OSError as exc:
+        alert("instruments", f"{path.name}: cannot read listing: {exc}")
+        raise
     try:
         frame = pl.read_csv(raw, infer_schema=False).with_columns(
             pl.all().map_elements(lambda v: html.unescape(v).strip(), return_dtype=pl.String)
@@ -77,10 +81,14 @@ def read_listing_csv(path: Path, quarantine_dir: Path) -> list[ListedInstrument]
     except Exception as exc:
         stamp = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%S%fZ")
         dest = quarantine_dir / "instruments" / f"{stamp}_{path.name}"
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(raw)
-        alert("instruments", f"{path.name} failed validation, quarantined to {dest}: {exc}")
-        raise
+        try:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(raw)
+            where = f"quarantined to {dest}"
+        except OSError as qerr:  # still alert, and keep the validation error as the one raised
+            where = f"quarantine failed ({qerr})"
+        alert("instruments", f"{path.name} failed validation, {where}: {exc}")
+        raise exc from None
 
 
 def validate(records: Iterable[ListedInstrument]) -> list[ListedInstrument]:

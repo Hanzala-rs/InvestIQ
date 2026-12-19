@@ -93,3 +93,18 @@ def test_good_run_has_no_quarantine_or_alert(
     assert download(tmp_path, DAY, lambda url: GOOD) == []
     assert not (tmp_path / "quarantine").exists()
     assert not [r for r in caplog.records if r.name == "investiq.alerts"]
+
+
+def test_quarantine_write_failure_alerts_and_continues(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    bad = "imf/cpi_index_monthly.csv"
+    (tmp_path / "quarantine").write_text("not a folder")  # makes every quarantine write fail
+
+    def get(url: str) -> bytes:
+        return b"<html>blocked</html>" if url == SOURCES[bad] else GOOD
+
+    assert download(tmp_path, DAY, get) == [bad]
+    alerts = [r.getMessage() for r in caplog.records if r.name == "investiq.alerts"]
+    assert len(alerts) == 1 and "quarantine failed" in alerts[0]
+    assert len(list(tmp_path.rglob("*.csv"))) == len(SOURCES) - 1  # later sources still saved
