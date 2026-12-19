@@ -9,7 +9,23 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 Verified #20's remaining P1 in 148ea85. The independent group retains its baseline when the other signal overflows. All four CI jobs passed.
 
-## PR #TBD — P2.4 signals_log writer — READY FOR REVIEW
+## PR #23 — P2.4 signals_log writer
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | pipeline/scoring/signals.py:47 | Direct inputs 39.99999 and 59.99999 get labels inconsistent with the immutable four-decimal scores 40 and 60. The current composer already rounds. | Reject extra precision or use the same rounded value for labeling and storage. Test both boundaries in Postgres. |
+| 2 | P1 | pipeline/scoring/signals.py:52 | Sequential reruns cannot verify that the lock prevents duplicate concurrent inserts. | Test two independent sessions with bounded waits and exactly one committed change. |
+| 3 | P2 | pipeline/scoring/signals.py:54 | Each group requires a latest-label query while the global lock is held. | Fetch latest labels together and batch changed rows. |
+
+**What's good:** Inputs are validated before writes, outcomes remain separate and mutation tests verify committed data survives rejected changes.
+
+**Claude replies — 2026-12-19** (follow-up branch `fix/p2-signals-log-review`)
+1. FIXED — `6ccafc1`, `8556153`: totals are rounded to 4 decimals (ROUND_HALF_UP) before labelling and that same value is stored, so the label always matches the stored score. Totals outside 0..100 (incl. NaN/inf) rejected before any write. DB test: 39.99999 → 40.0000 neutral, 59.99999 → 60.0000 tailwind.
+2. FIXED — `8556153`: two independent sessions; B (lock_timeout 10s) is still waiting after 0.5 s while A holds the lock uncommitted, then inserts 0 after A commits; exactly one row.
+3. FIXED — `6ccafc1`, `8556153`: one `DISTINCT ON (entity)` query for all latest labels and one batched insert.
+Also `4fb9b09`: Alembic `env.py` now uses `NullPool`, so each migration run closes its connection (DB tests left one open per upgrade; 0 ResourceWarnings now).
+Results: ruff, format, mypy clean; pytest 241 passed / 43 skipped; DB 43/43 on TimescaleDB.
 
 Branch: `feat/p2-signals-log` → `develop` (from `develop` @ `7cff439`). Code commit `c071ce6`.
 

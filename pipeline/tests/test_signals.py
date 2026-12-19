@@ -1,7 +1,11 @@
-import pytest
+from pathlib import Path
 
-from pipeline.rules.loader import BANNED, SignalBands
-from pipeline.scoring.signals import signal_label
+import pytest
+from sqlalchemy.orm import Session
+
+from pipeline.rules.loader import BANNED, SignalBands, load_rules
+from pipeline.scoring.composer import CompositeScore
+from pipeline.scoring.signals import log_signals, signal_label
 
 BANDS = SignalBands(headwind_below=40, tailwind_from=60)
 
@@ -24,3 +28,12 @@ def test_invalid_total_raises(total: float) -> None:
 def test_labels_use_no_banned_words() -> None:
     for total in (10, 50, 90):
         assert not BANNED.search(signal_label(total, BANDS))
+
+
+@pytest.mark.parametrize("total", [float("inf"), float("-inf"), float("nan"), 100.5])
+def test_log_signals_rejects_bad_totals_before_db(total: float) -> None:
+    rules = load_rules(Path(__file__).parents[1] / "rules" / "v1.yaml")
+    group = sorted(rules.rule_groups)[0]
+    comp = CompositeScore(rule_group=group, total=total, components={}, rule_version=rules.version)
+    with pytest.raises(ValueError, match="not in 0..100"):
+        log_signals(Session(), rules, {group: comp})  # unbound session: fails before any DB access
