@@ -54,7 +54,8 @@ def run_backtest(
         raise ValueError("prices must be finite and > 0")
     obs = list(observations)
     periods: list[dict[str, Any]] = []
-    old: dict[str, float] = {}
+    held: dict[str, float] = {}  # money in each group before trading at d
+    side = cost_bps / 2 / 10_000  # cost_bps is round trip; each side pays half
     hits = calls = 0
     equity = peak = bench_equity = 1.0
     max_dd = 0.0
@@ -73,20 +74,24 @@ def run_backtest(
         bench = benchmark[nxt] / benchmark[d] - 1
         tail = sorted(g for g, lab in eligible.items() if lab == "tailwind")
         new = {g: 1 / len(tail) for g in tail}
-        # old = drifted pre-trade weights; each side costs half the round-trip cost_bps
-        turnover = sum(abs(new.get(g, 0.0) - old.get(g, 0.0)) for g in new.keys() | old.keys())
-        cost = turnover * cost_bps / 2 / 10_000
-        grown = {g: w * (1 + rets[g]) for g, w in new.items()}
-        value = sum(grown.values()) + 1 - sum(new.values())
-        old = {g: v / value for g, v in grown.items()}
-        if nxt == dates[-1]:  # sell what is left at the end
-            cost += sum(old.values()) * cost_bps / 2 / 10_000
-        port = value - 1 - cost
+        # Fees are paid on the money actually traded at each execution.
+        target = {g: w * equity for g, w in new.items()}
+        fee = side * sum(
+            abs(target.get(g, 0.0) - held.get(g, 0.0)) for g in target.keys() | held.keys()
+        )
+        invested = equity - fee
+        held = {g: w * invested * (1 + rets[g]) for g, w in new.items()}
+        end = sum(held.values()) + invested * (1 - sum(new.values()))  # + cash
+        if nxt == dates[-1]:  # sell what is left at the end, at its end value
+            fee += side * sum(held.values())
+            end -= side * sum(held.values())
+        port = end / equity - 1
+        cost = fee / equity
         for g, lab in eligible.items():
             if lab != "neutral":
                 calls += 1
                 hits += rets[g] > bench if lab == "tailwind" else rets[g] < bench
-        equity *= 1 + port
+        equity = end
         bench_equity *= 1 + bench
         peak = max(peak, equity)
         max_dd = max(max_dd, 1 - equity / peak)

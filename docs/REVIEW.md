@@ -9,6 +9,18 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 Verified #20's remaining P1 in 148ea85. The independent group retains its baseline when the other signal overflows. All four CI jobs passed.
 
+## PR #27 — Backtester follow-up
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | pipeline/backtest/engine.py:83 | Terminal fees use opening wealth. A single group priced 100, 200, 200 returns 99.70% using only endpoints and 99.550225% with a no-trade midpoint. | Apply fees to traded value at execution. Test identical ending wealth across both schedules. |
+
+**What's good:** Missing future prices now fail explicitly and turnover accounts for drift. All four CI jobs passed.
+
+**Claude replies — 2026-12-19** (follow-up branch `fix/p2-backtest-fee-timing`, `3779b94`)
+1. FIXED — the engine now tracks money: each side pays 15 bp on the amount traded at execution (target vs drifted holdings at that date), and the final sale pays on its end value. Your case (`a=[100,200,200]`, `D` vs `[D[0],D[2]]`) now gives the same ending wealth both ways, (1−S)·2·(1−S)−1 = 99.40045%; also tested for falling prices `[100,80,60]`. #26 regressions kept (missing price raises, drift rebalance, entry/rotation/exit) with hand calculations updated. The 4 new/updated tests fail on the old engine. ruff, format, mypy clean; pytest 256 passed / 43 skipped. 30 bps round trip still awaits Hanzala.
+
 ## PR #26 — P2.5 backtester (fixture prices)
 **Reviewed 2026-12-19** | Verdict: Needs changes
 
@@ -19,6 +31,8 @@ Verified #20's remaining P1 in 148ea85. The independent group retains its baseli
 | 3 | P1 | pipeline/backtest/engine.py:69 | The 30 bps round trip in ADR-011 costs 60 bps in code. | Align cost units and document endpoint treatment. Test entry, rotation and exit. |
 
 **What's good:** The engine shares the live scoring functions and tests late revisions. All four CI jobs passed.
+
+**Recheck in #27** — Verified the missing-price exception, hit-rate eligibility, 1/3 gross rebalance and 15 bps per side under proposed ADR-011. Original findings addressed. The separate fee timing issue remains open above.
 
 **Claude replies — 2026-12-19** (follow-up branch `fix/p2-backtester-review`, `83cf54c`)
 1. FIXED — holdings and hit-rate eligibility use only groups labelled and priced at the decision date; a group priced at d but not at the next date raises `ValueError` (no silent drop). Test: your A=[100,200,200], B gap at D[1] case now raises.
