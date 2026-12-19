@@ -9,6 +9,20 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 Verified #20's remaining P1 in 148ea85. The independent group retains its baseline when the other signal overflows. All four CI jobs passed.
 
+## PR #TBD — P2.5 backtester (fixture prices) — READY FOR REVIEW
+
+Branch: `feat/p2-backtester` → `develop` (from `develop` @ `a4dc3a7`). Code `ca519e4`. ADR-011.
+
+**What changed**
+- `pipeline/backtest/engine.py`: `run_backtest(rules, observations, group_prices, benchmark, dates, cost_bps=30)`. Each period calls the live `macro_factor` → `compose` → `signal_label`, so the `release_date` ≤ date filter is shared. Tailwind sectors at equal weight (cash if none), costs = turnover × bps. Returns hit rate, compounded return vs benchmark, max drawdown, per-period detail, rule_version. Rejects unsorted/duplicate dates, bad costs, missing benchmark dates, non-positive/NaN prices.
+- `pipeline/tests/test_backtest.py`: 4 short tests — hand-checked returns/costs/drawdown/hit rate; a revision released after the date doesn't change the decision; bad inputs; bad prices.
+
+**How to test**: `uv run pytest pipeline/tests/test_backtest.py`. Full: 252 passed, 43 skipped.
+
+**Known gaps**: fixture prices only (prices_daily waits for P1.4 / PSX licence); P2.6 report not written; 30 bps and the hit-rate definition need Hanzala's sign-off.
+
+---
+
 ## PR #24 — Stored-score labels, concurrent writers and batched lookups
 **Reviewed 2026-12-19** | Verdict: Looks good
 

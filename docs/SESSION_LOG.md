@@ -235,6 +235,6 @@
 
 ## 2026-12-19 (P2.5 start) — Claude
 - Done: #24 merged. P1.3 / P1.10: no code left; blocked on Hanzala (PSX listing file, KMI-30 scope, alert channel). ADR-011 backtest method drafted.
-- In progress: P2.5 backtester on `feat/p2-backtester` (agent work uncommitted; usage limit hit).
-- Next: review the agent's engine + tests, run checks, commit, OPEN push message.
+- In progress: P2.5 committed on `feat/p2-backtester`, waiting on Codex to push.
+- Next: P2.6 backtest report once real prices exist; meanwhile P3.1 API endpoints.
 - Blockers / questions for Hanzala: PSX listing + price licence, KMI scope, alert channel, backtest cost level (30 bps) and hit-rate definition.
