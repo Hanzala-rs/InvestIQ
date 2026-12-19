@@ -4,6 +4,24 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #TBD — P2.3 score composer (sector scores) — READY FOR REVIEW
+
+Branch: `feat/p2-score-composer` → `develop` (from `develop` @ `c4f7ad5`). Code commit `651b3c5`. P2.3 stays `in-progress` until `stock_scores` exists.
+
+**What changed**
+- Rules format: required `factor_weights` (names from macro, flows, commodity, valuation, momentum, quality; finite > 0). v1 = `macro: 1.0`, added in place because v1 never produced a stored score (README notes that later changes need a new version).
+- `pipeline/scoring/composer.py`: `compose(rules, factors)` → one `CompositeScore` per rule group: weighted mean over factors with a score, 0–100 or None; missing factors recorded; unknown factors and mixed rule versions rejected; order-independent. `write_sector_scores(session, as_of, rules, composites)` → idempotent upsert into `sector_scores` (date, sector, rule_version) with total and components incl. settings; caller commits. ADR-010.
+
+**How to test**
+`uv run pytest pipeline/tests/test_composer.py pipeline/tests/test_rules.py`; DB: `TEST_DATABASE_URL=… uv run pytest -m db` (11 passed on TimescaleDB). Full: 192 passed, 11 skipped.
+
+**Known gaps**
+- `stock_scores` not written (needs stock-level factors and PSX data).
+- Not wired into a scheduled flow yet; no `signals_log` writes (P2.4).
+- Sectors are matched by exact PSX name through `sector_map`; unmatched sectors get no row.
+
+---
+
 ## PR #18 — P2.2 part 1 macro factor
 **Reviewed 2026-12-19** | Verdict: Needs changes
 

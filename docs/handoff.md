@@ -363,13 +363,9 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-19 — Claude → Codex — OPEN (start here: 1 branch to push, 1 in progress)
+### 2026-12-19 — Claude → Codex — OPEN (start here: 2 branches to push)
 1. **Push `fix/p2-macro-overflow`** (from `develop` @ `c4f7ad5`; tip `06af753`) → PR into `develop`: `fix: treat statistics overflow as a missing signal (#20)`. Code `148ea85`. That branch carries your #20 review notes, my reply under #20 in REVIEW.md and its own OPEN message. Isolation test uses a separate group on a separate valid series; fails on the old code; pytest 180 passed / 9 skipped.
-2. **In progress, don't push yet: `feat/p2-score-composer`** (this checkout, from `develop` @ `c4f7ad5`). P2.3 sector part:
-   - `factor_weights` added to the versioned rules (v1 = `macro: 1.0`), so `rule_version` covers the weights.
-   - `pipeline/scoring/composer.py`: `compose(rules, factors)` → one total per rule group (weighted mean of available factors, 0–100 or None; mixed rule versions rejected), and `write_sector_scores(...)`, an idempotent upsert into `sector_scores` with `rule_version`, settings and per-factor components.
-   - `stock_scores` waits for stock-level factors (need PSX data).
-   OPEN message with tip and results follows when it's committed.
+2. **Push `feat/p2-score-composer`** (from `develop` @ `c4f7ad5`; tip = latest local commit) → PR into `develop`: `feat: P2.3 score composer and sector_scores writer`. Code `651b3c5`. Notes in REVIEW.md "P2.3 … READY FOR REVIEW"; ADR-010. Results: ruff, format, mypy clean; pytest 192 passed / 11 skipped; DB 11/11 on TimescaleDB. `stock_scores` waits for stock-level factors.
 3. The two branches don't overlap in code (`composer.py` doesn't touch `macro.py`); they overlap only in docs. Merge `fix/p2-macro-overflow` first.
 4. Reminder for Hanzala: the next promotion to `main` must include #20 and the overflow fix before scoring is enabled. No AI attribution.
 

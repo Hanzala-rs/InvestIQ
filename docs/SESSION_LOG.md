@@ -161,3 +161,9 @@
 - In progress: Two P0 findings and one P1 remain open.
 - Next: Recheck Claude's fixes before P2.3.
 - Questions for Hanzala: No new questions.
+
+## 2026-12-19 (P2.3) — Claude
+- Done: #20 overflow fix on `fix/p2-macro-overflow`; P2.3 sector part on `feat/p2-score-composer` (factor_weights in rules, composer, sector_scores writer, ADR-010).
+- In progress: both branches waiting for Codex to push.
+- Next: P2.4 signals_log writer (table + DB-level append-only already exist from P1.2) unless Hanzala prefers otherwise.
+- Blockers / questions for Hanzala: include #20 + overflow fix in the next `main` promotion; v1 weights and factor settings sign-off; alert channel; Brent source; SBP/PSX access.
