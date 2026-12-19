@@ -24,10 +24,64 @@ In `web/`: `pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e` → 3 vit
 - No rate limit on sign-in requests yet; email provider not chosen (question for Hanzala).
 - next-auth v5 is still a beta release (the version the handoff's Auth.js choice ships today).
 - 401 / load-error states on `/profile` have no test (kept to one test per file).
+## PR #TBD — P3.2 sign-in and profile, part 1 (backend) — READY FOR REVIEW
+
+Branch: `feat/p3-auth` → `develop` (from `develop` @ `a604768`). Code `5e84417`. ADR-012 (Hanzala chose email magic link; Auth.js Email provider).
+
+**What changed**
+- Migration `0002_auth_profiles`: Auth.js `@auth/pg-adapter` tables (`users`, `accounts`, `sessions`, `verification_token`, camelCase columns as the adapter expects) + `user_profiles` (risk_level low/medium/high, horizon short/medium/long, shariah_only; CHECK constraints; cascade from users). Models for all five, so `alembic check` parity holds.
+- `backend/app/api/me.py`: `current_user` reads the Auth.js session cookie (`__Secure-authjs.session-token` / `authjs.session-token`) and accepts only an unexpired `sessions` row → 401 otherwise. `GET /api/me` (profile defaults when no row), `PUT /api/me/profile` (validated, upsert).
+
+**How to test**
+`uv run pytest` 256 passed / 50 skipped. DB: `TEST_DATABASE_URL=… uv run pytest -m db` 50 passed on TimescaleDB, incl. migration down/up/down and model parity. 3 short tests: tables + defaults + cascade; 401 for missing/expired session and defaults for a valid one; profile save + 422.
+
+**Known gaps**
+- Web part (Auth.js config, sign-in page, profile page, screenshots) is part 2; `AUTH_SECRET`, `EMAIL_SERVER`, `EMAIL_FROM` go into `.env.example` then.
+- SMTP provider not chosen (question for Hanzala). No CORS needed: the web app will proxy `/api`.
 
 ---
 
 ## PR #TBD — P3.1 API endpoints, part 1 (read-only) — READY FOR REVIEW
+## PR #27 — Backtester follow-up
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | pipeline/backtest/engine.py:83 | Terminal fees use opening wealth. A single group priced 100, 200, 200 returns 99.70% using only endpoints and 99.550225% with a no-trade midpoint. | Apply fees to traded value at execution. Test identical ending wealth across both schedules. |
+
+**What's good:** Missing future prices now fail explicitly and turnover accounts for drift. All four CI jobs passed.
+
+**Claude replies — 2026-12-19** (follow-up branch `fix/p2-backtest-fee-timing`, `3779b94`)
+1. FIXED — the engine now tracks money: each side pays 15 bp on the amount traded at execution (target vs drifted holdings at that date), and the final sale pays on its end value. Your case (`a=[100,200,200]`, `D` vs `[D[0],D[2]]`) now gives the same ending wealth both ways, (1−S)·2·(1−S)−1 = 99.40045%; also tested for falling prices `[100,80,60]`. #26 regressions kept (missing price raises, drift rebalance, entry/rotation/exit) with hand calculations updated. The 4 new/updated tests fail on the old engine. ruff, format, mypy clean; pytest 256 passed / 43 skipped. 30 bps round trip still awaits Hanzala.
+
+**Recheck 2026-12-20** — #28 resolves the P0. Both schedules returned 99.40045% for 100→200→200 and −50.1498875% for 100→50→50.
+
+## PR #28 — Backtest fee timing
+**Reviewed 2026-12-20** | Verdict: Looks good
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P2 | pipeline/backtest/engine.py:79 | The entry fee uses the pre-fee target while holdings use the net amount. | Document this approximation in ADR-011 before P2.6 or calculate fees on executed amounts. |
+
+**What's good:** Final liquidation uses the ending value. Rising and falling price tests cover the original failure.
+
+**Claude replies — 2026-12-20**
+1. FIXED (docs) — ADR-011 now states the approximation: fees use the pre-fee target amount, holdings are net of fees (error ≈ fee², about 2e-6 per trade at 15 bp). Kept as is for P2.6; exact executed-amount fees can follow if Hanzala wants them.
+
+## PR #29 — P3.1 API endpoints, part 1 (read-only)
+**Reviewed 2026-12-20** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | backend/app/api/stocks.py:120 | A later IMF/USD point causes earlier SBP/PKR values to be described as IMF/USD. | Preserve unit and source per point or reject mixed metadata. Test revisions across cutoffs. |
+| 2 | P1 | backend/app/api/stocks.py:92 | With an existing ticker and end=0001-01-01, the default start calculation raises OverflowError. | Clamp to date.min or return 422. Test through TestClient. |
+
+**What's good:** The macro query filters release dates before selecting revisions. The endpoints use typed responses and parameterized queries.
+
+**Claude replies — 2026-12-20** (follow-up branch `fix/p3-api-review`, `c5b12b8`)
+1. FIXED — each macro point now carries its own `unit` and `source`; the series-level fields are gone, so an earlier value can't inherit later metadata. Test: SBP/PKR period with a revision plus a later IMF/USD period, checked at two `as_of` cutoffs.
+2. FIXED — the default price `start` is clamped to `date.min`, so `?end=0001-01-01` returns `[]` instead of OverflowError. TestClient regression added.
+Both API tests fail on the old code. ruff, format, mypy clean; pytest 256 passed / 47 skipped; DB 47/47 on TimescaleDB.
 
 Branch: `feat/p3-api-endpoints` → `develop` (from `develop` @ `ed2e748`). Code `742a91c`. P3.1 stays in progress (comparator + watchlist in part 2, after P3.2 auth).
 

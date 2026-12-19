@@ -44,13 +44,13 @@ class MacroPoint(BaseModel):
     period: dt.date
     release_date: dt.date
     value: float
+    unit: str  # per point: a series can change unit or source over time
+    source: str
 
 
 class Macro(BaseModel):
     series_id: str
     as_of: dt.date
-    unit: str
-    source: str
     points: list[MacroPoint]
 
 
@@ -89,7 +89,8 @@ def get_prices(
 ) -> list[PriceDaily]:
     _instrument(session, ticker)
     end = end or today_pkt()
-    start = start or end - dt.timedelta(days=365)
+    year = dt.timedelta(days=365)
+    start = start or (end - year if end - dt.date.min > year else dt.date.min)  # no underflow
     if start > end:
         raise HTTPException(422, "start must be on or before end")
     q = (
@@ -113,11 +114,8 @@ def get_macro(series_id: str, session: SessionDep, as_of: dt.date | None = None)
     rows = list(session.scalars(q))
     if not rows:
         raise HTTPException(404, f"no {series_id} data released by {as_of}")
-    last = rows[-1]
     return Macro(
         series_id=series_id,
         as_of=as_of,
-        unit=last.unit,
-        source=last.source,
         points=[MacroPoint.model_validate(r) for r in rows],
     )
