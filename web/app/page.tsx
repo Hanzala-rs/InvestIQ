@@ -14,6 +14,13 @@ export default function Home() {
           className="font-medium text-blue-800 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-blue-300 dark:focus-visible:outline-blue-300"
         >
           Market overview
+        </Link>{" "}
+        ·{" "}
+        <Link
+          href="/sectors"
+          className="font-medium text-blue-800 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-blue-300 dark:focus-visible:outline-blue-300"
+        >
+          Sectors
         </Link>
       </p>
       <p className="text-sm text-neutral-600 dark:text-neutral-400">
