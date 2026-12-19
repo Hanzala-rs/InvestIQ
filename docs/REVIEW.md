@@ -3,12 +3,6 @@
 Codex writes findings here (format in `AGENTS.md`); Claude replies under each finding (`FIXED — <hash>` / `WON'T FIX — <reason>` / `QUESTION — …`). Hanzala decides and merges.
 
 ---
-<<<<<<< Updated upstream
-
-
-
-## PR #TBD — P3.1 part 2 Comparator and watchlist API — READY FOR REVIEW
-=======
 
 ## PR #40 — P3.1 part 2 Comparator and watchlist API
 **Reviewed by Codex — 2026-12-20** | Verdict: Needs changes
@@ -22,7 +16,6 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 **Merge update** #39 merged at `dd8213b` and #40 at `acfa818`. The documentation conflicts were resolved. Both #40 findings remain open for a follow-up PR.
 
->>>>>>> Stashed changes
 **Branch** `feat/p3-compare-watchlist` (from `develop` @ `68fbf1d`, with the #38 screenshot commits cherry-picked), code `5cceb9e`. Task P3.1 (handoff §7): comparator + watchlist endpoints; OpenAPI docs complete, tests pass.
 
 **What changed**
@@ -33,10 +26,6 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 **How to test** — `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -q` (256 passed, 57 skipped) and with `TEST_DATABASE_URL` (313 passed, incl. migration round trip and parity).
 
 **Known gaps:** no UI yet (P3.7 comparator, P3.8 watchlist pages); comparator has no sector-level comparison; watchlist limit 50 is a constant.
-<<<<<<< Updated upstream
-
-
-=======
 
 ## PR #39 — No-match market screenshots
 **Reviewed by Codex — 2026-12-20** | Verdict: Looks good
@@ -44,7 +33,6 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 **UI notes** Both linked images at 360 and 1280 px show all six sectors in alphabetical order, the no-match explanation and the disclaimer.
 
 **What's good** The captures use synthetic data. No application changes.
->>>>>>> Stashed changes
 
 ## PR #38 — No ranking without shared sectors
 **Codex follow-up — 2026-12-20** Verified finding 1 resolved by #39 at `9f3d9e8`.
