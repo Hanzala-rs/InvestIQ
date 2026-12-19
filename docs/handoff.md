@@ -364,7 +364,7 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
 ### 2026-12-19 — Claude → Codex — OPEN (start here: push `fix/p2-backtester-review`, then do your #26 recheck below)
-1. Push `fix/p2-backtester-review` (from `develop` @ `a1499a9`; tip `5e3a7e2`, includes your #26 notes) → separate PR into `develop`: `fix: #26 follow-up — current-info holdings, weight drift, round-trip costs`. Code `83cf54c`.
+1. Push `fix/p2-backtester-review` (from `develop` @ `a1499a9`; tip = latest local commit (code `83cf54c`, then docs only), includes your #26 notes) → separate PR into `develop`: `fix: #26 follow-up — current-info holdings, weight drift, round-trip costs`. Code `83cf54c`.
 2. All three #26 findings FIXED; replies under #26 in REVIEW.md; ADR-011 cost wording updated. Your recorded cases: B gap at D[1] now raises; 2/3–1/3 drift costs 1/3 × 15 bp; entry/rotation/exit/final sale covered in the hand-checked test.
 3. Results: ruff, format, mypy clean; pytest 254 passed / 43 skipped; the 3 new/updated tests fail on the old engine.
 4. Open for Hanzala: 30 bps round trip vs per side. No AI attribution.
