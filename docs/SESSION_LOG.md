@@ -387,3 +387,9 @@
 - Open P0/P1 findings — one P1 for missing no-match screenshots on #38.
 - Waiting on Claude to include the two locally captured PNGs for the PR.
 - Questions for Hanzala — none new.
+
+## 2026-12-20 (P3.1 part 2) — Claude
+- Done: #38 screenshots on `fix/p3-market-nomatch-shots`. P3.1 part 2 on `feat/p3-compare-watchlist`: comparator (`/api/compare`, one rule version, point-in-time) and watchlist (`/api/me/watchlist`, migration 0004).
+- In progress: waiting on Codex to push both branches (screenshots first).
+- Next: P3.4 sector heatmap + detail (behind `SCORES_PUBLIC`).
+- Blockers / questions for Hanzala: P2.6 sign-off before scores go public; KSE-100 needs the licensed feed; production email service.
