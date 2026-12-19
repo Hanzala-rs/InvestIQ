@@ -18,6 +18,7 @@ SessionDep = Annotated[Session, Depends(get_session)]
 # Auth.js database-session cookie; the __Secure- name is used over HTTPS.
 COOKIES = ("__Secure-authjs.session-token", "authjs.session-token")
 MAX_WATCHLIST = 50
+NOT_SIGNED_IN: dict[int | str, dict[str, str]] = {401: {"description": "Not signed in"}}
 
 
 def current_user(request: Request, session: SessionDep) -> User:
@@ -53,7 +54,9 @@ class MeOut(BaseModel):
     profile: ProfileIn
 
 
-@router.get("/me", response_model=MeOut, summary="Signed-in user and profile")
+@router.get(
+    "/me", response_model=MeOut, summary="Signed-in user and profile", responses=NOT_SIGNED_IN
+)
 def me(user: UserDep, session: SessionDep) -> MeOut:
     p = session.get(UserProfile, user.id)
     profile = (
@@ -66,7 +69,9 @@ def me(user: UserDep, session: SessionDep) -> MeOut:
     return MeOut(id=user.id, email=user.email, name=user.name, profile=profile)
 
 
-@router.put("/me/profile", response_model=ProfileIn, summary="Save my profile")
+@router.put(
+    "/me/profile", response_model=ProfileIn, summary="Save my profile", responses=NOT_SIGNED_IN
+)
 def put_profile(body: ProfileIn, user: UserDep, session: SessionDep) -> ProfileIn:
     values = body.model_dump()
     session.execute(
@@ -86,7 +91,9 @@ class WatchItem(BaseModel):
     added_at: dt.datetime
 
 
-@router.get("/me/watchlist", response_model=list[WatchItem], summary="My watchlist")
+@router.get(
+    "/me/watchlist", response_model=list[WatchItem], summary="My watchlist", responses=NOT_SIGNED_IN
+)
 def get_watchlist(user: UserDep, session: SessionDep) -> list[WatchItem]:
     rows = session.execute(
         select(Watchlist.ticker, Instrument.name, Watchlist.added_at)
@@ -101,11 +108,17 @@ def get_watchlist(user: UserDep, session: SessionDep) -> list[WatchItem]:
     "/me/watchlist/{ticker}",
     response_model=list[WatchItem],
     summary="Add a ticker to my watchlist (idempotent)",
-    responses={404: {"description": "Unknown ticker"}, 409: {"description": "Watchlist full"}},
+    responses={
+        **NOT_SIGNED_IN,
+        404: {"description": "Unknown ticker"},
+        409: {"description": "Watchlist full"},
+    },
 )
 def add_watch(ticker: str, user: UserDep, session: SessionDep) -> list[WatchItem]:
     if session.get(Instrument, ticker) is None:
         raise HTTPException(404, "unknown ticker")
+    # Row lock held until commit serialises concurrent adds, so the cap can't be overshot.
+    session.execute(select(User.id).where(User.id == user.id).with_for_update())
     mine = session.scalars(select(Watchlist.ticker).where(Watchlist.user_id == user.id)).all()
     if ticker not in mine and len(mine) >= MAX_WATCHLIST:
         raise HTTPException(409, f"watchlist is limited to {MAX_WATCHLIST} tickers")
@@ -121,6 +134,7 @@ def add_watch(ticker: str, user: UserDep, session: SessionDep) -> list[WatchItem
     status_code=204,
     response_class=Response,
     summary="Remove a ticker from my watchlist (idempotent)",
+    responses=NOT_SIGNED_IN,
 )
 def remove_watch(ticker: str, user: UserDep, session: SessionDep) -> None:
     session.execute(
