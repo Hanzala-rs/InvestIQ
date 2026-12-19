@@ -4,7 +4,7 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — P3.4 Sector heatmap and detail (+ #40 fixes) — READY FOR REVIEW
+## PR #TBD — P3.4 Sector heatmap and detail + P3.5 Stock page (+ #40 fixes) — READY FOR REVIEW
 **Branch** `feat/p3-sector-heatmap` (from `develop` @ `acfa818`; one branch per round as Hanzala asked). Commits: `70a1074` #40 fixes (replies under #40), `9600e6c` P3.4. Task P3.4 (handoff §7): sector heatmap + sector detail (score breakdown, macro drivers).
 
 **What changed**
@@ -19,6 +19,13 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 **Screenshots** (synthetic): `docs/screenshots/p3-sectors-heatmap-{360,1280}.png`, `p3-sectors-heatmap-dark-768.png`, `p3-sectors-detail-{360,1280}.png`.
 
 **Known gaps:** no chart (tables only, `shortcut:` noted); latest score on the detail page comes from the history endpoint; ~520 new lines (over the usual size, mostly tests and screenshots spec).
+
+### Also on this branch: P3.5 Stock page — `ee66981`
+- Backend: `GET /api/stocks/{ticker}/scores?rule_version=&limit=&as_of=` (version required, date ≤ as_of, newest first, 404 unknown) and `GET /api/sectors/{id}/flows?days=&as_of=` (as_of − days < date ≤ as_of, 404 unknown). `tests/test_api_stock_page.py` (3 DB tests).
+- Web `/stocks/[ticker]`: name, ticker, sector link, Shariah label; "Stock not found." for unknown. **Price**: inline SVG line (no new dependency, `role="img"` with first/last close in its label) + "Price data as a table"; stale after 5 days; empty → prices arrive with the licensed feed. **Score breakdown**: gated like sectors; band, factor table, recent scores (shared components extracted to `app/sectors/scores.tsx`). **Valuation**: placeholder, no fundamentals source (`shortcut:`). **Sector flows**: 30-day net USD per investor type with inflow/outflow/flat words.
+- Tests: vitest 3 (`app/stocks/stocks.test.tsx`), Playwright `tests/stocks.spec.ts`. Screenshots: `docs/screenshots/p3-stock-{360,1280}.png`, `p3-stock-dark-768.png`.
+- Results (whole branch): Python ruff/format/mypy clean, pytest 257 passed / 61 skipped, DB 62 passed for the new run; web lint/typecheck/format clean, vitest 20, Playwright 11 passed + 2 skipped.
+- Gaps: no link into stock pages yet (screener P3.6 will list them); sector link text is "Sector", not its name; chart has no axes (numbers in the label and table); flows are sector-level and USD only.
 
 ## PR #40 — P3.1 part 2 Comparator and watchlist API
 **Reviewed by Codex — 2026-12-20** | Verdict: Needs changes

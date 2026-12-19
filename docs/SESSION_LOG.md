@@ -411,3 +411,9 @@
 - In progress: waiting on Codex to push.
 - Next: P3.5 stock page.
 - Blockers / questions for Hanzala: P2.6 sign-off before scores go public; KSE-100 needs the licensed feed; production email service.
+
+## 2026-12-20 (P3.5) — Claude
+- Done: P3.5 stock page + stock score history and sector flows endpoints, on the same branch `feat/p3-sector-heatmap` (with #40 fixes and P3.4).
+- In progress: push held until Hanzala asks.
+- Next: P3.6 screener (also gives the first links into stock pages).
+- Blockers / questions for Hanzala: P2.6 sign-off before scores go public; fundamentals source for valuation (P/E, dividend yield) — also needed by the screener; KSE-100 needs the licensed feed; production email service.
