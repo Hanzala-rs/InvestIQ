@@ -10,6 +10,7 @@ from collections.abc import Mapping
 from decimal import ROUND_HALF_UP, Decimal
 
 import sqlalchemy as sa
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from app.models import SignalLog, SignalOutcome
@@ -62,7 +63,7 @@ def log_signals(session: Session, rules: RuleSet, composites: Mapping[str, Compo
             sa.select(SignalLog.entity, SignalLog.signal)
             .where(SignalLog.entity.in_(labels), SignalLog.rule_version == rules.version)
             .order_by(SignalLog.entity, SignalLog.id.desc())
-            .distinct(SignalLog.entity)
+            .ext(distinct_on(SignalLog.entity))
         ).all()
     )
     rows = [
