@@ -12,6 +12,7 @@ Scoring (P2.2/P2.3) reads one version; every score row stores its `rule_version`
 |---|---|---|
 | `version` | string | Rule version, e.g. `"v1"`. Stored as `rule_version` on every score row. |
 | `effective_from` | date | First scoring date this version is meant for. |
+| `factor_weights` | map | Factor name (`macro`, `flows`, `commodity`, `valuation`, `momentum`, `quality`) → weight (finite, > 0) used by the score composer. At least one. |
 | `signals` | map | Signal name (`[a-z][a-z0-9_]*`) → `series_id` + `transform`. |
 | `signals.<name>.series_id` | string ≤ 64 | `macro_series.series_id` the signal is computed from. |
 | `signals.<name>.transform` | enum | How the raw series becomes the signal (below). |
@@ -41,6 +42,7 @@ Sectors not in `sector_map` keep `rule_group = 'unmapped'` (ADR-006) and get no 
 
 - Never edit a released version in place. Copy `v1.yaml` to `v2.yaml`, bump `version`, set a new `effective_from`, and change the copy.
 - Old score rows keep their `rule_version`, so past scores stay reproducible.
+- `factor_weights` was added to `v1` in place because v1 had not produced a stored score yet; once scores are stored, any change needs a new version.
 
 ## Series ids
 

@@ -21,7 +21,7 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 |---|---|---|---|
 | P2.1 | Macro→sector rules YAML v1 + loader | in-progress | `feat/p2-rules-yaml` |
 | P2.2 | Factor modules | in-progress | PR #18 · `feat/p2-macro-factor` (part 1: macro) |
-| P2.3 | Score composer | todo | |
+| P2.3 | Score composer | in-progress | PR #22 · `feat/p2-score-composer` (sector scores) |
 | P2.4 | `signals_log` append-only | todo | |
 | P2.5 | Backtester | todo | |
 | P2.6 | Backtest report (Hanzala review) | todo | |

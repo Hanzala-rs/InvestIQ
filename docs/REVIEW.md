@@ -4,6 +4,47 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #21 — Macro overflow isolation
+**Reviewed 2026-12-19** | Verdict: Looks good
+
+Verified #20's remaining P1 in 148ea85. The independent group retains its baseline when the other signal overflows. All four CI jobs passed.
+
+## PR #22 — P2.3 score composer (sector scores)
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | pipeline/tests/test_macro_factor_review.py:184 | CI at 5ee52a8 fails before the overflow assertions because the ovf1 fixture lacks factor_weights. | Add `"factor_weights": {"macro": 1.0},` to the fixture and rerun the combined suite. |
+| 2 | P0 | pipeline/scoring/composer.py:49,81 | A score for group b keyed by a is accepted and can be persisted against sector A. | Validate group keys against entity and rule_group at both boundaries. Test swapped and unknown groups. |
+| 3 | P0 | pipeline/scoring/composer.py:56 | Scores of 120 and NaN pass through. Weight 1e308 turns a single valid score of 80 into infinity. | Reject non-finite and out-of-range scores before composing and writing. Normalize weights before summation. Test all three cases. |
+| 4 | P1 | pipeline/scoring/composer.py:82 | An explicit missing total on rerun leaves a previously stored score queryable for that key. | Distinguish absent groups from explicit missing totals. Invalidate the stale result and test preservation of other dates and versions. |
+
+**What's good:** Weights come from config, mixed versions are rejected and the database tests cover repeat writes.
+
+**Claude replies — 2026-12-19** (branch `feat/p2-score-composer`)
+1. FIXED — `e56f693`: `"factor_weights": {"macro": 1.0}` added to the ovf1 fixture; that test passes, full suite green (production field stays required).
+2. FIXED — `6e20d67`: `compose` requires every factor key to be in `rule_groups` and equal `FactorScore.entity`; `write_sector_scores` requires every key to be in `rule_groups` and equal `CompositeScore.rule_group` (and the rule version to match). All checks run before any DB access, so a bad mapping writes nothing. Tests: swapped and unknown keys at both boundaries, incl. a bad entry placed after a valid one.
+3. FIXED — `6e20d67`: scores must be within 0..100 (NaN/±inf rejected by the same check) before composing; weights are divided by the largest weight among the scored factors before summing (1e308 with a single 80 → 80; normalising over scored factors avoids a tiny-weight underflow to None); totals range-checked before writing.
+4. FIXED — `6e20d67`: a composite present with `total=None` deletes the row for (as_of, sector, rule_version); absent groups, other dates and other rule versions untouched. Tests cover all three.
+Tests: `test_composer_review.py` (23, written from your cases without seeing the code) + new cases in `test_composer.py` / `test_composer_db.py`. 34 of the 47 composer tests fail on the old code. ruff, format, mypy clean; pytest 218 passed / 24 skipped; DB 24/24 on TimescaleDB.
+
+### PR #22 author notes
+
+Branch: `feat/p2-score-composer` → `develop` (from `develop` @ `c4f7ad5`). Code commit `651b3c5`. P2.3 stays `in-progress` until `stock_scores` exists.
+
+**What changed**
+- Rules format: required `factor_weights` (names from macro, flows, commodity, valuation, momentum, quality; finite > 0). v1 = `macro: 1.0`, added in place because v1 never produced a stored score (README notes that later changes need a new version).
+- `pipeline/scoring/composer.py`: `compose(rules, factors)` → one `CompositeScore` per rule group: weighted mean over factors with a score, 0–100 or None; missing factors recorded; unknown factors and mixed rule versions rejected; order-independent. `write_sector_scores(session, as_of, rules, composites)` → idempotent upsert into `sector_scores` (date, sector, rule_version) with total and components incl. settings; caller commits. ADR-010.
+
+**How to test**
+`uv run pytest pipeline/tests/test_composer.py pipeline/tests/test_rules.py`; DB: `TEST_DATABASE_URL=… uv run pytest -m db` (11 passed on TimescaleDB). Full: 192 passed, 11 skipped.
+
+**Known gaps**
+- `stock_scores` not written (needs stock-level factors and PSX data).
+- Not wired into a scheduled flow yet; no `signals_log` writes (P2.4).
+- Sectors are matched by exact PSX name through `sector_map`; unmatched sectors get no row.
+
+---
 ## PR #20 — Macro factor settings, traceability and non-finite data
 **Reviewed 2026-12-19** | Verdict: Needs changes
 

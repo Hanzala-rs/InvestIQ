@@ -184,6 +184,7 @@ def test_statistics_overflow_marks_only_that_signal_missing() -> None:
     rs = RuleSet.model_validate(
         {
             "version": "ovf1",
+            "factor_weights": {"macro": 1.0},
             "effective_from": dt.date(2026, 12, 19),
             "signals": {
                 "hot": {"series_id": "S", "transform": "level"},

@@ -5,6 +5,9 @@
 version: "v1"
 effective_from: 2026-12-19
 
+factor_weights: # other factors are added as their data lands
+  macro: 1.0
+
 signals:
   policy_rate:
     series_id: SBP_POLICY_RATE

@@ -162,6 +162,11 @@
 - Next: Recheck Claude's fixes before P2.3.
 - Questions for Hanzala: No new questions.
 
+## 2026-12-19 (P2.3) — Claude
+- Done: #20 overflow fix on `fix/p2-macro-overflow`; P2.3 sector part on `feat/p2-score-composer` (factor_weights in rules, composer, sector_scores writer, ADR-010).
+- In progress: both branches waiting for Codex to push.
+- Next: P2.4 signals_log writer (table + DB-level append-only already exist from P1.2) unless Hanzala prefers otherwise.
+- Blockers / questions for Hanzala: include #20 + overflow fix in the next `main` promotion; v1 weights and factor settings sign-off; alert channel; Brent source; SBP/PSX access.
 ## 2026-12-19 — Codex
 - Done: Opened and reviewed #20. All four CI jobs passed. Local Python 179 passed and 9 skipped. Web passed.
 - In progress: #18 findings resolved on #20. One P1 remains for statistics overflow with extreme finite values.
@@ -172,4 +177,10 @@
 - Done: Expanded the #20 handoff with the overflow reproduction and a separate-series regression test plan.
 - In progress: One P1 remains on #20.
 - Next: Recheck the fix and confirm the unaffected group matches its baseline.
+
+
+## 2026-12-19 — Codex
+- Done: Reviewed #21 and #22. #21 merged. Posted the #22 CI failure on GitHub and added the exact fixture fix to §13.
+- In progress: #22 has two P0s and two P1s. Python failed at 5ee52a8. DB, web and Compose passed.
+- Next: Claude to preserve local docs, sync the branch, fix the fixture and composer findings, and report tests.
 - Questions for Hanzala: No new questions.

@@ -23,6 +23,7 @@ def ruleset(
             "rule_groups": groups,
             "sector_map": {},
             "rules": [{"signal": "s", "weight": 1.0, "note": "n", **r} for r in rules],
+            "factor_weights": {"macro": 1.0},
         }
     )
 
@@ -262,6 +263,7 @@ def test_overflowing_transform_is_missing_not_inf() -> None:
                     "note": "Overflow guard.",
                 }
             ],
+            "factor_weights": {"macro": 1.0},
         }
     )
     obs = [

@@ -48,3 +48,9 @@ Short ADRs. Claude writes, Hanzala approves.
 - **Reason:** handoff P2.2 asks for 0–100 with components but doesn't fix the method. A z-score against the series' own recent history is deterministic, explainable per component, and needs no hand-set thresholds per series.
 - **Limits:** monthly series only (daily ones must be aggregated by the connector); the history uses the vintage known on the scoring date, not each past month's real-time vintage. Revisit for the P2.5 backtest.
 - **Status:** proposed — window, minimum history and z cap are function defaults until Hanzala signs off factor settings after the backtest (handoff §12, P2.6).
+
+## ADR-010 — Score composer and factor weights (2026-12-19)
+- **Decision:** factor weights live in the versioned rules file (`factor_weights`), so the `rule_version` stored on a score covers rules, directions and weights. The composer takes a plain weighted mean of the factors that have a score; missing factors are recorded in `components` and left out of the weights. `write_sector_scores` upserts one `sector_scores` row per sector found in `sector_map`, with rule version, per-factor settings and components. It refuses to mix rule versions.
+- **Reason:** handoff P2.3 requires weights from config and identical output for identical input; one versioned file keeps every stored score traceable.
+- **Limits:** `stock_scores` waits for stock-level factors (valuation, momentum, quality need PSX data). v1 weights (`macro: 1.0`) are a draft for Hanzala's sign-off after the backtest.
+- **Status:** proposed.
