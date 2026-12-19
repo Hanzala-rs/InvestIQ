@@ -1,0 +1,73 @@
+"""Load and validate the macro -> sector rules YAML (handoff §4: rules are config)."""
+
+import datetime as dt
+import re
+from pathlib import Path
+from typing import Annotated, Literal, Self
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+
+V1 = Path(__file__).with_name("v1.yaml")
+
+Name = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$")]
+# Regulatory wording (CLAUDE.md hard rules); whole words, case-insensitive.
+BANNED = re.compile(r"\b(buy|sell|hold|guaranteed|advice|advisor)\b|\btarget\s+price\b", re.I)
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class Signal(_Model):
+    series_id: str = Field(min_length=1, max_length=64)
+    transform: Literal["level", "change_1m", "change_3m", "change_12m", "yoy"]
+
+
+class Rule(_Model):
+    id: Name
+    rule_group: Name
+    signal: Name
+    direction: Literal["tailwind", "headwind"]
+    weight: float = Field(gt=0, allow_inf_nan=False)
+    note: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _no_banned_words(self) -> Self:
+        if m := BANNED.search(self.note):
+            raise ValueError(f"rule {self.id}: note uses banned word {m.group(0)!r}")
+        return self
+
+
+class RuleSet(_Model):
+    version: str = Field(min_length=1)  # stored as rule_version on every score row
+    effective_from: dt.date
+    signals: dict[Name, Signal]
+    rule_groups: tuple[Name, ...]
+    sector_map: dict[str, Name]
+    rules: tuple[Rule, ...]
+
+    @model_validator(mode="after")
+    def _cross_check(self) -> Self:
+        groups = set(self.rule_groups)
+        if len(groups) != len(self.rule_groups):
+            raise ValueError("rule_groups: duplicate group")
+        for sector, group in self.sector_map.items():
+            if group not in groups:
+                raise ValueError(f"sector_map[{sector!r}]: unknown rule_group {group!r}")
+        ids = [r.id for r in self.rules]
+        if len(set(ids)) != len(ids):
+            raise ValueError("rules: duplicate rule id")
+        for r in self.rules:
+            if r.rule_group not in groups:
+                raise ValueError(f"rule {r.id}: unknown rule_group {r.rule_group!r}")
+            if r.signal not in self.signals:
+                raise ValueError(f"rule {r.id}: unknown signal {r.signal!r}")
+        if empty := groups - {r.rule_group for r in self.rules}:
+            raise ValueError(f"rule_groups without a rule: {sorted(empty)}")
+        return self
+
+
+def load_rules(path: Path) -> RuleSet:
+    """Parse a rules file; raises pydantic.ValidationError (a ValueError) naming the bad field."""
+    return RuleSet.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))

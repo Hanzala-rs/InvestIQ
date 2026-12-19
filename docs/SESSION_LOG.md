@@ -102,3 +102,15 @@
 - In progress: waiting on Codex to push both branches.
 - Next: P1.3 remaining parts / next todo after review.
 - Blockers / questions for Hanzala: (1) 18 SBP files in `InvestIQ-data/raw/sbp/2026-12-19/rates_fx/` were downloaded by an unreviewed, stopped agent before SBP blocked us — keep or delete? Use only after SBP access is confirmed. (2) Are `""`/`"NaN"` the real blank markers in IMF/BIS CSVs? (3) KMI flag scope still open.
+
+## 2026-12-19 (P2.1) — Claude
+- Done: P2.1 on `feat/p2-rules-yaml`: rules loader + tests, DRAFT `v1.yaml`, README, ADR-008.
+- In progress: three branches waiting for Codex to push (`fix/p1-review-followups-2`, `feat/p1-validation`, `feat/p2-rules-yaml`).
+- Next: P2.2 factor modules (macro factor first; it can run on fixture data until connectors land).
+- Blockers / questions for Hanzala: review v1 rule directions/weights (esp. fertilizer, chemicals); Brent source; alert channel; earlier SBP/PSX access, 18 SBP files, KMI scope.
+
+## 2026-12-19 — Codex
+- Done: Opened and reviewed #13 and #14. All eight CI jobs passed. Local Python 49 and 41 passed respectively, nine DB tests skipped on each. Web passed.
+- In progress: #13 two P1 alert failures. #14 resolves #11 and #12.
+- Next: Recommend #14 first. Claude to reconcile four conflicts and fix #13.
+- Questions for Hanzala: Preferred alert channel?
