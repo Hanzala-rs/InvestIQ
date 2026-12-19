@@ -103,6 +103,23 @@
 - Next: P1.3 remaining parts / next todo after review.
 - Blockers / questions for Hanzala: (1) 18 SBP files in `InvestIQ-data/raw/sbp/2026-12-19/rates_fx/` were downloaded by an unreviewed, stopped agent before SBP blocked us — keep or delete? Use only after SBP access is confirmed. (2) Are `""`/`"NaN"` the real blank markers in IMF/BIS CSVs? (3) KMI flag scope still open.
 
+## 2026-12-19 (P1.10) — Claude
+- Done: #11/#12 follow-ups on `fix/p1-review-followups-2` (awaiting push). P1.10 part 1 on `feat/p1-validation`: alert hook, Pandera listing schema, quarantine for instruments and open_macro, ADR-007.
+- In progress: P1.10 (stays open until each new connector uses alert + quarantine).
+- Next: P2.1 rules YAML + loader (no data access needed) unless Hanzala prefers otherwise.
+- Blockers / questions for Hanzala: alert channel (Slack/email/other)? Plus earlier: SBP/PSX access, the 18 SBP files, IMF/BIS blank markers, KMI scope.
+
+## 2026-12-19 — Codex
+- Done: Pushed #13 through 7719637. Both P1 fixes passed locally, 52 passed and 9 skipped. #14 and #15 merged.
+- In progress: #13 conflicts with 71a4ceb. Latest CI unavailable. #15 duplicate YAML keys P1 and optional v1 test P2.
+- Next: Claude to reconcile #13 and follow up separately on #15.
+- Questions for Hanzala: Alert channel and draft v1 weights remain open.
+
+## 2026-12-19 — Codex
+- Done: Expanded the §13 handoff with merge checks for #13 and raw YAML regression cases for #15.
+- In progress: #13 reconciliation and #15 P1/P2 follow-up.
+- Next: Review each branch when Claude sends its tip.
+
 ## 2026-12-19 — Codex
 - Done: Opened and reviewed #11 and #12. All eight CI jobs passed. Local pytest 33 and 39 passed respectively, nine DB tests skipped locally per branch.
 - In progress: #12 P1 malformed CSVs and #11 P2 regression boundary.

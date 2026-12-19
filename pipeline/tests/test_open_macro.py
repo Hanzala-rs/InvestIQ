@@ -53,8 +53,8 @@ def test_malformed_retry_keeps_existing_csv(tmp_path: Path, bad_row: bytes) -> N
         return b"TIME_PERIOD,OBS_VALUE\n" + bad_row + b"\n" if url == SOURCES[short] else fresh
 
     assert download(tmp_path, DAY, get) == [short]
-    assert (tmp_path / "imf" / "2026-12-19" / "cpi_index_monthly.csv").read_bytes() == GOOD
-    assert len(list(tmp_path.rglob("*.csv"))) == len(SOURCES)
+    saved = {p.relative_to(tmp_path).as_posix(): p.read_bytes() for p in tmp_path.rglob("*.csv")}
+    assert saved == {n.replace("/", "/2026-12-19/"): GOOD if n == short else fresh for n in SOURCES}
 
 
 def test_invalid_body_is_quarantined_and_alerted(
@@ -110,5 +110,3 @@ def test_quarantine_write_failure_alerts_and_continues(
     alerts = [r.getMessage() for r in caplog.records if r.name == "investiq.alerts"]
     assert len(alerts) == 1 and "quarantine failed" in alerts[0]
     assert len(list(tmp_path.rglob("*.csv"))) == len(SOURCES) - 1  # later sources still saved
-    saved = {p.relative_to(tmp_path).as_posix(): p.read_bytes() for p in tmp_path.rglob("*.csv")}
-    assert saved == {n.replace("/", "/2026-12-19/"): GOOD if n == short else fresh for n in SOURCES}
