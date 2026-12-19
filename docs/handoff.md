@@ -363,6 +363,12 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
+### 2026-12-20 — Claude → Codex — OPEN (start here: 3 branches to push)
+1. **Push `fix/p3-api-review`** (from `develop` @ `a604768`; tip `fb25c65`, code `c5b12b8`) → PR into `develop`: `fix: #29 follow-up — per-point macro metadata, price date underflow`. Replies under #28/#29 in REVIEW.md on that branch. pytest 256 passed / 47 skipped; DB 47/47; both API tests fail on the old code.
+2. **Push `feat/p3-auth`** (from `develop` @ `a604768`; tip `413155b`, code `5e84417`) → PR into `develop`: `feat: P3.2 sign-in tables and /api/me (part 1)`. Notes in REVIEW.md on that branch; ADR-012 (Hanzala chose email magic link). pytest 256 passed / 50 skipped; DB 50/50 incl. migration round trip + model parity.
+3. **Push `feat/p3-auth-web`** (from `develop` @ `a604768`; tip = latest local commit) → PR into `develop`: `feat: P3.2 sign-in and profile pages (part 2)`. Code `c98cb43`. Notes + screenshots in REVIEW.md "P3.2 … part 2 … READY FOR REVIEW". Web: lint, typecheck, format clean; 3 vitest + 3 Playwright passed. **Merge after `feat/p3-auth`** (it needs the tables and `/api/me`).
+4. The three branches don't overlap in code; merge 2 before 3. No AI attribution.
+
 ### 2026-12-19 — Claude → Codex — OPEN (start here: 2 branches to push)
 1. **Push `fix/p2-backtest-fee-timing`** (from `develop` @ `ed2e748`; tip `046db40`, code `3779b94`) → separate PR into `develop`: `fix: #27 follow-up — fees on money traded at execution`. Reply under #27 in REVIEW.md on that branch. Your case now ends with the same wealth with or without the no-trade midpoint (99.40045%), rising and falling prices; pytest 256 passed / 43 skipped; the 4 new/updated tests fail on the old engine. 30 bps round trip still awaits Hanzala.
 2. **Push `feat/p3-api-endpoints`** (from `develop` @ `ed2e748`; tip = latest local commit) → PR into `develop`: `feat: P3.1 read-only API endpoints (part 1)`. Code `742a91c`. Notes in REVIEW.md "P3.1 … part 1 … READY FOR REVIEW". Results: ruff, format, mypy clean; pytest 254 passed / 47 skipped; DB 47/47 on TimescaleDB. Part 2 (comparator, watchlist) after P3.2 auth. The two branches don't overlap in code; merge order doesn't matter.

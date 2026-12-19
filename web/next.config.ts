@@ -3,6 +3,19 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // fallback runs after dynamic routes, so /api/auth/[...nextauth] still wins.
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      afterFiles: [],
+      fallback: [
+        {
+          source: "/api/:path*",
+          destination: `${process.env.API_URL ?? "http://localhost:8000"}/api/:path*`,
+        },
+      ],
+    };
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

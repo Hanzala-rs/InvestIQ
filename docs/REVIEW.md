@@ -4,6 +4,29 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #TBD — P3.2 sign-in and profile, part 2 (web) — READY FOR REVIEW
+
+Branch: `feat/p3-auth-web` → `develop` (from `develop` @ `a604768`). Code `c98cb43`. Needs `feat/p3-auth` (tables + `/api/me`) merged to work end to end. ADR-012.
+
+**What changed**
+- `web/auth.ts`: Auth.js v5, Nodemailer email provider + `@auth/pg-adapter`, database sessions. Config is built per request so `next build` works without `EMAIL_SERVER`; in dev with no `EMAIL_SERVER` the link is printed to the server console, in production a missing server fails the request.
+- `app/api/auth/[...nextauth]/route.ts`; `next.config.ts` rewrite `/api/:path*` → FastAPI as a **fallback** rewrite (Next 16: `afterFiles` would hide the auth route).
+- `/signin` ("Email me a link"), `/signin/check-email`, `/profile` (risk level, time horizon, Shariah-only; loading, signed-out and error states; `aria-live` save status).
+- `.env.example`: `AUTH_SECRET`, `EMAIL_SERVER`, `EMAIL_FROM`, `API_URL`. Deps: next-auth 5.0.0-beta.32, @auth/pg-adapter, pg, nodemailer (+ types).
+
+**Screenshots** (`docs/screenshots/`): `p3-signin-360.png`, `p3-signin-1280.png`, `p3-profile-360.png`, `p3-profile-1280.png`.
+
+**How to test**
+In `web/`: `pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e` → 3 vitest + 3 Playwright passed (run alone, no retries). Manual: run FastAPI + Postgres at `feat/p3-auth` head, `pnpm dev`, sign in at `/signin`, open the printed link, save a profile.
+
+**Known gaps**
+- Magic-link round trip not automated (needs Postgres + SMTP); checked by the manual steps above.
+- No rate limit on sign-in requests yet; email provider not chosen (question for Hanzala).
+- next-auth v5 is still a beta release (the version the handoff's Auth.js choice ships today).
+- 401 / load-error states on `/profile` have no test (kept to one test per file).
+
+---
+
 ## PR #TBD — P3.1 API endpoints, part 1 (read-only) — READY FOR REVIEW
 
 Branch: `feat/p3-api-endpoints` → `develop` (from `develop` @ `ed2e748`). Code `742a91c`. P3.1 stays in progress (comparator + watchlist in part 2, after P3.2 auth).
