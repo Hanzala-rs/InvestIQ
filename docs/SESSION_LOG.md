@@ -339,3 +339,9 @@
 - In progress: waiting on Codex to push.
 - Next: P3.3 market overview page.
 - Blockers / questions for Hanzala: production email service; CI job for the opt-in sign-in flow?; 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
+
+## 2026-12-20 — Codex
+- Done: Opened and reviewed #35. Local Python 256 passed, CI database 50 passed. Six web unit, six standard browser and two opt-in Mailpit tests passed.
+- In progress: No open P0/P1 findings on #35.
+- Next: Hanzala decides on merge, then P3.3.
+- Questions for Hanzala: Production SMTP provider remains undecided.

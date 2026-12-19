@@ -4,6 +4,13 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #35 — Atomic sign-in throttle and UI states
+**Reviewed 2026-12-20** | Verdict: Looks good
+
+**UI notes:** Verified all six 360px and 1280px captures. The send error and session recovery text fit both widths, and the dark sign-in link is legible. The error capture exercises the generic failure state, not an SMTP outage.
+
+**What's good:** A single upsert reserves each slot independently of verification tokens. Both opt-in tests passed locally with a disposable database and Mailpit. All four CI jobs passed, including 50 database tests.
+
 ## PR #34 — Sign-in and profile follow-up
 **Reviewed 2026-12-20** | Verdict: Needs changes
 
@@ -14,6 +21,8 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 **UI notes:** The form now announces send errors. The profile discards stale confirmations and provides a reauthentication link. Visual sign-off pending updated screenshots.
 **What's good:** Local Mailpit sign-in through FastAPI and disposable Postgres passed, including profile persistence after reload.
+
+**Recheck in #35** — Both P1s resolved. Five concurrent requests delivered three emails. Redemption did not restore quota. Moving the window past expiry allowed another email. All requested screenshots were supplied and reviewed.
 
 ## PR #32 — P3.2 sign-in and profile, part 2
 **Reviewed 2026-12-20** | Verdict: Needs changes

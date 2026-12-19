@@ -30,7 +30,7 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
 | P3.1 | FastAPI endpoints | in-progress | PR #29 merged, fixes in #30. Comparator and watchlist pending. |
-| P3.2 | Auth + user profile | in-progress | #31, #32 and #34 merged. Two P1s remain on email throttling and UI screenshots. |
+| P3.2 | Auth + user profile | done | #31, #32, #34, #35 merged. |
 | P3.3 | Market overview page | todo | |
 | P3.4 | Sector heatmap + detail | todo | |
 | P3.5 | Stock page | todo | |
