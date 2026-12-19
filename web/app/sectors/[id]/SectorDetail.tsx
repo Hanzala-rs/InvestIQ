@@ -2,36 +2,17 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Section, Table, fmtDate, getJson } from "../../market/ui";
+import { LINK, LOAD_ERROR, REVIEW } from "../bands";
 import {
-  STALE,
-  Section,
-  Table,
-  daysAgo,
-  fmtDate,
-  getJson,
-} from "../../market/ui";
-import { BAND_CLASS, LINK, LOAD_ERROR, REVIEW, band } from "../bands";
+  FactorTable,
+  RecentTable,
+  ScoreBadge,
+  cap,
+  type Driver,
+  type Point,
+} from "../scores";
 
-// Keys as written by pipeline/scoring/composer.py (factors) and macro.py (per-rule drivers).
-type Driver = {
-  signal: string;
-  missing?: string;
-  direction?: string;
-  contribution?: number;
-  as_of_month?: string;
-};
-type Factor = {
-  score?: number;
-  weight: number;
-  missing?: string;
-  components?: Record<string, Driver>;
-};
-type Point = {
-  date: string;
-  rule_version: string;
-  total: number;
-  components: Record<string, Factor>;
-};
 type Sector = { id: number; name: string };
 type State =
   "loading" | "error" | "notfound" | { name: string; points: Point[] };
@@ -45,7 +26,6 @@ const SIGNALS: Record<string, string> = {
   fx_reserves: "FX reserves",
   brent: "Brent crude",
 };
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const signed = (n: number) =>
   (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(2);
 
@@ -95,25 +75,9 @@ function Detail({ id, ruleVersion }: { id: string; ruleVersion: string }) {
         <p>No sector scores yet.</p>
       ) : (
         <>
-          <p
-            className={`self-start rounded-md px-3 py-2 ${BAND_CLASS[band(latest.total)]}`}
-          >
-            Score {latest.total.toFixed(1)} · {band(latest.total)}, as of{" "}
-            {fmtDate(latest.date)}
-            {daysAgo(latest.date) > 3 ? STALE : ""}
-          </p>
+          <ScoreBadge latest={latest} />
           <Section id="breakdown" title="Score breakdown">
-            <Table
-              caption={`Factor scores, as of ${fmtDate(latest.date)}`}
-              head={["Factor", "Score", "Weight"]}
-              rows={Object.entries(latest.components).map(([name, f]) => [
-                cap(name),
-                f.score == null
-                  ? `Not scored (${f.missing ?? "no score"})`
-                  : f.score.toFixed(1),
-                String(f.weight),
-              ])}
-            />
+            <FactorTable latest={latest} />
           </Section>
           <Section id="drivers" title="Macro drivers">
             {Object.keys(macro).length ? (
@@ -129,15 +93,7 @@ function Detail({ id, ruleVersion }: { id: string; ruleVersion: string }) {
           </Section>
           {/* shortcut: table only, no chart; add a line chart when charting lands. */}
           <Section id="recent" title="Recent scores">
-            <Table
-              caption={`Last ${state.points.length} scores`}
-              head={["Date", "Score", "Band"]}
-              rows={state.points.map((p) => [
-                fmtDate(p.date),
-                p.total.toFixed(1),
-                band(p.total),
-              ])}
-            />
+            <RecentTable points={state.points} />
           </Section>
         </>
       )}
