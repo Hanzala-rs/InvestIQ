@@ -23,7 +23,7 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 | P2.2 | Factor modules | in-progress | PR #18 · `feat/p2-macro-factor` (part 1: macro) |
 | P2.3 | Score composer | in-progress | PR #22 · `feat/p2-score-composer` (sector scores) |
 | P2.4 | `signals_log` append-only | done | PR #23 and follow-up #24 merged. All three findings resolved at `a4dc3a7`. |
-| P2.5 | Backtester | todo | |
+| P2.5 | Backtester | in-progress | `feat/p2-backtester` (fixture prices) |
 | P2.6 | Backtest report (Hanzala review) | todo | |
 
 ## Phase 3 — Web MVP
