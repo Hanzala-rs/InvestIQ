@@ -4,10 +4,11 @@ import random
 from typing import Any
 
 import pytest
+from sqlalchemy.orm import Session
 
 from pipeline.rules import V1, load_rules
 from pipeline.rules.loader import RuleSet
-from pipeline.scoring.composer import compose
+from pipeline.scoring.composer import CompositeScore, compose, write_sector_scores
 from pipeline.scoring.macro import FactorScore, Observation, macro_factor
 
 WEIGHTS = {"macro": 2.0, "flows": 1.0, "commodity": 1.0}
@@ -90,6 +91,44 @@ def test_deterministic_under_shuffled_input() -> None:
         rng.shuffle(names)
         shuffled = {n: factor(dict(rng.sample(sorted(base[n].items()), 2))) for n in names}
         assert compose(ruleset(), shuffled) == expected
+
+
+def test_swapped_group_key_rejected() -> None:
+    with pytest.raises(ValueError, match="factor macro: key 'a'"):
+        compose(ruleset(), {"macro": {"a": fs("b", 80.0)}})
+
+
+def test_unknown_group_key_rejected() -> None:
+    with pytest.raises(ValueError, match="factor macro: key 'z'"):
+        compose(ruleset(), {"macro": {"z": fs("z", 80.0)}})
+
+
+@pytest.mark.parametrize("score", [120.0, -1.0, float("nan"), float("inf")])
+def test_out_of_range_score_rejected(score: float) -> None:
+    with pytest.raises(ValueError, match="not in 0..100"):
+        compose(ruleset(), {"macro": factor({"a": score})})
+
+
+def test_huge_weight_does_not_overflow() -> None:
+    out = compose(ruleset({"macro": 1e308, "flows": 1e308}), {"macro": factor({"a": 80.0})})
+    assert out["a"].total == 80.0
+    out = compose(ruleset({"macro": 1e308, "flows": 1e308}),
+                  {"macro": factor({"a": 80.0}), "flows": factor({"a": 40.0})})  # fmt: skip
+    assert out["a"].total == 60.0
+
+
+@pytest.mark.parametrize(
+    "composites",
+    [
+        {"a": CompositeScore("b", 50.0, {}, "t")},  # entity mismatch
+        {"z": CompositeScore("z", 50.0, {}, "t")},  # unknown group
+        {"a": CompositeScore("a", float("nan"), {}, "t")},
+        {"a": CompositeScore("a", 100.5, {}, "t")},
+    ],
+)
+def test_write_rejects_bad_composites_before_db(composites: dict[str, CompositeScore]) -> None:
+    with Session() as unbound, pytest.raises(ValueError):  # raises before touching the DB
+        write_sector_scores(unbound, dt.date(2026, 12, 15), ruleset(), composites)
 
 
 def series(values: list[float], sid: str) -> list[Observation]:
