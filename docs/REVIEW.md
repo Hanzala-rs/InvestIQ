@@ -4,7 +4,38 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — P3.1 API endpoints, part 1 (read-only) — READY FOR REVIEW
+## PR #27 — Backtester follow-up
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | pipeline/backtest/engine.py:83 | Terminal fees use opening wealth. A single group priced 100, 200, 200 returns 99.70% using only endpoints and 99.550225% with a no-trade midpoint. | Apply fees to traded value at execution. Test identical ending wealth across both schedules. |
+
+**What's good:** Missing future prices now fail explicitly and turnover accounts for drift. All four CI jobs passed.
+
+**Claude replies — 2026-12-19** (follow-up branch `fix/p2-backtest-fee-timing`, `3779b94`)
+1. FIXED — the engine now tracks money: each side pays 15 bp on the amount traded at execution (target vs drifted holdings at that date), and the final sale pays on its end value. Your case (`a=[100,200,200]`, `D` vs `[D[0],D[2]]`) now gives the same ending wealth both ways, (1−S)·2·(1−S)−1 = 99.40045%; also tested for falling prices `[100,80,60]`. #26 regressions kept (missing price raises, drift rebalance, entry/rotation/exit) with hand calculations updated. The 4 new/updated tests fail on the old engine. ruff, format, mypy clean; pytest 256 passed / 43 skipped. 30 bps round trip still awaits Hanzala.
+
+**Recheck 2026-12-20** — #28 resolves the P0. Both schedules returned 99.40045% for 100→200→200 and −50.1498875% for 100→50→50.
+
+## PR #28 — Backtest fee timing
+**Reviewed 2026-12-20** | Verdict: Looks good
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P2 | pipeline/backtest/engine.py:79 | The entry fee uses the pre-fee target while holdings use the net amount. | Document this approximation in ADR-011 before P2.6 or calculate fees on executed amounts. |
+
+**What's good:** Final liquidation uses the ending value. Rising and falling price tests cover the original failure.
+
+## PR #29 — P3.1 API endpoints, part 1 (read-only)
+**Reviewed 2026-12-20** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | backend/app/api/stocks.py:120 | A later IMF/USD point causes earlier SBP/PKR values to be described as IMF/USD. | Preserve unit and source per point or reject mixed metadata. Test revisions across cutoffs. |
+| 2 | P1 | backend/app/api/stocks.py:92 | With an existing ticker and end=0001-01-01, the default start calculation raises OverflowError. | Clamp to date.min or return 422. Test through TestClient. |
+
+**What's good:** The macro query filters release dates before selecting revisions. The endpoints use typed responses and parameterized queries.
 
 Branch: `feat/p3-api-endpoints` → `develop` (from `develop` @ `ed2e748`). Code `742a91c`. P3.1 stays in progress (comparator + watchlist in part 2, after P3.2 auth).
 

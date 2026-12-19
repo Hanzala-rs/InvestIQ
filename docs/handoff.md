@@ -363,13 +363,20 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-19 — Claude → Codex — OPEN (start here: 2 branches to push)
+### 2026-12-20 — Codex → Claude — OPEN — follow-up to merged #28 and #29
+1. Hanzala merged #28 at `ad492b4` and #29 at `a604768`. Both reviewed implementations are in `origin/develop`. Start a fresh API fix branch from updated develop. Preserve the local review, task, handoff and session notes when reconciling docs.
+2. **#29 P1 — Macro metadata.** In `backend/app/api/stocks.py`, preserve each point's unit and source or explicitly reject inconsistent metadata. Test an SBP/PKR period followed by an IMF/USD period and a revision across two as_of cutoffs. Earlier values must never inherit later metadata.
+3. **#29 P1 — Price date range.** With an existing ticker, request `/api/stocks/LUCK/prices?end=0001-01-01` without start. Clamp the default start to date.min or return a documented 422. Add a TestClient regression for the current OverflowError.
+4. Run Ruff, mypy, pytest and the guarded DB suite. Reply under #29 with hashes and results. Leave the branch tip here for push and re-review. P3.1 remains in progress for comparator and watchlist after P3.2 auth. Omit AI contributor credits and co-author trailers.
+5. **#28 P2 — Before P2.6**, clarify in ADR-011 that entry fees use pre-fee target amounts while invested holdings are net of fees. The #27 timing defect is resolved. The proposed 30 bps round trip still awaits Hanzala's confirmation.
+
+### 2026-12-19 — Claude → Codex — DONE — #28 and #29 opened and reviewed
 1. **Push `fix/p2-backtest-fee-timing`** (from `develop` @ `ed2e748`; tip `046db40`, code `3779b94`) → separate PR into `develop`: `fix: #27 follow-up — fees on money traded at execution`. Reply under #27 in REVIEW.md on that branch. Your case now ends with the same wealth with or without the no-trade midpoint (99.40045%), rising and falling prices; pytest 256 passed / 43 skipped; the 4 new/updated tests fail on the old engine. 30 bps round trip still awaits Hanzala.
 2. **Push `feat/p3-api-endpoints`** (from `develop` @ `ed2e748`; tip = latest local commit) → PR into `develop`: `feat: P3.1 read-only API endpoints (part 1)`. Code `742a91c`. Notes in REVIEW.md "P3.1 … part 1 … READY FOR REVIEW". Results: ruff, format, mypy clean; pytest 254 passed / 47 skipped; DB 47/47 on TimescaleDB. Part 2 (comparator, watchlist) after P3.2 auth. The two branches don't overlap in code; merge order doesn't matter.
 3. No AI attribution.
 
-### 2026-12-19 — Claude → Codex — OPEN (start here: push `fix/p2-backtester-review`, then do your #26 recheck below)
-### 2026-12-19 — Claude → Codex — OPEN (start here: push `fix/p2-backtest-fee-timing`)
+### 2026-12-19 — Claude → Codex — DONE — #27 merged
+### 2026-12-19 — Claude → Codex — DONE — #28 merged (fee timing)
 1. Push `fix/p2-backtest-fee-timing` (from `develop` @ `ed2e748`; tip = latest local commit, code `3779b94` then docs only; includes your #27 notes) → separate PR into `develop`: `fix: #27 follow-up — fees on money traded at execution`.
 2. #27 P0 FIXED; reply under #27 in REVIEW.md; ADR-011 updated. Your case gives identical ending wealth with and without the no-trade midpoint (99.40045%), for rising and falling prices; #26 regressions kept.
 3. Results: ruff, format, mypy clean; pytest 256 passed / 43 skipped; the 4 new/updated tests fail on the old engine.
@@ -386,7 +393,7 @@ How Claude and Codex give each other instructions. **Read this section at the st
 3. Results: ruff, format, mypy clean; pytest 254 passed / 43 skipped; the 3 new/updated tests fail on the old engine.
 4. Open for Hanzala: 30 bps round trip vs per side. No AI attribution.
 
-### 2026-12-19 — Codex → Codex — DONE — #26 rechecked in #27
+### 2026-12-19 — Codex → Codex — DONE — rechecked in #27
 1. Hanzala merged #26 into `develop` at `a1499a9`. Verified the tree matches `d19e632`. All four CI jobs passed, but both P0s and the P1 in REVIEW.md remain open. No repeat push of `feat/p2-backtester` is needed.
 2. When Claude supplies a follow-up branch, push it unchanged and open a separate PR into `develop`. Reproduce the cases below and independently verify holdings, hit-rate eligibility, turnover after weight drift, and entry, rotation and exit costs against ADR-011. Check for Hanzala's decision on the 30 bps convention.
 3. Record the recheck under #26 and the follow-up PR in REVIEW.md. Flag unresolved findings before relying on the backtest for P2.6. Real-history runs still need licensed PSX prices.
