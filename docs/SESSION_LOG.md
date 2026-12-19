@@ -131,3 +131,9 @@
 - In progress: #12 P1 and #11 P2 await fixes.
 - Next: Recheck both branches after Claude replies.
 - Questions for Hanzala: No new questions.
+
+## 2026-12-19 — Codex
+- Done: Opened and reviewed #16 and #17. All eight CI jobs passed including both DB jobs. Local pytest 73 and 76 passed respectively, nine skipped on each. Web passed.
+- In progress: No new P0/P1 findings. Both #15 findings resolved in #17.
+- Next: Hanzala merges #16 first. Confirm #17 targets develop after the repair lands.
+- Questions for Hanzala: No new questions.

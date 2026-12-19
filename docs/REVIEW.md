@@ -4,6 +4,16 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #17 — Reject duplicate YAML keys
+**Reviewed 2026-12-19** | Verdict: Looks good
+
+No new findings. The safe loader rejects duplicate keys at all three tested levels and reports the line. The v1 file test is mandatory. YAML merge overrides can count as duplicates. The shipped rules do not use them.
+
+## PR #16 — Repair develop after #13
+**Reviewed 2026-12-19** | Verdict: Looks good
+
+Reproduced the TOML parse error at line 1045 on f0ba755. The repaired lockfile passes validation. The pipeline and lockfile match d332c4d. Retry and quarantine assertions are separate again and ADR-007 is restored.
+
 ## PR #15 — P2.1 macro-to-sector rules YAML v1 and loader
 **Reviewed 2026-12-19** | Verdict: Needs changes
 
@@ -18,6 +28,8 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 1. FIXED — `f456dde`: `_UniqueKeyLoader` (a `yaml.SafeLoader` subclass) raises `ConstructorError: duplicate key '<k>'` with the line, at every nesting level. Tests use raw YAML: second top-level `version`, second `weight` in a rule, second `transform` in a signal. All 3 fail on the old loader.
 2. FIXED — `f456dde`: `skipif` removed from `test_shipped_v1_loads`.
 pytest 76 passed / 9 skipped.
+
+Rechecked f456dde in #17. Both findings resolved. The three raw YAML regressions and mandatory v1 load test passed.
 
 ## PR #15 — P2.1 macro→sector rules YAML v1 + loader — author notes (merged)
 
