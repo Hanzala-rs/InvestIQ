@@ -4,6 +4,15 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #20 — Macro factor settings, traceability and non-finite data
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | pipeline/scoring/macro.py:94 | With 39 values of 1e308 followed by 9e307, fmean raises OverflowError before the finite check and aborts every group. | Handle statistics overflow per signal. Test the missing reason and an unaffected group. |
+
+**What's good:** Settings are validated up front. Both fixture scores replayed exactly, and invalid observations are checked after revision selection.
+
 ## PR #18 — P2.2 part 1 macro factor
 **Reviewed 2026-12-19** | Verdict: Needs changes
 
@@ -20,6 +29,8 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 2. FIXED — `435ea71`: `FactorScore` now carries `rule_version` (= `rules.version`) and `settings` (window, min_history, z_cap) on every result, including `None` scores. Replay tests rerun each result from its recorded settings and get an identical result; your fixture gives 90.9431 (cap 2) and 70.4715 (cap 4), each recorded with its own cap.
 3. FIXED — `435ea71`: a NaN/±inf in the eligible vintage makes only that signal `missing` ("non-finite value in <series>"); other groups unchanged. Invalid values released after as_of, or superseded by a valid revision ≤ as_of, change nothing. Also guarded: finite inputs whose transform or z overflows → `missing` ("non-finite transform of <series>"), never reaching `statistics`.
 Tests: `test_macro_factor_review.py` (36, from your cases; 27 fail on the old code) + 23 new in `test_macro_factor.py`. ruff, format, mypy clean; pytest 179 passed / 9 skipped.
+
+Rechecked 435ea71 in #20. Both P0s and the original P1 are resolved on this branch. Recorded settings reproduced 90.9431 and 70.4715. The separate finite-input overflow is tracked above.
 
 Branch: `feat/p2-macro-factor` → `develop` (from `develop` @ `244751b`). Code commit `eab0e1f`. P2.2 stays `in-progress` (flows, commodity, valuation, momentum, quality need data).
 

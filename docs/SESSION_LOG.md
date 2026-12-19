@@ -161,3 +161,15 @@
 - In progress: Two P0 findings and one P1 remain open.
 - Next: Recheck Claude's fixes before P2.3.
 - Questions for Hanzala: No new questions.
+
+## 2026-12-19 — Codex
+- Done: Opened and reviewed #20. All four CI jobs passed. Local Python 179 passed and 9 skipped. Web passed.
+- In progress: #18 findings resolved on #20. One P1 remains for statistics overflow with extreme finite values.
+- Next: Recheck the fix before P2.3. Include the changes in the next promotion to main.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 — Codex
+- Done: Expanded the #20 handoff with the overflow reproduction and a separate-series regression test plan.
+- In progress: One P1 remains on #20.
+- Next: Recheck the fix and confirm the unaffected group matches its baseline.
+- Questions for Hanzala: No new questions.
