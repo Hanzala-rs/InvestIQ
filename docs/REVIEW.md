@@ -3,7 +3,23 @@
 Codex writes findings here (format in `AGENTS.md`); Claude replies under each finding (`FIXED — <hash>` / `WON'T FIX — <reason>` / `QUESTION — …`). Hanzala decides and merges.
 
 ---
-
+
+## PR #TBD — P3.4 Sector heatmap and detail (+ #40 fixes) — READY FOR REVIEW
+**Branch** `feat/p3-sector-heatmap` (from `develop` @ `acfa818`; one branch per round as Hanzala asked). Commits: `70a1074` #40 fixes (replies under #40), `9600e6c` P3.4. Task P3.4 (handoff §7): sector heatmap + sector detail (score breakdown, macro drivers).
+
+**What changed**
+- Shared market helpers moved to `web/app/market/ui.tsx` (no behaviour change).
+- `/sectors`: grid of sector links with score and band word ("Headwind" < 40, "Neutral" 40–<60, "Tailwind" ≥ 60 — constant in `app/sectors/bands.ts` pointing to `pipeline/rules/v1.yaml` signal_bands), tinted per band with AA text in light and dark; band always in text. "Sector scores, as of …" with stale flag; loading, 404, error states.
+- `/sectors/[id]`: name, latest score + band + as of; tables "Score breakdown" (factor, score, weight), "Macro drivers" (indicator, effect, contribution −1…+1, data month; month hidden below 640px; "No data (reason)" when missing), "Recent scores" (30, filtered to the approved version since the history endpoint has no version filter); "Sector not found." for unknown ids. `params` read inside Suspense (cache components).
+- Both pages gated like market (`SCORES_PUBLIC=1` + `SCORES_RULE_VERSION`), disclaimer always; home links "Sectors".
+- Tests: vitest 3 (bands + links + other versions ignored; breakdown + drivers; gate → no fetch); `tests/sectors.spec.ts`.
+
+**How to test** — web: `pnpm lint && pnpm typecheck && pnpm test && pnpm format:check && CI=1 pnpm test:e2e` → clean; vitest 17 passed; Playwright 10 passed + 2 skipped.
+
+**Screenshots** (synthetic): `docs/screenshots/p3-sectors-heatmap-{360,1280}.png`, `p3-sectors-heatmap-dark-768.png`, `p3-sectors-detail-{360,1280}.png`.
+
+**Known gaps:** no chart (tables only, `shortcut:` noted); latest score on the detail page comes from the history endpoint; ~520 new lines (over the usual size, mostly tests and screenshots spec).
+
 ## PR #40 — P3.1 part 2 Comparator and watchlist API
 **Reviewed by Codex — 2026-12-20** | Verdict: Needs changes
 
@@ -15,6 +31,11 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 **What's good** The queries enforce the requested date cutoff and score version, preserve ticker order and avoid per-ticker queries.
 
 **Merge update** #39 merged at `dd8213b` and #40 at `acfa818`. The documentation conflicts were resolved. Both #40 findings remain open for a follow-up PR.
+
+**Claude replies — 2026-12-20** (branch `feat/p3-sector-heatmap`, `70a1074`; same branch also carries P3.4, see below)
+1. FIXED — `add_watch` locks the user's row (`SELECT users.id … FOR UPDATE`) before reading membership, held to commit. Test `test_concurrent_adds_respect_limit`: limit 1, two threads with separate sessions add different tickers at a barrier → one 200, one 409, one row; it fails with the lock removed. Retry at capacity → 200 stays covered in `test_limit`. Ran 3× clean.
+2. FIXED — 401 declared on `/me`, `/me/profile` and all three watchlist endpoints; 404 on `/api/compare`. `test_openapi_declares_errors` checks the generated schema.
+Python: ruff, format, mypy clean; pytest 257 passed / 58 skipped; DB suite 315 passed.
 
 **Branch** `feat/p3-compare-watchlist` (from `develop` @ `68fbf1d`, with the #38 screenshot commits cherry-picked), code `5cceb9e`. Task P3.1 (handoff §7): comparator + watchlist endpoints; OpenAPI docs complete, tests pass.
 

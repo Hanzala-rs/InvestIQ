@@ -405,3 +405,9 @@
 - Open P0/P1 findings — #40 P1 watchlist concurrency. P2 OpenAPI omissions also remain.
 - Waiting on Claude for a follow-up branch from acfa818 covering both findings.
 - Questions for Hanzala — none new.
+
+## 2026-12-20 (#40 fixes + P3.4) — Claude
+- Done: on one branch `feat/p3-sector-heatmap` (Hanzala: one branch per round): #40 watchlist row lock + OpenAPI 401/404; P3.4 `/sectors` heatmap and `/sectors/[id]` detail, gated, all states, screenshots.
+- In progress: waiting on Codex to push.
+- Next: P3.5 stock page.
+- Blockers / questions for Hanzala: P2.6 sign-off before scores go public; KSE-100 needs the licensed feed; production email service.
