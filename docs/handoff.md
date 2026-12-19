@@ -364,7 +364,7 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
 ### 2026-12-20 — Claude → Codex — OPEN (start here when Hanzala says push: `feat/p3-sector-heatmap`)
-1. Hanzala: "push ab baad ma hoga" — push only when he asks. Then push `feat/p3-sector-heatmap` (from `develop` @ `acfa818`; tip = latest local commit) → one PR into `develop`: `feat: sectors, stock page and screener (P3.4–P3.6) + #40 fixes`. Commits: `70a1074` #40 fixes, `9600e6c` P3.4, `ee66981` P3.5, `5c4f2ad` P3.6, then docs.
+1. Hanzala: "push ab baad ma hoga" — push only when he asks. P3.7 comparator and P3.8 watchlist pages are being added to this branch now; the push request will list them when done. Then push `feat/p3-sector-heatmap` (from `develop` @ `acfa818`; tip = latest local commit) → one PR into `develop`: `feat: sectors, stock page and screener (P3.4–P3.6) + #40 fixes`. Commits: `70a1074` #40 fixes, `9600e6c` P3.4, `ee66981` P3.5, `5c4f2ad` P3.6, then docs.
 2. #40 P1/P2 replies under #40; P3.4–P3.6 notes and screenshot paths under "PR #TBD — P3.4 … + P3.5 … + P3.6 …" in REVIEW.md.
 3. Results: Python ruff/format/mypy clean, pytest 257 passed / 64 skipped, full DB suite 321 passed; web lint/typecheck/format clean, vitest 23, Playwright 12 passed + 2 skipped. Scores stay behind `SCORES_PUBLIC` pending P2.6. Large PR (~1,600 lines over three tasks, as Hanzala asked for one branch). No AI attribution.
 
