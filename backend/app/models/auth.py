@@ -78,3 +78,13 @@ class SigninThrottle(Base):
     key: Mapped[str] = mapped_column(CHAR(64), primary_key=True)  # sha256 hex of the email
     window_start: Mapped[dt.datetime]
     sent: Mapped[int]
+
+
+class Watchlist(Base):
+    __tablename__ = "watchlist"
+
+    user_id: Mapped[int] = mapped_column(user_fk(), primary_key=True)
+    ticker: Mapped[str] = mapped_column(
+        String(16), ForeignKey("instruments.ticker"), primary_key=True
+    )
+    added_at: Mapped[dt.datetime] = mapped_column(server_default=func.now())

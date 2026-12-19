@@ -29,7 +29,7 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 ## Phase 3 — Web MVP
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
-| P3.1 | FastAPI endpoints | in-progress | PR #29 merged, fixes in #30. Comparator and watchlist pending. |
+| P3.1 | FastAPI endpoints | in-review | Part 1 merged (#29, #30). Part 2 (comparator + watchlist) on `feat/p3-compare-watchlist`. |
 | P3.2 | Auth + user profile | done | #31, #32, #34, #35 merged. |
 | P3.3 | Market overview page | in-review | #36–#38 merged; screenshots on `fix/p3-market-nomatch-shots` |
 | P3.4 | Sector heatmap + detail | todo | |
