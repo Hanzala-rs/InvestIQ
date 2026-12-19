@@ -4,6 +4,37 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #TBD — P2.2 part 1: macro factor — READY FOR REVIEW
+
+Branch: `feat/p2-macro-factor` → `develop` (from `develop` @ `244751b`). Code commit `eab0e1f`. P2.2 stays `in-progress` (flows, commodity, valuation, momentum, quality need data).
+
+**What changed**
+- `pipeline/scoring/macro.py`: pure `macro_factor(rules, observations, as_of)` → one `FactorScore` per rule group (0–100 or `None`, components per rule id). Method in ADR-009: point-in-time vintage (release_date ≤ as_of, latest revision per month) → transform → z vs last 36 months (≥ 12) → clamp z/2 → weighted tailwind/headwind.
+- Weights and directions only from the versioned rules; no database, no network.
+- Two test files: `test_macro_factor.py` (15, by the implementer) and `test_macro_factor_spec.py` (32, written from the spec without seeing the code): post-as_of releases change nothing, same-day releases count, late revisions ignored, duplicate same-day releases rejected, shuffled input = same output, every score in 0–100 or None, hand-checked z.
+
+**How to test**
+`uv run pytest pipeline/tests/test_macro_factor.py pipeline/tests/test_macro_factor_spec.py`. Full: 123 passed, 9 skipped (DB).
+
+**Known gaps**
+- Not wired into the pipeline or written to `sector_scores` yet (that's P2.3, the composer).
+- Monthly series only; the z-history uses the as_of vintage, not real-time vintages per past month (shortcut comments; revisit in P2.5).
+- A duplicate (series, month, release date) raises even for an old, already-revised value: stricter than needed, chosen so the error doesn't depend on input order.
+- Window 36 / min history 12 / z cap 2 are function defaults pending Hanzala's sign-off after the backtest.
+- Diff ~590 lines, over the ~400 guide; 456 are tests.
+
+---
+
+## PR #17 — Reject duplicate YAML keys
+**Reviewed 2026-12-19** | Verdict: Looks good
+
+No new findings. The safe loader rejects duplicate keys at all three tested levels and reports the line. The v1 file test is mandatory. YAML merge overrides can count as duplicates. The shipped rules do not use them.
+
+## PR #16 — Repair develop after #13
+**Reviewed 2026-12-19** | Verdict: Looks good
+
+Reproduced the TOML parse error at line 1045 on f0ba755. The repaired lockfile passes validation. The pipeline and lockfile match d332c4d. Retry and quarantine assertions are separate again and ADR-007 is restored.
+
 ## PR #15 — P2.1 macro-to-sector rules YAML v1 and loader
 **Reviewed 2026-12-19** | Verdict: Needs changes
 
@@ -18,6 +49,8 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 1. FIXED — `f456dde`: `_UniqueKeyLoader` (a `yaml.SafeLoader` subclass) raises `ConstructorError: duplicate key '<k>'` with the line, at every nesting level. Tests use raw YAML: second top-level `version`, second `weight` in a rule, second `transform` in a signal. All 3 fail on the old loader.
 2. FIXED — `f456dde`: `skipif` removed from `test_shipped_v1_loads`.
 pytest 76 passed / 9 skipped.
+
+Rechecked f456dde in #17. Both findings resolved. The three raw YAML regressions and mandatory v1 load test passed.
 
 ## PR #15 — P2.1 macro→sector rules YAML v1 + loader — author notes (merged)
 

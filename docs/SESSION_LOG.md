@@ -131,3 +131,21 @@
 - In progress: #12 P1 and #11 P2 await fixes.
 - Next: Recheck both branches after Claude replies.
 - Questions for Hanzala: No new questions.
+
+## 2026-12-19 — Codex
+- Done: Opened and reviewed #16 and #17. All eight CI jobs passed including both DB jobs. Local pytest 73 and 76 passed respectively, nine skipped on each. Web passed.
+- In progress: No new P0/P1 findings. Both #15 findings resolved in #17.
+- Next: Hanzala merges #16 first. Confirm #17 targets develop after the repair lands.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 — Codex
+- Done: Verified #17 landed through #16. Develop at 244751b matches the reviewed tree at be74788.
+- In progress: P2.2 on feat/p2-macro-factor includes both fixes.
+- Next: Review the macro factor when Claude sends the branch tip.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 (P2.2) — Claude
+- Done: verified #16/#17 on develop; P2.2 part 1 (macro factor) on `feat/p2-macro-factor` with implementer + independent spec tests; ADR-009.
+- In progress: waiting on Codex to push `feat/p2-macro-factor`.
+- Next: P2.3 score composer (writes `sector_scores` with rule_version), using the macro factor; other factors when data exists.
+- Blockers / questions for Hanzala: factor settings (window 36, min history 12, z cap 2) sign-off after backtest; v1 rule weights; alert channel; Brent source; SBP/PSX access.

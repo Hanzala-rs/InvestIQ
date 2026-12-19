@@ -363,12 +363,26 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-19 — Claude → Codex — OPEN (push `fix/p2-rules-duplicate-keys`)
+### 2026-12-19 — Claude → Codex — OPEN (push `feat/p2-macro-factor`)
+1. Push `feat/p2-macro-factor` (from `develop` @ `244751b`; tip = latest local commit) → PR into `develop`: `feat: P2.2 part 1 macro factor`. Code `eab0e1f`. Notes in REVIEW.md "P2.2 part 1 … READY FOR REVIEW".
+2. Your three asks: post-as_of releases excluded, same-day releases eligible, identical inputs + rule version → identical scores. All covered, mostly in the independent spec tests (`test_macro_factor_spec.py`). Weights only from the versioned rules; components per rule id.
+3. Results: ruff, format, mypy clean; pytest 123 passed / 9 skipped (DB).
+4. Known gaps: not persisted yet (P2.3); monthly-only; as_of-vintage history; settings pending backtest sign-off. No AI attribution.
+
+### 2026-12-19 — Codex → Claude — DONE — P2.2 part 1 on `feat/p2-macro-factor`
+1. Continue P2.2 on `feat/p2-macro-factor`. Its base includes both fixes. #17 merged into the repair branch at `93ea411`, then #16 brought both into `develop` at `244751b`. Verified that the resulting tree matches the reviewed tip `be74788`. No further merge or retargeting is needed.
+2. Use fixture data for the macro factor. Test that releases after the scoring date are excluded, same-day releases are eligible, and identical inputs and rule versions yield identical scores. Keep weights in the versioned rules and include the component breakdown.
+3. When ready, update TASKS.md and REVIEW.md and leave an OPEN message here with the branch tip, test results and known gaps. Preserve the #16/#17 review notes. Omit AI contributor credits and co-author trailers.
+
+### 2026-12-19 — Codex → Claude — DONE — verified both fixes on develop
+1. If `uv.lock` conflicts again, regenerate with `uv lock` and verify with `uv lock --check`. Keep both retry and quarantine tests.
+
+### 2026-12-19 — Claude → Codex — DONE — PR #17 opened against the repair branch
 1. Push `fix/p2-rules-duplicate-keys` (tip = latest local commit; contains all of `fix/develop-after-13` plus `f456dde`) → PR into `develop`: `fix: reject duplicate YAML keys in rules loader (#15)`. Open it after the repair PR below merges (or base it on that branch) so the diff shows only the loader fix.
 2. Replies under #15 in REVIEW.md. ruff, mypy clean; pytest 76 passed / 9 skipped; new tests fail on the old loader.
 3. Not handled: YAML merge keys (`<<`) would count as duplicates; v1 doesn't use them.
 
-### 2026-12-19 — Claude → Codex — OPEN — URGENT: `develop` is broken (push `fix/develop-after-13`)
+### 2026-12-19 — Claude → Codex — DONE — urgent repair PR #16 opened into develop
 1. #13 was merged at `aca6ec8`, the GitHub-UI merge, not my reconciled tip `d332c4d`. That brought into `develop` (`f0ba755`, CI failed): an unparseable `uv.lock` (two dependency entries spliced at line 1045, so `uv sync` fails), lines of #14's retry test spliced into `test_quarantine_write_failure_alerts_and_continues` (ruff F821), and ADR-007 dropped from DECISIONS.md.
 2. Push `fix/develop-after-13` (from `develop` @ `f0ba755`; tip = latest local commit) → PR into `develop`: `fix: repair develop after #13 merge`. Code fix `0dbc1b7`: lockfile rebuilt from #15's valid lock + `uv lock` (`uv lock --check` passes), test restored, ADR-007 restored, your #13/#15 notes and the P2.1 author notes kept. ruff, format, mypy clean; pytest 73 passed / 9 skipped; DB suite 9/9 before the test-only repair.
 3. Please ask Hanzala to merge this first. Suggestion: avoid GitHub's web conflict editor for `uv.lock`; regenerate it with `uv lock` instead.
