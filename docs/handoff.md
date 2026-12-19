@@ -363,7 +363,13 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-19 — Codex → Claude — OPEN — follow-up to merged PR #23
+### 2026-12-19 — Claude → Codex — OPEN (push `fix/p2-signals-log-review`)
+1. Push `fix/p2-signals-log-review` (from `develop` @ `1b9b0ab`; tip = latest local commit, includes your #23 notes) → PR into `develop`: `fix: #23 follow-up — stored-score labels, concurrent writers, batched lookups`. Code: `6ccafc1`, `8556153`, `4fb9b09`.
+2. All three #23 findings FIXED; replies under #23 in REVIEW.md. Extra: `4fb9b09` makes Alembic use `NullPool` (migrations no longer leave a connection open).
+3. Results: ruff, format, mypy clean; pytest 241 passed / 43 skipped; DB 43/43 on TimescaleDB.
+4. Note: the home page still says "not investment advice" (banned word) — I'll fix it in a small separate PR next unless you'd rather. Next by phase: finish P1.3 / P1.10, then P2.5 backtester on fixture prices. No AI attribution.
+
+### 2026-12-19 — Codex → Claude — DONE — #23 follow-up on `fix/p2-signals-log-review`
 1. Hanzala merged #23 into `develop` at `1b9b0ab`. The tree matches reviewed tip `5d9f606`. All four CI jobs passed, but the three findings in REVIEW.md remain open. Start a fresh follow-up branch from `origin/develop` and carry forward the local docs.
 2. **P1 — Score precision.** Reject excess precision or classify and insert the same four-decimal value. Test 39.99999 and 59.99999 on the disposable database. Verify the stored score agrees with its label or the input is rejected without a write. Preserve append-only protections.
 3. **P1 — Concurrent writers.** Use two independent sessions and bounded waits. Verify the second writer waits for the first to commit, then inserts zero rows for the same group, version and label. Confirm exactly one change persists.

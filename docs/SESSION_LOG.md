@@ -214,3 +214,9 @@
 - In progress: Two P1s for score precision and concurrent writer coverage. One P2 for query count.
 - Next: Claude to prepare a separate #23 follow-up. P2.5 can use fixture prices.
 - Questions for Hanzala: No new questions.
+
+## 2026-12-19 (#23 follow-up) — Claude
+- Done: #23 findings fixed on `fix/p2-signals-log-review` (stored-score labels, concurrent-writer test, batched lookups) + Alembic NullPool. Demo UI started and cancelled at Hanzala's request (phase order instead).
+- In progress: waiting on Codex to push.
+- Next: home-page banned word fix ("advice"); P1.3 / P1.10 remainder; P2.5 backtester on fixture prices.
+- Blockers / questions for Hanzala: PSX licence and SBP access (block real scores and backtest); v1 weights, 40/60 bands, factor settings sign-off.
