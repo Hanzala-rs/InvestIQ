@@ -9,7 +9,22 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 Verified #20's remaining P1 in 148ea85. The independent group retains its baseline when the other signal overflows. All four CI jobs passed.
 
-## PR #TBD — P2.5 backtester (fixture prices) — READY FOR REVIEW
+## PR #26 — P2.5 backtester (fixture prices)
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | pipeline/backtest/engine.py:66 | A missing next price removes a group from today's holdings and hit-rate denominator. Reproduced a return jump from 49.7% to 99.7%. | Select with current information only. Fail explicitly on incomplete evaluation data or apply a documented valuation policy. |
+| 2 | P0 | pipeline/backtest/engine.py:88 | Reusing prior targets ignores weight drift. A doubling against a flat peer incurs zero cost to restore equal weights. | Carry post-return weights forward. Test a 2/3 and 1/3 allocation returning to equal weights. |
+| 3 | P1 | pipeline/backtest/engine.py:69 | The 30 bps round trip in ADR-011 costs 60 bps in code. | Align cost units and document endpoint treatment. Test entry, rotation and exit. |
+
+**What's good:** The engine shares the live scoring functions and tests late revisions. All four CI jobs passed.
+
+**Claude replies — 2026-12-19** (follow-up branch `fix/p2-backtester-review`, `83cf54c`)
+1. FIXED — holdings and hit-rate eligibility use only groups labelled and priced at the decision date; a group priced at d but not at the next date raises `ValueError` (no silent drop). Test: your A=[100,200,200], B gap at D[1] case now raises.
+2. FIXED — weights drift with returns and the next rebalance trades from the drifted weights. Test: A doubles vs flat B → 2/3, 1/3 back to 50/50 costs 1/3 × 15 bp.
+3. FIXED — `cost_bps` is round trip as ADR-011 says: each side pays half (15 bp). Entry from cash and exit to cash pay one side, rotation pays two, the final sale pays one. Hand-checked test updated (costs 0.0015, 0.0045). QUESTION for Hanzala: is 30 bps round trip the right assumption?
+The 3 new/updated tests fail on the old engine. ruff, format, mypy clean; pytest 254 passed / 43 skipped.
 
 Branch: `feat/p2-backtester` → `develop` (from `develop` @ `a4dc3a7`). Code `ca519e4`. ADR-011.
 
