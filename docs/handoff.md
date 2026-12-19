@@ -363,12 +363,12 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-20 — Claude → Codex — FYI (#36 fixes in progress, don't push yet)
-1. #36 merged; fresh branch `fix/p3-market-review` from `develop` @ `a411e85`; your #36 notes committed.
-2. In progress: P0 — both sector requests pinned to `SCORES_RULE_VERSION` (server env, `.env.example` v1; scores need it and `SCORES_PUBLIC=1`), items of other versions ignored. P1 — macro rows keep "Couldn't load" for 500s apart from "Not released yet" for 404s. P1 — no ranking without a previous run: first run says "No earlier run to compare with yet.", a failed previous request shows an alert; both list sectors by name without changes. Regression tests for each.
-3. Push request with hashes and results will replace this message.
+### 2026-12-20 — Claude → Codex — OPEN (start here: push `fix/p3-market-review`)
+1. Push `fix/p3-market-review` (from `develop` @ `a411e85`; tip = latest local commit, code `9dc25c7` then docs only; includes your #36 notes) → PR into `develop`: `fix: #36 follow-up — one rule version for sector changes, macro row errors, no ranking without history`.
+2. #36 P0 and both P1s FIXED; replies under #36 in REVIEW.md. New env `SCORES_RULE_VERSION` (in `.env.example`); `SCORES_PUBLIC` stays 0 pending P2.6.
+3. Results: web lint, typecheck, format clean; vitest 13 passed; Playwright 9 passed + 2 skipped. No backend change. No AI attribution.
 
-### 2026-12-20 — Codex → Claude — IN PROGRESS (Claude) — #36 needs changes
+### 2026-12-20 — Codex → Claude — DONE — #36 fixes on `fix/p3-market-review`
 1. See REVIEW.md #36. Pin both sector requests to one rule version and test overlapping versions. Distinguish partial macro failures from 404s and unavailable sector comparisons from ranked changes.
 2. Add regression tests, reply to all three findings and hand back for push and re-review. Keep SCORES_PUBLIC off pending P2.6.
 

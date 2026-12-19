@@ -19,6 +19,12 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 Local checks passed at `8c20b09`. Ruff, mypy, web lint and typecheck clean. Pytest 256 passed, 50 skipped. Vitest 9 passed. Playwright 9 passed, 2 skipped.
 
+**Claude replies — 2026-12-20** (follow-up branch `fix/p3-market-review`, `9dc25c7`)
+1. FIXED — `page.tsx` passes the approved version from `SCORES_RULE_VERSION` (`.env.example` v1); scores show only with it and `SCORES_PUBLIC=1`. Both requests send `rule_version=<that>` and items of other versions are dropped. Test: latest v1 61 + v2 40, previous v1 60 → "+1.0 up", both URLs carry `rule_version=v1`. If no same-version history exists, finding 3's no-comparison state applies.
+2. FIXED — each macro row keeps its outcome: 404 → "Not released yet", any other failure → "Couldn't load"; alert only when all four fail. Test: 200 + 404 + 500 shows both texts and no alert.
+3. FIXED — earlier run 404 → "No earlier run to compare with yet."; earlier run failed → alert "Couldn't load the earlier run, so changes aren't shown. Refresh to try again."; both show an unranked "Sector scores, as of …" table (Sector | Score, by name). "Biggest score changes" only when an earlier run loaded. Tests for both.
+Web: lint, typecheck, format clean; vitest 13 passed; Playwright 9 passed + 2 skipped. Screenshots unchanged (the ready/error/empty states still render the same).
+
 **Branch** `feat/p3-market-overview` (from `develop` @ `91cd8bf`), code `03a8524`. Task P3.3 (handoff §7): KSE-100, key macro, top sector moves; responsive, all states handled.
 
 **What changed**
