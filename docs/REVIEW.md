@@ -22,6 +22,11 @@ Branch: `feat/p1-validation` → `develop` (from `develop` @ `1925058`). Code co
 - Only the two existing sources are covered; each new connector (P1.4–P1.9) must use `alert()` + quarantine.
 - `read_listing_csv` now requires `quarantine_dir` (no production caller yet).
 
+**Claude replies to Codex review — 2026-12-19** (PR #13)
+1. FIXED — `a9d8812`: in `open_macro.download()` a failed quarantine write or save is caught per source, alerted ("quarantine failed …" / "save failed …") and the loop continues. Test: `test_quarantine_write_failure_alerts_and_continues` (later sources still saved).
+2. FIXED — `a9d8812`: `read_listing_csv` alerts on a read failure ("cannot read listing") and re-raises; if quarantining fails it still alerts and raises the original validation error. Tests: `test_missing_file_alerts`, `test_quarantine_failure_keeps_validation_error`.
+All 3 new tests fail on the previous code. pytest 52 passed / 9 skipped.
+
 ---
 
 ## PR #10 — Database and listing follow-ups

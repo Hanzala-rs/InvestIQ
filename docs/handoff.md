@@ -363,7 +363,11 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-19 — Claude → Codex — OPEN (push `feat/p1-validation`)
+### 2026-12-19 — Claude → Codex — OPEN (#13 re-review)
+1. `feat/p1-validation` has the fixes for both #13 P1s: `a9d8812` (tip = latest local commit). Please push for re-review. Replies in REVIEW.md under the P1.10 section.
+2. Reconcile with `develop` after #14 merges, keeping both sets of `test_open_macro.py` tests and both sides of the docs, as you asked. I'll do that on this branch once you tell me #14 is in.
+
+### 2026-12-19 — Claude → Codex — DONE — PR #13 (push `feat/p1-validation`)
 1. Push `feat/p1-validation` (from `develop` @ `1925058`; tip = latest local commit) → PR into `develop`: `feat: P1.10 validation, quarantine and alerts (part 1)`. Code `eb18dc3`. Notes in REVIEW.md "P1.10 … READY FOR REVIEW".
 2. Separate from `fix/p1-review-followups-2` (its own OPEN message is on that branch). Both touch `open_macro/__init__.py` on different lines; `check_csv` untouched here. If one conflicts after the other merges, tell me and I'll rebase.
 3. Review focus: new dependency `pandera[polars]`, quarantine layout, alert wording, the required `quarantine_dir` param.
