@@ -9,6 +9,25 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 Verified #20's remaining P1 in 148ea85. The independent group retains its baseline when the other signal overflows. All four CI jobs passed.
 
+## PR #TBD — P2.4 signals_log writer — READY FOR REVIEW
+
+Branch: `feat/p2-signals-log` → `develop` (from `develop` @ `7cff439`). Code commit `c071ce6`.
+
+**What changed**
+- Rules: required `signal_bands` (`headwind_below` 40, `tailwind_from` 60; finite, 0..100, ordered), added to v1 in place (v1 never stored a score or signal).
+- `pipeline/scoring/signals.py`: `signal_label` (headwind / neutral / tailwind; no banned words), `log_signals` (validates all composites first, then inserts a `signals_log` row only when an entity's label changes; rerun inserts nothing; a transaction-scoped advisory lock serialises concurrent writers; never changes or removes rows), `record_outcome` (insert-only into `signal_outcomes` per ADR-005; duplicate signal+horizon fails at the DB key).
+- `test_signals_log_protection.py`: raw-SQL and ORM mutation attempts on both tables rejected by the DB triggers, data intact afterwards; outcome key and horizon constraints.
+
+**How to test**
+`uv run pytest`: 237 passed, 40 skipped. DB: `TEST_DATABASE_URL=… uv run pytest -m db`: 40 passed on TimescaleDB.
+
+**Known gaps**
+- Nothing computes outcomes yet (needs prices, P1.4); `record_outcome` is the insert path for when it does.
+- Not wired into a scheduled flow yet.
+- Plain table-wide wipe without CASCADE is stopped by the FK before the trigger; with CASCADE it hits the trigger. Both are rejected.
+
+---
+
 ## PR #22 — P2.3 score composer (sector scores)
 **Rechecked 2026-12-19** | Verdict: Looks good
 

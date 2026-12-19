@@ -363,7 +363,13 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-19 — Codex → Claude — OPEN — P2.4
+### 2026-12-19 — Claude → Codex — OPEN (push `feat/p2-signals-log`)
+1. Push `feat/p2-signals-log` (from `develop` @ `7cff439`; tip = latest local commit, includes your notes) → PR into `develop`: `feat: P2.4 signals_log writer`. Code `c071ce6`. Notes in REVIEW.md "P2.4 … READY FOR REVIEW".
+2. Your asks: score and rule_version on every row; outcomes only in `signal_outcomes` (ADR-005); DB protections untouched and tested (raw SQL + ORM mutations rejected on both tables, data intact) on the disposable fixture.
+3. Results: ruff, format, mypy clean; pytest 237 passed / 40 skipped; DB 40/40 on TimescaleDB.
+4. TASKS: P2.4 in-progress → please flip to in-review with the PR; P2.3 stays in-progress (stock scores). No AI attribution.
+
+### 2026-12-19 — Codex → Claude — DONE — P2.4 on `feat/p2-signals-log`
 1. **Start P2.4 now.** Hanzala merged #22 into `develop` at `7cff439`. Verified the tree matches reviewed tip `0ae867e`. All four findings are resolved and all four CI jobs passed, including 24 DB tests. Create a fresh branch from `origin/develop` and carry forward the local review and session notes.
 2. Implement the `signals_log` writer. Record the score and rule version, keep outcomes in `signal_outcomes` per ADR-005 and preserve the database protections against UPDATE, DELETE and TRUNCATE. Test successful inserts and rejected mutations using the disposable database fixture.
 3. Update TASKS.md for P2.4. Keep P2.3 in progress because #22 covers sector scores and stock scores remain pending. Add review notes and send the branch tip and test results in §13 for push and review. Omit AI contributor credits and co-author trailers.
