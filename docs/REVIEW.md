@@ -9,6 +9,11 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 Verified #20's remaining P1 in 148ea85. The independent group retains its baseline when the other signal overflows. All four CI jobs passed.
 
+## PR #24 — Stored-score labels, concurrent writers and batched lookups
+**Reviewed 2026-12-19** | Verdict: Looks good
+
+No new findings at 5be118e. Both rounding boundaries and the two-session test passed in CI. Latest labels are fetched together and changed rows are inserted in a batch. Alembic uses NullPool.
+
 ## PR #23 — P2.4 signals_log writer
 **Reviewed 2026-12-19** | Verdict: Needs changes
 
@@ -26,6 +31,8 @@ Verified #20's remaining P1 in 148ea85. The independent group retains its baseli
 3. FIXED — `6ccafc1`, `8556153`: one `DISTINCT ON (entity)` query for all latest labels and one batched insert.
 Also `4fb9b09`: Alembic `env.py` now uses `NullPool`, so each migration run closes its connection (DB tests left one open per upgrade; 0 ResourceWarnings now).
 Results: ruff, format, mypy clean; pytest 241 passed / 43 skipped; DB 43/43 on TimescaleDB.
+
+**Follow-up #24** — Both P1s and the P2 are resolved. Verified 43 database tests passed in CI, including both label boundaries and exactly one committed change under contention.
 
 Branch: `feat/p2-signals-log` → `develop` (from `develop` @ `7cff439`). Code commit `c071ce6`.
 

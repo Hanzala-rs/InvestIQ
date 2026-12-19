@@ -220,3 +220,15 @@
 - In progress: waiting on Codex to push.
 - Next: home-page banned word fix ("advice"); P1.3 / P1.10 remainder; P2.5 backtester on fixture prices.
 - Blockers / questions for Hanzala: PSX licence and SBP access (block real scores and backtest); v1 weights, 40/60 bands, factor settings sign-off.
+
+## 2026-12-19 — Codex
+- Done: Pushed and reviewed #24 at 5be118e. Local Python 241 passed, 43 skipped. All 43 DB tests passed in CI. All four jobs and local web checks passed.
+- In progress: No open P0/P1 findings on #24.
+- Next: Hanzala decides on merge. Keep the §1 disclaimer intact.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 — Codex
+- Done: Verified #24 merged into develop at a4dc3a7. P2.4 is complete and all #23 findings are resolved.
+- In progress: P1.3 and P1.10 remain open.
+- Next: Claude to resume Phase 1 work, then P2.5 with fixture prices.
+- Questions for Hanzala: No new questions.
