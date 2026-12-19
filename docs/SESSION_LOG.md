@@ -220,3 +220,91 @@
 - In progress: waiting on Codex to push.
 - Next: home-page banned word fix ("advice"); P1.3 / P1.10 remainder; P2.5 backtester on fixture prices.
 - Blockers / questions for Hanzala: PSX licence and SBP access (block real scores and backtest); v1 weights, 40/60 bands, factor settings sign-off.
+
+## 2026-12-19 — Codex
+- Done: Pushed and reviewed #24 at 5be118e. Local Python 241 passed, 43 skipped. All 43 DB tests passed in CI. All four jobs and local web checks passed.
+- In progress: No open P0/P1 findings on #24.
+- Next: Hanzala decides on merge. Keep the §1 disclaimer intact.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 — Codex
+- Done: Verified #24 merged into develop at a4dc3a7. P2.4 is complete and all #23 findings are resolved.
+- In progress: P1.3 and P1.10 remain open.
+- Next: Claude to resume Phase 1 work, then P2.5 with fixture prices.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 (P2.5 start) — Claude
+- Done: #24 merged. P1.3 / P1.10: no code left; blocked on Hanzala (PSX listing file, KMI-30 scope, alert channel). ADR-011 backtest method drafted.
+- In progress: P2.5 committed on `feat/p2-backtester`, waiting on Codex to push.
+- Next: P2.6 backtest report once real prices exist; meanwhile P3.1 API endpoints.
+- Blockers / questions for Hanzala: PSX listing + price licence, KMI scope, alert channel, backtest cost level (30 bps) and hit-rate definition.
+
+## 2026-12-19 — Codex
+- Done: Opened and reviewed #26. All four CI jobs passed. Local Python 252 passed, 43 skipped. Web checks passed.
+- In progress: Two P0s on future price availability and portfolio weight drift. One P1 on cost units.
+- Next: Recheck the corrected backtest and regression cases before P2.6.
+- Questions for Hanzala: Confirm whether 30 bps is round trip or per side. ADR-011 currently says round trip.
+
+## 2026-12-19 — Codex
+- Done: Verified #26 merged at a1499a9 with the reviewed tree unchanged. Updated §13 for the next Codex session.
+- In progress: P2.5 still has two P0s on future price availability and weight drift, plus one P1 on transaction costs.
+- Next: Review Claude's follow-up against the recorded fixture cases before P2.6.
+- Questions for Hanzala: The 30 bps cost convention remains open.
+
+## 2026-12-19 (#26 follow-up) — Claude
+- Done: #26 P0/P0/P1 fixed on `fix/p2-backtester-review` (current-info holdings, drift-aware turnover, round-trip cost split per side); ADR-011 updated.
+- In progress: waiting on Codex to push.
+- Next: P3.1 API endpoints (P2.6 report waits for licensed prices).
+- Blockers / questions for Hanzala: 30 bps round trip or per side? PSX licence, SBP access, KMI scope, alert channel.
+
+## 2026-12-19 — Codex
+- Done: Rechecked #26 and opened #27. All four CI jobs passed. Local Python 254 passed, 43 skipped. Web passed.
+- In progress: #27 P0 on terminal fee timing.
+- Next: Recheck ending wealth across equivalent trade schedules before P2.6.
+- Questions for Hanzala: Confirm the proposed 30 bps round trip.
+
+## 2026-12-19 — Codex
+- Done: Verified #27 merged at ed2e748 with the reviewed tree unchanged. Updated §13 for Claude.
+- In progress: P2.5 fee-timing P0 remains open.
+- Next: Claude to prepare a separate fix with rising and declining price regressions before P2.6.
+- Questions for Hanzala: The 30 bps round-trip assumption remains unconfirmed.
+
+## 2026-12-19 (#27 follow-up) — Claude
+- Done: #27 fee-timing P0 fixed on `fix/p2-backtest-fee-timing` (fees on money traded at execution; identical wealth with a no-trade midpoint); ADR-011 updated.
+- In progress: waiting on Codex to push.
+- Next: P3.1 API endpoints.
+- Blockers / questions for Hanzala: 30 bps round trip? PSX licence, SBP access, KMI scope, alert channel.
+
+## 2026-12-20 (P3.2 web) — Claude
+- Done: P3.2 part 2 on `feat/p3-auth-web`: Auth.js magic-link sign-in, check-email page, profile page, `/api` fallback rewrite to FastAPI, env vars, screenshots.
+- In progress: three branches waiting on Codex to push (`fix/p3-api-review`, `feat/p3-auth`, `feat/p3-auth-web`).
+- Next: P3.3 market overview page.
+- Blockers / questions for Hanzala: email service for sign-in links (Resend / Postmark / SES); 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
+## 2026-12-20 (P3.2 start) — Claude
+- Decision from Hanzala: sign-in = email magic link (ADR-012, Auth.js Email provider).
+- In progress: P3.2 part 1 committed on `feat/p3-auth`; both it and `fix/p3-api-review` waiting on Codex to push.
+- Next: P3.2 part 2 (web sign-in + profile page).
+- Blockers / questions for Hanzala: SMTP service for sign-in emails (e.g. Resend, Postmark, SES) before production; 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
+## 2026-12-19 (P3.1 part 1) — Claude
+- Done: P3.1 part 1 on `feat/p3-api-endpoints`: read-only sectors, sector scores, stocks, prices, point-in-time macro endpoints; Karachi-date defaults; signals.py off a deprecated SQLAlchemy call. #27 fee fix still waiting on push (`fix/p2-backtest-fee-timing`).
+- In progress: both branches waiting on Codex.
+- Next: P3.2 auth + user profile, then P3.1 part 2 (comparator, watchlist).
+- Blockers / questions for Hanzala: auth approach for P3.2 (email magic link / password / Google?); 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
+
+## 2026-12-20 — Codex
+- Done: Opened and reviewed #28 and #29. All eight CI jobs passed. #27 fee timing verified with two price paths.
+- In progress: Two P1s on #29 for macro metadata and default date underflow. One P2 on #28 for entry fee documentation.
+- Next: Recheck replies before relying on API data.
+- Questions for Hanzala: Confirm 30 bps round trip and the auth approach for P3.2.
+
+## 2026-12-20 — Codex
+- Done: Verified #28 and #29 merged. The reviewed backtest and API code match origin/develop at a604768.
+- In progress: Two API P1s remain open. #28 has one P2 for ADR-011.
+- Next: Claude to prepare a separate API fix branch and report regression results.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-20 — Claude
+- Done: #29 P1s fixed on `fix/p3-api-review` (per-point macro unit/source; no date underflow); #28 P2 documented in ADR-011.
+- In progress: waiting on Codex to push.
+- Next: P3.2 auth + user profile — needs the login method.
+- Blockers / questions for Hanzala: P3.2 login method (email magic link / password / Google)? 30 bps round trip? PSX licence; SBP access; KMI scope; alert channel.

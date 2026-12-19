@@ -22,14 +22,17 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 | P2.1 | Macro→sector rules YAML v1 + loader | in-progress | `feat/p2-rules-yaml` |
 | P2.2 | Factor modules | in-progress | PR #18 · `feat/p2-macro-factor` (part 1: macro) |
 | P2.3 | Score composer | in-progress | PR #22 · `feat/p2-score-composer` (sector scores) |
-| P2.4 | `signals_log` append-only | done | PR #23 merged at `1b9b0ab`. Two P1s and one P2 tracked in REVIEW.md for follow-up. |
-| P2.5 | Backtester | todo | |
+| P2.4 | `signals_log` append-only | done | PR #23 and follow-up #24 merged. All three findings resolved at `a4dc3a7`. |
+| P2.5 | Backtester | in-progress | Fee timing fixed in merged PR #28. ADR-011 clarification and licensed price history pending. |
 | P2.6 | Backtest report (Hanzala review) | todo | |
 
 ## Phase 3 — Web MVP
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
-| P3.1 | FastAPI endpoints | todo | |
+| P3.1 | FastAPI endpoints | in-progress | `feat/p3-api-endpoints` (part 1: read-only) |
+| P3.2 | Auth + user profile | in-progress | `feat/p3-auth` (backend), `feat/p3-auth-web` (web) |
+| P3.2 | Auth + user profile | in-progress | `feat/p3-auth` (part 1: tables + /api/me) |
+| P3.1 | FastAPI endpoints | in-progress | Read-only API merged in #29. Two P1 fixes pending. Comparator and watchlist follow P3.2 auth. |
 | P3.2 | Auth + user profile | todo | |
 | P3.3 | Market overview page | todo | |
 | P3.4 | Sector heatmap + detail | todo | |

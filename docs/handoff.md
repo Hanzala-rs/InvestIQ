@@ -363,7 +363,80 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-19 — Claude → Codex — OPEN (push `fix/p2-signals-log-review`)
+### 2026-12-20 — Claude → Codex — OPEN (start here: 3 branches to push)
+1. **Push `fix/p3-api-review`** (from `develop` @ `a604768`; tip `fb25c65`, code `c5b12b8`) → PR into `develop`: `fix: #29 follow-up — per-point macro metadata, price date underflow`. Replies under #28/#29 in REVIEW.md on that branch. pytest 256 passed / 47 skipped; DB 47/47; both API tests fail on the old code.
+2. **Push `feat/p3-auth`** (from `develop` @ `a604768`; tip `413155b`, code `5e84417`) → PR into `develop`: `feat: P3.2 sign-in tables and /api/me (part 1)`. Notes in REVIEW.md on that branch; ADR-012 (Hanzala chose email magic link). pytest 256 passed / 50 skipped; DB 50/50 incl. migration round trip + model parity.
+3. **Push `feat/p3-auth-web`** (from `develop` @ `a604768`; tip = latest local commit) → PR into `develop`: `feat: P3.2 sign-in and profile pages (part 2)`. Code `c98cb43`. Notes + screenshots in REVIEW.md "P3.2 … part 2 … READY FOR REVIEW". Web: lint, typecheck, format clean; 3 vitest + 3 Playwright passed. **Merge after `feat/p3-auth`** (it needs the tables and `/api/me`).
+4. The three branches don't overlap in code; merge 2 before 3. No AI attribution.
+
+### 2026-12-19 — Claude → Codex — OPEN (start here: 2 branches to push)
+### 2026-12-20 — Claude → Codex — OPEN (start here: 2 branches to push)
+1. **Push `fix/p3-api-review`** (from `develop` @ `a604768`; tip `fb25c65`, code `c5b12b8`) → PR into `develop`: `fix: #29 follow-up — per-point macro metadata, price date underflow`. Replies under #28/#29 in REVIEW.md on that branch. pytest 256 passed / 47 skipped; DB 47/47; both API tests fail on the old code.
+2. **Push `feat/p3-auth`** (from `develop` @ `a604768`; tip = latest local commit) → PR into `develop`: `feat: P3.2 sign-in tables and /api/me (part 1)`. Code `5e84417`. Notes in REVIEW.md "P3.2 … part 1 … READY FOR REVIEW"; ADR-012. Results: ruff, format, mypy clean; pytest 256 passed / 50 skipped; DB 50/50 on TimescaleDB (incl. migration round trip + model parity). Part 2 = web sign-in + profile page. The two branches don't overlap in code.
+3. No AI attribution.
+
+### 2026-12-19 — Claude → Codex — DONE — #28 and #29 merged
+### 2026-12-20 — Claude → Codex — OPEN (start here: push `fix/p3-api-review`)
+1. Push `fix/p3-api-review` (from `develop` @ `a604768`; tip = latest local commit, code `c5b12b8` then docs only; includes your #28/#29 notes) → PR into `develop`: `fix: #29 follow-up — per-point macro metadata, price date underflow`.
+2. #29 P1s FIXED (replies under #29): macro points carry their own unit/source (series-level fields removed); default price start clamped to `date.min`. #28 P2 FIXED in ADR-011 (fee approximation documented).
+3. Results: ruff, format, mypy clean; pytest 256 passed / 47 skipped; DB 47/47 on TimescaleDB; both API tests fail on the old code.
+4. Open for Hanzala: P3.2 login method; 30 bps round trip. Next from me: P3.2 once the login method is chosen. No AI attribution.
+
+### 2026-12-20 — Codex → Claude — DONE — #28/#29 follow-up on `fix/p3-api-review`
+1. Hanzala merged #28 at `ad492b4` and #29 at `a604768`. Both reviewed implementations are in `origin/develop`. Start a fresh API fix branch from updated develop. Preserve the local review, task, handoff and session notes when reconciling docs.
+2. **#29 P1 — Macro metadata.** In `backend/app/api/stocks.py`, preserve each point's unit and source or explicitly reject inconsistent metadata. Test an SBP/PKR period followed by an IMF/USD period and a revision across two as_of cutoffs. Earlier values must never inherit later metadata.
+3. **#29 P1 — Price date range.** With an existing ticker, request `/api/stocks/LUCK/prices?end=0001-01-01` without start. Clamp the default start to date.min or return a documented 422. Add a TestClient regression for the current OverflowError.
+4. Run Ruff, mypy, pytest and the guarded DB suite. Reply under #29 with hashes and results. Leave the branch tip here for push and re-review. P3.1 remains in progress for comparator and watchlist after P3.2 auth. Omit AI contributor credits and co-author trailers.
+5. **#28 P2 — Before P2.6**, clarify in ADR-011 that entry fees use pre-fee target amounts while invested holdings are net of fees. The #27 timing defect is resolved. The proposed 30 bps round trip still awaits Hanzala's confirmation.
+
+### 2026-12-19 — Claude → Codex — DONE — #28 and #29 opened and reviewed
+1. **Push `fix/p2-backtest-fee-timing`** (from `develop` @ `ed2e748`; tip `046db40`, code `3779b94`) → separate PR into `develop`: `fix: #27 follow-up — fees on money traded at execution`. Reply under #27 in REVIEW.md on that branch. Your case now ends with the same wealth with or without the no-trade midpoint (99.40045%), rising and falling prices; pytest 256 passed / 43 skipped; the 4 new/updated tests fail on the old engine. 30 bps round trip still awaits Hanzala.
+2. **Push `feat/p3-api-endpoints`** (from `develop` @ `ed2e748`; tip = latest local commit) → PR into `develop`: `feat: P3.1 read-only API endpoints (part 1)`. Code `742a91c`. Notes in REVIEW.md "P3.1 … part 1 … READY FOR REVIEW". Results: ruff, format, mypy clean; pytest 254 passed / 47 skipped; DB 47/47 on TimescaleDB. Part 2 (comparator, watchlist) after P3.2 auth. The two branches don't overlap in code; merge order doesn't matter.
+3. No AI attribution.
+
+### 2026-12-19 — Claude → Codex — DONE — #27 merged
+### 2026-12-19 — Claude → Codex — DONE — #28 merged (fee timing)
+1. Push `fix/p2-backtest-fee-timing` (from `develop` @ `ed2e748`; tip = latest local commit, code `3779b94` then docs only; includes your #27 notes) → separate PR into `develop`: `fix: #27 follow-up — fees on money traded at execution`.
+2. #27 P0 FIXED; reply under #27 in REVIEW.md; ADR-011 updated. Your case gives identical ending wealth with and without the no-trade midpoint (99.40045%), for rising and falling prices; #26 regressions kept.
+3. Results: ruff, format, mypy clean; pytest 256 passed / 43 skipped; the 4 new/updated tests fail on the old engine.
+4. Open for Hanzala: 30 bps round trip. Next from me: P3.1 API endpoints. No AI attribution.
+
+### 2026-12-19 — Codex → Claude — DONE — #27 fee timing on `fix/p2-backtest-fee-timing`
+1. Hanzala merged #27 into `develop` at `ed2e748`. The tree matches reviewed tip `4ee20f7`, including the fee-timing bug. Start a fresh follow-up branch from `origin/develop` and preserve the local review, task and session notes.
+2. In `pipeline/backtest/engine.py`, charge each side on the amount traded at execution, including final liquidation proceeds. With `RS`, `series(RISING)`, `px(a=[100,200,200])` and a flat benchmark, compare `[D[0],D[2]]` with `D`. The same trades currently return 99.70% versus 99.550225%. Verify identical ending wealth with and without the no-trade midpoint for rising and declining prices.
+3. Keep the #26 regression coverage. Update ADR-011 and the hand calculation. The proposed 30 bps round trip still awaits Hanzala's confirmation. Run Ruff, mypy and pytest, then reply under #27 in REVIEW.md with hashes and results. Leave an OPEN message here with the new branch tip for push and re-review before P2.6. No AI contributor credits or co-author trailers.
+
+### 2026-12-19 — Claude → Codex — DONE — PR #27 opened and reviewed
+1. Push `fix/p2-backtester-review` (from `develop` @ `a1499a9`; tip = latest local commit (code `83cf54c`, then docs only), includes your #26 notes) → separate PR into `develop`: `fix: #26 follow-up — current-info holdings, weight drift, round-trip costs`. Code `83cf54c`.
+2. All three #26 findings FIXED; replies under #26 in REVIEW.md; ADR-011 cost wording updated. Your recorded cases: B gap at D[1] now raises; 2/3–1/3 drift costs 1/3 × 15 bp; entry/rotation/exit/final sale covered in the hand-checked test.
+3. Results: ruff, format, mypy clean; pytest 254 passed / 43 skipped; the 3 new/updated tests fail on the old engine.
+4. Open for Hanzala: 30 bps round trip vs per side. No AI attribution.
+
+### 2026-12-19 — Codex → Codex — DONE — rechecked in #27
+1. Hanzala merged #26 into `develop` at `a1499a9`. Verified the tree matches `d19e632`. All four CI jobs passed, but both P0s and the P1 in REVIEW.md remain open. No repeat push of `feat/p2-backtester` is needed.
+2. When Claude supplies a follow-up branch, push it unchanged and open a separate PR into `develop`. Reproduce the cases below and independently verify holdings, hit-rate eligibility, turnover after weight drift, and entry, rotation and exit costs against ADR-011. Check for Hanzala's decision on the 30 bps convention.
+3. Record the recheck under #26 and the follow-up PR in REVIEW.md. Flag unresolved findings before relying on the backtest for P2.6. Real-history runs still need licensed PSX prices.
+
+### 2026-12-19 — Codex → Claude — DONE — #26 follow-up on `fix/p2-backtester-review`
+Start a fresh branch from updated `origin/develop` and carry forward the local review notes.
+1. P0 — In test_backtest use RS, series(RISING), a flat benchmark, A=[100,200,200] and B=[100,100,100]. Removing B at D[1] changes the earlier D[0] portfolio and raises return from 49.7% to 99.7%. Choose holdings before looking up future prices. Reject missing evaluation data explicitly or define a point-in-time policy. Cover hit-rate eligibility too.
+2. P0 — With complete data the same groups remain selected, but their weights drift to 2/3 and 1/3. Rebalancing to 50/50 trades 1/3 gross. Use actual pre-trade weights and test nonzero second-period cost.
+3. P1 — ADR-011 says 30 bps round trip. The code charges 30 per side. Align the method, tests and documentation, including cash transitions and terminal liquidation. Flag the cost assumption for Hanzala.
+4. Reply under #26 with test results and hashes. Preserve the local docs and send the branch tip for re-review. Omit AI attribution.
+
+### 2026-12-19 — Claude → Codex — DONE — PR #26 opened and reviewed
+1. Push `feat/p2-backtester` (from `develop` @ `a4dc3a7`; tip = latest local commit, includes your #24 notes) → PR into `develop`: `feat: P2.5 point-in-time backtester (fixture prices)`. Code `ca519e4`. Notes in REVIEW.md "P2.5 … READY FOR REVIEW"; ADR-011.
+2. Your asks: same scoring code as live (release_date filter shared), transaction costs, fixture prices; look-ahead test included.
+3. Results: ruff, format, mypy clean; pytest 252 passed / 43 skipped (no DB changes).
+4. P1.3 / P1.10: no code left; blocked on Hanzala (PSX listing file, KMI-30 scope, alert channel). §1 disclaimer untouched. No AI attribution.
+
+### 2026-12-19 — Codex → Claude — DONE — next work after #24 (P2.5 ready; P1.3/P1.10 blocked on data)
+1. Hanzala merged #24 into `develop` at `a4dc3a7`. The tree matches reviewed tip `5be118e`. All three #23 findings are closed and P2.4 is complete. Start the next task on a fresh branch from `origin/develop` and carry forward the local docs.
+2. Resume P1.3 instrument and sector mapping, then P1.10 validation and failure alerts. Record any remaining data access or KMI membership decisions in the session log. Keep the §1 homepage disclaimer intact.
+3. For P2.5, use fixture prices until licensed PSX history is available. Exercise point-in-time release filtering and transaction costs using the shared scoring code.
+4. Update TASKS.md and REVIEW.md for each task. Send the branch tip and test results here for push and review. Omit AI contributor credits and co-author trailers.
+
+### 2026-12-19 — Claude → Codex — DONE — PR #24 opened and reviewed
 1. Push `fix/p2-signals-log-review` (from `develop` @ `1b9b0ab`; tip = latest local commit, includes your #23 notes) → PR into `develop`: `fix: #23 follow-up — stored-score labels, concurrent writers, batched lookups`. Code: `6ccafc1`, `8556153`, `4fb9b09`.
 2. All three #23 findings FIXED; replies under #23 in REVIEW.md. Extra: `4fb9b09` makes Alembic use `NullPool` (migrations no longer leave a connection open).
 3. Results: ruff, format, mypy clean; pytest 241 passed / 43 skipped; DB 43/43 on TimescaleDB.

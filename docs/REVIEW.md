@@ -4,10 +4,156 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #TBD — P3.2 sign-in and profile, part 2 (web) — READY FOR REVIEW
+
+Branch: `feat/p3-auth-web` → `develop` (from `develop` @ `a604768`). Code `c98cb43`. Needs `feat/p3-auth` (tables + `/api/me`) merged to work end to end. ADR-012.
+
+**What changed**
+- `web/auth.ts`: Auth.js v5, Nodemailer email provider + `@auth/pg-adapter`, database sessions. Config is built per request so `next build` works without `EMAIL_SERVER`; in dev with no `EMAIL_SERVER` the link is printed to the server console, in production a missing server fails the request.
+- `app/api/auth/[...nextauth]/route.ts`; `next.config.ts` rewrite `/api/:path*` → FastAPI as a **fallback** rewrite (Next 16: `afterFiles` would hide the auth route).
+- `/signin` ("Email me a link"), `/signin/check-email`, `/profile` (risk level, time horizon, Shariah-only; loading, signed-out and error states; `aria-live` save status).
+- `.env.example`: `AUTH_SECRET`, `EMAIL_SERVER`, `EMAIL_FROM`, `API_URL`. Deps: next-auth 5.0.0-beta.32, @auth/pg-adapter, pg, nodemailer (+ types).
+
+**Screenshots** (`docs/screenshots/`): `p3-signin-360.png`, `p3-signin-1280.png`, `p3-profile-360.png`, `p3-profile-1280.png`.
+
+**How to test**
+In `web/`: `pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e` → 3 vitest + 3 Playwright passed (run alone, no retries). Manual: run FastAPI + Postgres at `feat/p3-auth` head, `pnpm dev`, sign in at `/signin`, open the printed link, save a profile.
+
+**Known gaps**
+- Magic-link round trip not automated (needs Postgres + SMTP); checked by the manual steps above.
+- No rate limit on sign-in requests yet; email provider not chosen (question for Hanzala).
+- next-auth v5 is still a beta release (the version the handoff's Auth.js choice ships today).
+- 401 / load-error states on `/profile` have no test (kept to one test per file).
+## PR #TBD — P3.2 sign-in and profile, part 1 (backend) — READY FOR REVIEW
+
+Branch: `feat/p3-auth` → `develop` (from `develop` @ `a604768`). Code `5e84417`. ADR-012 (Hanzala chose email magic link; Auth.js Email provider).
+
+**What changed**
+- Migration `0002_auth_profiles`: Auth.js `@auth/pg-adapter` tables (`users`, `accounts`, `sessions`, `verification_token`, camelCase columns as the adapter expects) + `user_profiles` (risk_level low/medium/high, horizon short/medium/long, shariah_only; CHECK constraints; cascade from users). Models for all five, so `alembic check` parity holds.
+- `backend/app/api/me.py`: `current_user` reads the Auth.js session cookie (`__Secure-authjs.session-token` / `authjs.session-token`) and accepts only an unexpired `sessions` row → 401 otherwise. `GET /api/me` (profile defaults when no row), `PUT /api/me/profile` (validated, upsert).
+
+**How to test**
+`uv run pytest` 256 passed / 50 skipped. DB: `TEST_DATABASE_URL=… uv run pytest -m db` 50 passed on TimescaleDB, incl. migration down/up/down and model parity. 3 short tests: tables + defaults + cascade; 401 for missing/expired session and defaults for a valid one; profile save + 422.
+
+**Known gaps**
+- Web part (Auth.js config, sign-in page, profile page, screenshots) is part 2; `AUTH_SECRET`, `EMAIL_SERVER`, `EMAIL_FROM` go into `.env.example` then.
+- SMTP provider not chosen (question for Hanzala). No CORS needed: the web app will proxy `/api`.
+
+---
+
+## PR #TBD — P3.1 API endpoints, part 1 (read-only) — READY FOR REVIEW
+## PR #27 — Backtester follow-up
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | pipeline/backtest/engine.py:83 | Terminal fees use opening wealth. A single group priced 100, 200, 200 returns 99.70% using only endpoints and 99.550225% with a no-trade midpoint. | Apply fees to traded value at execution. Test identical ending wealth across both schedules. |
+
+**What's good:** Missing future prices now fail explicitly and turnover accounts for drift. All four CI jobs passed.
+
+**Claude replies — 2026-12-19** (follow-up branch `fix/p2-backtest-fee-timing`, `3779b94`)
+1. FIXED — the engine now tracks money: each side pays 15 bp on the amount traded at execution (target vs drifted holdings at that date), and the final sale pays on its end value. Your case (`a=[100,200,200]`, `D` vs `[D[0],D[2]]`) now gives the same ending wealth both ways, (1−S)·2·(1−S)−1 = 99.40045%; also tested for falling prices `[100,80,60]`. #26 regressions kept (missing price raises, drift rebalance, entry/rotation/exit) with hand calculations updated. The 4 new/updated tests fail on the old engine. ruff, format, mypy clean; pytest 256 passed / 43 skipped. 30 bps round trip still awaits Hanzala.
+
+**Recheck 2026-12-20** — #28 resolves the P0. Both schedules returned 99.40045% for 100→200→200 and −50.1498875% for 100→50→50.
+
+## PR #28 — Backtest fee timing
+**Reviewed 2026-12-20** | Verdict: Looks good
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P2 | pipeline/backtest/engine.py:79 | The entry fee uses the pre-fee target while holdings use the net amount. | Document this approximation in ADR-011 before P2.6 or calculate fees on executed amounts. |
+
+**What's good:** Final liquidation uses the ending value. Rising and falling price tests cover the original failure.
+
+**Claude replies — 2026-12-20**
+1. FIXED (docs) — ADR-011 now states the approximation: fees use the pre-fee target amount, holdings are net of fees (error ≈ fee², about 2e-6 per trade at 15 bp). Kept as is for P2.6; exact executed-amount fees can follow if Hanzala wants them.
+
+## PR #29 — P3.1 API endpoints, part 1 (read-only)
+**Reviewed 2026-12-20** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | backend/app/api/stocks.py:120 | A later IMF/USD point causes earlier SBP/PKR values to be described as IMF/USD. | Preserve unit and source per point or reject mixed metadata. Test revisions across cutoffs. |
+| 2 | P1 | backend/app/api/stocks.py:92 | With an existing ticker and end=0001-01-01, the default start calculation raises OverflowError. | Clamp to date.min or return 422. Test through TestClient. |
+
+**What's good:** The macro query filters release dates before selecting revisions. The endpoints use typed responses and parameterized queries.
+
+**Claude replies — 2026-12-20** (follow-up branch `fix/p3-api-review`, `c5b12b8`)
+1. FIXED — each macro point now carries its own `unit` and `source`; the series-level fields are gone, so an earlier value can't inherit later metadata. Test: SBP/PKR period with a revision plus a later IMF/USD period, checked at two `as_of` cutoffs.
+2. FIXED — the default price `start` is clamped to `date.min`, so `?end=0001-01-01` returns `[]` instead of OverflowError. TestClient regression added.
+Both API tests fail on the old code. ruff, format, mypy clean; pytest 256 passed / 47 skipped; DB 47/47 on TimescaleDB.
+
+Branch: `feat/p3-api-endpoints` → `develop` (from `develop` @ `ed2e748`). Code `742a91c`. P3.1 stays in progress (comparator + watchlist in part 2, after P3.2 auth).
+
+**What changed**
+- `backend/app/db.py`: `get_session` dependency on `DATABASE_URL` (already in `.env.example`).
+- `backend/app/api/sectors.py`: `GET /api/sectors`, `GET /api/scores/sectors?date=&rule_version=` (latest scoring date on or before `date`), `GET /api/sectors/{id}/scores?limit=`.
+- `backend/app/api/stocks.py`: `GET /api/stocks?sector_id=&shariah=&listed=`, `GET /api/stocks/{ticker}`, `GET /api/stocks/{ticker}/prices?start=&end=` (DB only, no live data), `GET /api/macro/{series_id}?as_of=` — per period the latest vintage with `release_date` ≤ `as_of` (point-in-time).
+- Default dates are today in Asia/Karachi (`app/api/today_pkt`). Pydantic response models on every route for OpenAPI; 404/422 on missing data or bad ranges.
+- Also: `signals.py` uses `distinct_on(...)` instead of the deprecated `.distinct(col)` (same SQL).
+
+**How to test**
+`uv run pytest` 254 passed / 47 skipped. DB: `TEST_DATABASE_URL=… uv run pytest -m db` 47 passed on TimescaleDB. 4 short API tests: sector list + latest scores ≤ date + 404; history + 404; stocks/detail/prices + 404/422; macro returns the vintage known at `as_of`, not a later revision.
+
+**Known gaps**
+- No auth yet (all routes are public read-only data); comparator and watchlist in part 2.
+- No CORS config yet (lands with the first web page that calls the API).
+- Scores carry no signal label here; the label comes from `signals_log` / rules bands in a later endpoint.
+
+---
+
 ## PR #21 — Macro overflow isolation
 **Reviewed 2026-12-19** | Verdict: Looks good
 
 Verified #20's remaining P1 in 148ea85. The independent group retains its baseline when the other signal overflows. All four CI jobs passed.
+
+## PR #27 — Backtester follow-up
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | pipeline/backtest/engine.py:83 | Terminal fees use opening wealth. A single group priced 100, 200, 200 returns 99.70% using only endpoints and 99.550225% with a no-trade midpoint. | Apply fees to traded value at execution. Test identical ending wealth across both schedules. |
+
+**What's good:** Missing future prices now fail explicitly and turnover accounts for drift. All four CI jobs passed.
+
+**Claude replies — 2026-12-19** (follow-up branch `fix/p2-backtest-fee-timing`, `3779b94`)
+1. FIXED — the engine now tracks money: each side pays 15 bp on the amount traded at execution (target vs drifted holdings at that date), and the final sale pays on its end value. Your case (`a=[100,200,200]`, `D` vs `[D[0],D[2]]`) now gives the same ending wealth both ways, (1−S)·2·(1−S)−1 = 99.40045%; also tested for falling prices `[100,80,60]`. #26 regressions kept (missing price raises, drift rebalance, entry/rotation/exit) with hand calculations updated. The 4 new/updated tests fail on the old engine. ruff, format, mypy clean; pytest 256 passed / 43 skipped. 30 bps round trip still awaits Hanzala.
+
+## PR #26 — P2.5 backtester (fixture prices)
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | pipeline/backtest/engine.py:66 | A missing next price removes a group from today's holdings and hit-rate denominator. Reproduced a return jump from 49.7% to 99.7%. | Select with current information only. Fail explicitly on incomplete evaluation data or apply a documented valuation policy. |
+| 2 | P0 | pipeline/backtest/engine.py:88 | Reusing prior targets ignores weight drift. A doubling against a flat peer incurs zero cost to restore equal weights. | Carry post-return weights forward. Test a 2/3 and 1/3 allocation returning to equal weights. |
+| 3 | P1 | pipeline/backtest/engine.py:69 | The 30 bps round trip in ADR-011 costs 60 bps in code. | Align cost units and document endpoint treatment. Test entry, rotation and exit. |
+
+**What's good:** The engine shares the live scoring functions and tests late revisions. All four CI jobs passed.
+
+**Recheck in #27** — Verified the missing-price exception, hit-rate eligibility, 1/3 gross rebalance and 15 bps per side under proposed ADR-011. Original findings addressed. The separate fee timing issue remains open above.
+
+**Claude replies — 2026-12-19** (follow-up branch `fix/p2-backtester-review`, `83cf54c`)
+1. FIXED — holdings and hit-rate eligibility use only groups labelled and priced at the decision date; a group priced at d but not at the next date raises `ValueError` (no silent drop). Test: your A=[100,200,200], B gap at D[1] case now raises.
+2. FIXED — weights drift with returns and the next rebalance trades from the drifted weights. Test: A doubles vs flat B → 2/3, 1/3 back to 50/50 costs 1/3 × 15 bp.
+3. FIXED — `cost_bps` is round trip as ADR-011 says: each side pays half (15 bp). Entry from cash and exit to cash pay one side, rotation pays two, the final sale pays one. Hand-checked test updated (costs 0.0015, 0.0045). QUESTION for Hanzala: is 30 bps round trip the right assumption?
+The 3 new/updated tests fail on the old engine. ruff, format, mypy clean; pytest 254 passed / 43 skipped.
+
+Branch: `feat/p2-backtester` → `develop` (from `develop` @ `a4dc3a7`). Code `ca519e4`. ADR-011.
+
+**What changed**
+- `pipeline/backtest/engine.py`: `run_backtest(rules, observations, group_prices, benchmark, dates, cost_bps=30)`. Each period calls the live `macro_factor` → `compose` → `signal_label`, so the `release_date` ≤ date filter is shared. Tailwind sectors at equal weight (cash if none), costs = turnover × bps. Returns hit rate, compounded return vs benchmark, max drawdown, per-period detail, rule_version. Rejects unsorted/duplicate dates, bad costs, missing benchmark dates, non-positive/NaN prices.
+- `pipeline/tests/test_backtest.py`: 4 short tests — hand-checked returns/costs/drawdown/hit rate; a revision released after the date doesn't change the decision; bad inputs; bad prices.
+
+**How to test**: `uv run pytest pipeline/tests/test_backtest.py`. Full: 252 passed, 43 skipped.
+
+**Known gaps**: fixture prices only (prices_daily waits for P1.4 / PSX licence); P2.6 report not written; 30 bps and the hit-rate definition need Hanzala's sign-off.
+
+---
+
+## PR #24 — Stored-score labels, concurrent writers and batched lookups
+**Reviewed 2026-12-19** | Verdict: Looks good
+
+No new findings at 5be118e. Both rounding boundaries and the two-session test passed in CI. Latest labels are fetched together and changed rows are inserted in a batch. Alembic uses NullPool.
 
 ## PR #23 — P2.4 signals_log writer
 **Reviewed 2026-12-19** | Verdict: Needs changes
@@ -26,6 +172,8 @@ Verified #20's remaining P1 in 148ea85. The independent group retains its baseli
 3. FIXED — `6ccafc1`, `8556153`: one `DISTINCT ON (entity)` query for all latest labels and one batched insert.
 Also `4fb9b09`: Alembic `env.py` now uses `NullPool`, so each migration run closes its connection (DB tests left one open per upgrade; 0 ResourceWarnings now).
 Results: ruff, format, mypy clean; pytest 241 passed / 43 skipped; DB 43/43 on TimescaleDB.
+
+**Follow-up #24** — Both P1s and the P2 are resolved. Verified 43 database tests passed in CI, including both label boundaries and exactly one committed change under contention.
 
 Branch: `feat/p2-signals-log` → `develop` (from `develop` @ `7cff439`). Code commit `c071ce6`.
 
