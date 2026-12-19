@@ -417,3 +417,9 @@
 - In progress: push held until Hanzala asks.
 - Next: P3.6 screener (also gives the first links into stock pages).
 - Blockers / questions for Hanzala: P2.6 sign-off before scores go public; fundamentals source for valuation (P/E, dividend yield) — also needed by the screener; KSE-100 needs the licensed feed; production email service.
+
+## 2026-12-20 (P3.6) — Claude
+- Done: P3.6 screener (`/api/screener` + `/screener`) on `feat/p3-sector-heatmap` with #40 fixes, P3.4 and P3.5.
+- In progress: push held until Hanzala asks.
+- Next: P3.7 comparator page (API from #40 exists).
+- Blockers / questions for Hanzala: P2.6 sign-off before scores go public; fundamentals source for dividend yield / P/E; KSE-100 needs the licensed feed; production email service.

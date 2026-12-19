@@ -4,7 +4,7 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — P3.4 Sector heatmap and detail + P3.5 Stock page (+ #40 fixes) — READY FOR REVIEW
+## PR #TBD — P3.4 Sector heatmap and detail + P3.5 Stock page + P3.6 Screener (+ #40 fixes) — READY FOR REVIEW
 **Branch** `feat/p3-sector-heatmap` (from `develop` @ `acfa818`; one branch per round as Hanzala asked). Commits: `70a1074` #40 fixes (replies under #40), `9600e6c` P3.4. Task P3.4 (handoff §7): sector heatmap + sector detail (score breakdown, macro drivers).
 
 **What changed**
@@ -26,6 +26,13 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 - Tests: vitest 3 (`app/stocks/stocks.test.tsx`), Playwright `tests/stocks.spec.ts`. Screenshots: `docs/screenshots/p3-stock-{360,1280}.png`, `p3-stock-dark-768.png`.
 - Results (whole branch): Python ruff/format/mypy clean, pytest 257 passed / 61 skipped, DB 62 passed for the new run; web lint/typecheck/format clean, vitest 20, Playwright 11 passed + 2 skipped.
 - Gaps: no link into stock pages yet (screener P3.6 will list them); sector link text is "Sector", not its name; chart has no axes (numbers in the label and table); flows are sector-level and USD only.
+
+### Also on this branch: P3.6 Screener — `5c4f2ad`
+- Backend `GET /api/screener?rule_version=&sector_id=&shariah=&min_score=&max_score=&as_of=&limit=100` (`app/api/screener.py`): listed stocks only; without `rule_version` scores are null and score bounds → 422; with it, each stock's latest score of that version dated ≤ `as_of` (one `distinct_on` subquery), bounds drop low and unscored stocks; order score desc nulls last, then ticker. `tests/test_api_screener.py` (3 DB tests).
+- Web `/screener`: Sector and Shariah selects; Min/Max score only when scores are public (else a note, and no `rule_version`/score params are sent); fundamentals note for dividend yield and P/E (`shortcut:`); filters kept in the URL (`router.replace`); results link to `/stocks/<ticker>` (first links into stock pages); Sector column hidden below 640px; score with band word; loading, empty, error states; disclaimer. Home links "Screener".
+- Tests: vitest 3 (`app/screener/screener.test.tsx`), Playwright `tests/screener.spec.ts` (mock applies the filters like the endpoint, so screenshots match the form). Screenshots: `docs/screenshots/p3-screener-{360,1280}.png`, `p3-screener-dark-768.png`.
+- Results (whole branch): Python ruff/format/mypy clean, pytest 257 passed / 64 skipped, full DB suite 321 passed; web lint/typecheck/format clean, vitest 23, Playwright 12 passed + 2 skipped.
+- Gaps: no dividend yield / P/E filters (no fundamentals source); screener has its own small table (shared `Table` takes text cells only); 404 from the endpoint shows the empty message.
 
 ## PR #40 — P3.1 part 2 Comparator and watchlist API
 **Reviewed by Codex — 2026-12-20** | Verdict: Needs changes
