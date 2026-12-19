@@ -256,3 +256,9 @@
 - In progress: waiting on Codex to push.
 - Next: P3.1 API endpoints (P2.6 report waits for licensed prices).
 - Blockers / questions for Hanzala: 30 bps round trip or per side? PSX licence, SBP access, KMI scope, alert channel.
+
+## 2026-12-19 (P3.1 part 1) — Claude
+- Done: P3.1 part 1 on `feat/p3-api-endpoints`: read-only sectors, sector scores, stocks, prices, point-in-time macro endpoints; Karachi-date defaults; signals.py off a deprecated SQLAlchemy call. #27 fee fix still waiting on push (`fix/p2-backtest-fee-timing`).
+- In progress: both branches waiting on Codex.
+- Next: P3.2 auth + user profile, then P3.1 part 2 (comparator, watchlist).
+- Blockers / questions for Hanzala: auth approach for P3.2 (email magic link / password / Google?); 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
