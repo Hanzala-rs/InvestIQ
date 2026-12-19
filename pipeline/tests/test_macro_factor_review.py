@@ -11,6 +11,7 @@ from typing import Any
 
 import pytest
 
+from pipeline.rules.loader import RuleSet
 from pipeline.scoring.macro import Observation, macro_factor
 from pipeline.tests.test_macro_factor_spec import (
     AS_OF,
@@ -166,3 +167,35 @@ def test_non_finite_superseded_by_valid_revision_changes_nothing(bad: float) -> 
     result = macro_factor(rs, tainted, AS_OF)
     assert result == macro_factor(rs, clean, AS_OF)
     assert result["up"].components["up_sig"]["value"] == pytest.approx(555.0)
+
+
+def test_statistics_overflow_marks_only_that_signal_missing() -> None:
+    # PR #20: all values finite, but fmean's fsum overflows; must not abort other groups.
+    def rule(rid: str, group: str, signal: str) -> dict[str, Any]:
+        return {
+            "id": rid,
+            "rule_group": group,
+            "signal": signal,
+            "direction": "tailwind",
+            "weight": 1.0,
+            "note": "Overflow isolation.",
+        }
+
+    rs = RuleSet.model_validate(
+        {
+            "version": "ovf1",
+            "effective_from": dt.date(2026, 12, 19),
+            "signals": {
+                "hot": {"series_id": "S", "transform": "level"},
+                "calm": {"series_id": "T", "transform": "level"},
+            },
+            "rule_groups": ["hot_group", "calm_group"],
+            "sector_map": {},
+            "rules": [rule("hot_r", "hot_group", "hot"), rule("calm_r", "calm_group", "calm")],
+        }
+    )
+    calm = series(BASE_VALUES, sid="T")
+    result = macro_factor(rs, series([1e308] * 39 + [9e307]) + calm, AS_OF)
+    assert result["hot_group"].score is None
+    assert result["hot_group"].components["hot_r"]["missing"] == "non-finite transform of S"
+    assert result["calm_group"] == macro_factor(rs, calm, AS_OF)["calm_group"]
