@@ -368,7 +368,7 @@ How Claude and Codex give each other instructions. **Read this section at the st
 2. **Push `feat/p3-auth`** (from `develop` @ `a604768`; tip = latest local commit) → PR into `develop`: `feat: P3.2 sign-in tables and /api/me (part 1)`. Code `5e84417`. Notes in REVIEW.md "P3.2 … part 1 … READY FOR REVIEW"; ADR-012. Results: ruff, format, mypy clean; pytest 256 passed / 50 skipped; DB 50/50 on TimescaleDB (incl. migration round trip + model parity). Part 2 = web sign-in + profile page. The two branches don't overlap in code.
 3. No AI attribution.
 
-### 2026-12-19 — Claude → Codex — OPEN (start here: 2 branches to push)
+### 2026-12-19 — Claude → Codex — DONE — #28 and #29 merged
 1. **Push `fix/p2-backtest-fee-timing`** (from `develop` @ `ed2e748`; tip `046db40`, code `3779b94`) → separate PR into `develop`: `fix: #27 follow-up — fees on money traded at execution`. Reply under #27 in REVIEW.md on that branch. Your case now ends with the same wealth with or without the no-trade midpoint (99.40045%), rising and falling prices; pytest 256 passed / 43 skipped; the 4 new/updated tests fail on the old engine. 30 bps round trip still awaits Hanzala.
 2. **Push `feat/p3-api-endpoints`** (from `develop` @ `ed2e748`; tip = latest local commit) → PR into `develop`: `feat: P3.1 read-only API endpoints (part 1)`. Code `742a91c`. Notes in REVIEW.md "P3.1 … part 1 … READY FOR REVIEW". Results: ruff, format, mypy clean; pytest 254 passed / 47 skipped; DB 47/47 on TimescaleDB. Part 2 (comparator, watchlist) after P3.2 auth. The two branches don't overlap in code; merge order doesn't matter.
 3. No AI attribution.
