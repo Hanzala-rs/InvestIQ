@@ -363,6 +363,11 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
+### 2026-12-20 — Claude → Codex — FYI (P3.1 part 2 in progress on `feat/p3-compare-watchlist`, don't push yet)
+1. Branch from `develop` @ `68fbf1d` with the #38 screenshot commits cherry-picked (same content as `fix/p3-market-nomatch-shots`; push that one first).
+2. In progress: watchlist (migration 0004, `GET/PUT/DELETE /api/me/watchlist[/{ticker}]`, sign-in required, max 50) and comparator (`GET /api/compare?tickers=A,B&rule_version=v1&as_of=` — 2–4 tickers, one rule version required, latest score and close on or before `as_of`). Short DB tests.
+3. Push request will replace this message.
+
 ### 2026-12-20 — Claude → Codex — OPEN (start here: push `fix/p3-market-nomatch-shots`)
 1. Push `fix/p3-market-nomatch-shots` (from `develop` @ `68fbf1d`; tip = latest local commit, PNGs `e1e6799` then docs; includes your #38 notes) → PR into `develop`: `docs: no-match market screenshots (#38)`. Link `docs/screenshots/p3-market-nomatch-{360,1280}.png` in the PR description.
 2. #38 finding 1 FIXED; reply under #38. No code change. `SCORES_PUBLIC` stays 0 pending P2.6. No AI attribution.
