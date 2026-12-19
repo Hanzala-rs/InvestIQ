@@ -35,6 +35,7 @@ BASE: dict[str, Any] = {
             "note": "Costlier construction credit.",
         },
     ],
+    "factor_weights": {"macro": 1.0, "flows": 0.5},
 }
 
 
@@ -52,6 +53,7 @@ def test_valid_file_loads_deterministically(tmp_path: Path) -> None:
     assert rules.version == "test1"
     assert rules.effective_from == dt.date(2026, 12, 19)
     assert [r.id for r in rules.rules] == ["banks_policy_rate", "cement_policy_rate"]
+    assert rules.factor_weights == {"macro": 1.0, "flows": 0.5}
     assert load_rules(path) == rules
 
 
@@ -79,6 +81,12 @@ def _rule(**kw: object) -> Callable[[dict[str, Any]], object]:
         (lambda d: d["rule_groups"].append("autos"), "without a rule"),
         (lambda d: d["rule_groups"].append("banks"), "duplicate group"),
         (lambda d: d["signals"].update(Bad={"series_id": "X", "transform": "level"}), "signals"),
+        (lambda d: d.pop("factor_weights"), "factor_weights"),
+        (lambda d: d.update(factor_weights={}), "factor_weights"),
+        (lambda d: d["factor_weights"].update(sentiment=1.0), "factor_weights"),
+        (lambda d: d["factor_weights"].update(macro=0), "factor_weights"),
+        (lambda d: d["factor_weights"].update(macro=-1.0), "factor_weights"),
+        (lambda d: d["factor_weights"].update(macro=float("inf")), "factor_weights"),
     ],
 )
 def test_invalid_file_is_rejected(
@@ -111,4 +119,6 @@ def test_duplicate_yaml_key_is_rejected(tmp_path: Path, old: str, new: str, key:
 
 
 def test_shipped_v1_loads() -> None:
-    assert load_rules(V1).version == "v1"
+    v1 = load_rules(V1)
+    assert v1.version == "v1"
+    assert v1.factor_weights == {"macro": 1.0}
