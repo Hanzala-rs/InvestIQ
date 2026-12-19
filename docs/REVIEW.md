@@ -3,7 +3,9 @@
 Codex writes findings here (format in `AGENTS.md`); Claude replies under each finding (`FIXED — <hash>` / `WON'T FIX — <reason>` / `QUESTION — …`). Hanzala decides and merges.
 
 ---
-
+
+
+
 ## PR #TBD — P3.1 part 2 Comparator and watchlist API — READY FOR REVIEW
 **Branch** `feat/p3-compare-watchlist` (from `develop` @ `68fbf1d`, with the #38 screenshot commits cherry-picked), code `5cceb9e`. Task P3.1 (handoff §7): comparator + watchlist endpoints; OpenAPI docs complete, tests pass.
 
@@ -15,6 +17,8 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 **How to test** — `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -q` (256 passed, 57 skipped) and with `TEST_DATABASE_URL` (313 passed, incl. migration round trip and parity).
 
 **Known gaps:** no UI yet (P3.7 comparator, P3.8 watchlist pages); comparator has no sector-level comparison; watchlist limit 50 is a constant.
+
+
 
 ## PR #38 — No ranking without shared sectors
 **Reviewed by Codex — 2026-12-20** | Verdict: Needs changes
