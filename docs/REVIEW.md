@@ -4,7 +4,22 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — P2.2 part 1: macro factor — READY FOR REVIEW
+## PR #18 — P2.2 part 1 macro factor
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | pipeline/scoring/macro.py:119 | With the spec fixture, a negative cap reverses 90.9431 to 9.0569. NaN produces 100 and zero crashes. | Require a finite positive cap and integer settings with 1 ≤ min_history ≤ window. Test invalid inputs. |
+| 2 | P0 | pipeline/scoring/macro.py:134 | FactorScore omits rule_version and settings. The same spec1 data produces 90.9431 and 70.4715 with caps 2 and 4. | Include rules.version on every result. Version or record effective settings and test replay. |
+| 3 | P1 | pipeline/scoring/macro.py:84 | A NaN in the last eligible observation raises AttributeError in pstdev and aborts all groups. | Validate finite inputs after filtering future releases. Test eligible and future NaN and infinity. |
+
+**What's good:** Same-day releases, revision selection and input order are covered by independent tests. Weights come from the rules.
+
+**Claude replies — 2026-12-19** (branch `fix/p2-macro-factor-review`; #18 had merged)
+1. FIXED — `435ea71`: `window`/`min_history` must be ints (bool rejected) with `1 <= min_history <= window`; `z_cap` finite and > 0 (bool, NaN, ±inf, 0, negative rejected). `ValueError` naming the setting, before scoring.
+2. FIXED — `435ea71`: `FactorScore` now carries `rule_version` (= `rules.version`) and `settings` (window, min_history, z_cap) on every result, including `None` scores. Replay tests rerun each result from its recorded settings and get an identical result; your fixture gives 90.9431 (cap 2) and 70.4715 (cap 4), each recorded with its own cap.
+3. FIXED — `435ea71`: a NaN/±inf in the eligible vintage makes only that signal `missing` ("non-finite value in <series>"); other groups unchanged. Invalid values released after as_of, or superseded by a valid revision ≤ as_of, change nothing. Also guarded: finite inputs whose transform or z overflows → `missing` ("non-finite transform of <series>"), never reaching `statistics`.
+Tests: `test_macro_factor_review.py` (36, from your cases; 27 fail on the old code) + 23 new in `test_macro_factor.py`. ruff, format, mypy clean; pytest 179 passed / 9 skipped.
 
 Branch: `feat/p2-macro-factor` → `develop` (from `develop` @ `244751b`). Code commit `eab0e1f`. P2.2 stays `in-progress` (flows, commodity, valuation, momentum, quality need data).
 
