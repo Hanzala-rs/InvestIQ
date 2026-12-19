@@ -2,11 +2,13 @@
 
 import datetime as dt
 import re
+from collections.abc import Hashable
 from pathlib import Path
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, Literal, Self
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from yaml.constructor import ConstructorError
 
 V1 = Path(__file__).with_name("v1.yaml")
 
@@ -68,6 +70,22 @@ class RuleSet(_Model):
         return self
 
 
+class _UniqueKeyLoader(yaml.SafeLoader):
+    """SafeLoader that rejects repeated mapping keys (plain safe_load keeps the last one)."""
+
+    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict[Hashable, Any]:
+        mapping = super().construct_mapping(node, deep)  # also rejects unhashable keys
+        seen: set[Hashable] = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=deep)
+            if key in seen:
+                raise ConstructorError(None, None, f"duplicate key {key!r}", key_node.start_mark)
+            seen.add(key)
+        return mapping
+
+
 def load_rules(path: Path) -> RuleSet:
-    """Parse a rules file; raises pydantic.ValidationError (a ValueError) naming the bad field."""
-    return RuleSet.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+    """Parse a rules file; raises ValueError (pydantic.ValidationError) naming the bad field,
+    or yaml ConstructorError naming a duplicate key and its line."""
+    text = path.read_text(encoding="utf-8")
+    return RuleSet.model_validate(yaml.load(text, Loader=_UniqueKeyLoader))  # noqa: S506 - safe subclass

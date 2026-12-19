@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 import yaml
 from pydantic import ValidationError
+from yaml.constructor import ConstructorError
 
 from pipeline.rules import V1, load_rules
 
@@ -87,6 +88,27 @@ def test_invalid_file_is_rejected(
         load_rules(write(tmp_path, edit))
 
 
-@pytest.mark.skipif(not V1.exists(), reason="pipeline/rules/v1.yaml not written yet")
+@pytest.mark.parametrize(
+    ("old", "new", "key"),
+    [
+        ("version: test1\n", "version: test1\nversion: test2\n", "version"),
+        ("  weight: 0.5\n", "  weight: 0.5\n  weight: 5.0\n", "weight"),
+        (
+            "    transform: change_3m\n",
+            "    transform: change_3m\n    transform: level\n",
+            "transform",
+        ),
+    ],
+)
+def test_duplicate_yaml_key_is_rejected(tmp_path: Path, old: str, new: str, key: str) -> None:
+    # Raw text: a dict round-trip would drop the duplicate before the loader sees it.
+    path = write(tmp_path)
+    text = path.read_text(encoding="utf-8")
+    assert text.count(old) == 1
+    path.write_text(text.replace(old, new), encoding="utf-8")
+    with pytest.raises(ConstructorError, match=rf"duplicate key '{key}'[\s\S]*line \d+"):
+        load_rules(path)
+
+
 def test_shipped_v1_loads() -> None:
     assert load_rules(V1).version == "v1"
