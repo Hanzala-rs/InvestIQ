@@ -6,8 +6,8 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
 | P1.1 | Monorepo scaffold, `.env.example`, Docker Compose, CI skeleton, PR template | in-review | `feat/phaseOne` PR #1 (old repo) (merged); review fixes `feat/p1-review-fixes` [PR #1](https://github.com/Hanzala-rs/InvestIQ/pull/1) |
-| P1.2 | DB schema + Alembic migrations | in-review | `feat/p1-db-schema` [PR #2](https://github.com/Hanzala-rs/InvestIQ/pull/2) |
-| P1.3 | Instruments + sector master, KMI-30 Shariah flag | todo | |
+| P1.2 | DB schema + Alembic migrations | in-review | `feat/p1-db-schema` [PR #2](https://github.com/Hanzala-rs/InvestIQ/pull/2), [PR #4](https://github.com/Hanzala-rs/InvestIQ/pull/4) |
+| P1.3 | Instruments + sector master, KMI-30 Shariah flag | in-progress | [PR #5](https://github.com/Hanzala-rs/InvestIQ/pull/5) (part 1 merged) |
 | P1.4 | PSX EOD prices connector + 10-year backfill | todo | |
 | P1.5 | SBP connector (EasyData API) | todo | |
 | P1.6 | PBS CPI connector | todo | |

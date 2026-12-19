@@ -40,9 +40,14 @@ def test_shariah_flag_and_unknown_tickers() -> None:
     assert unknown == ["NOPE"]
     # The list is authoritative: a stale True from the source is cleared.
     flagged, _ = apply_shariah(
-        [ListedInstrument("HBL", "Habib Bank", "COMMERCIAL BANKS", True)], set()
+        [ListedInstrument("HBL", "Habib Bank", "COMMERCIAL BANKS", True)], {"MEBL"}
     )
     assert not flagged[0].is_shariah
+
+
+def test_empty_shariah_list_is_rejected() -> None:
+    with pytest.raises(ValueError, match="empty shariah"):
+        apply_shariah(LISTING, set())
 
 
 def test_every_instrument_has_a_sector() -> None:

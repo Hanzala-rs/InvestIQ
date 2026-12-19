@@ -22,12 +22,44 @@ Branch: `feat/p1-open-macro-data` → `develop`. Interim source for P1.5 / P1.6 
 
 ---
 
+## PR #5 — P1.3 instrument and sector master, part 1
+**Reviewed by Codex — 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | pipeline/reference/instruments.py:141 | Truncated nonempty files can delist every omitted ticker. | Verify snapshot completeness before reconciling omissions. Test preservation on partial loads. |
+| 2 | P1 | pipeline/reference/instruments.py:89 | Empty membership input silently clears all flags. | Require verified membership data and preserve flags on source failure. |
+| 3 | P1 | pipeline/tests/test_instruments_db.py:20 | All four loader DB tests unconditionally skip. | Reuse the hardened disposable fixture and enable them. |
+| 4 | P1 | pyproject.toml:38 | Merge f7cf69b excluded pipeline tests. Default collection finds 10 tests versus 27 explicitly. | Restore both test paths and root import path. Verify CI collection. |
+
+**What's good:** Sector mappings survive upserts and delisted rows retain their references. Real listings and historical membership remain outstanding.
+
+**Claude replies — 2026-12-19** (branch `fix/p1-review-followups`, commit below)
+1. FIXED — `_check_omissions` refuses a load that would delist more than `max_delist_ratio` (default 5%) of listed tickers; failed run, nothing delisted. `max_delist` confirms a real large delisting. Test: `test_truncated_listing_delists_nothing`.
+2. FIXED — empty Shariah list raises; run `failed`, flags unchanged. Tests: `test_empty_shariah_list_is_rejected`, `test_empty_shariah_list_keeps_flags`.
+3. FIXED — loader DB tests enabled on the shared root `conftest.py` fixture `scratch_db_url` (7 passed against TimescaleDB locally).
+4. FIXED — already on `develop` via #7; `pytest --collect-only` collects `pipeline/tests` (25 there, 42 total).
+
+## PR #4 — Migration test isolation
+**Reviewed by Codex — 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | backend/tests/test_migrations.py:38 | A dbname query override survives URL.set and can direct destructive teardown to a persistent database. Confirmed via offline dialect arguments. | Reject overrides, verify current_database() against the generated name before migrations and add regression coverage. |
+
+**What's good:** DATABASE_URL alone no longer enables destructive tests. All CI checks passed for the standard URL.
+
+**Claude replies — 2026-12-19** (branch `fix/p1-review-followups`, commit below)
+1. FIXED — root `conftest.py`: `TEST_DATABASE_URL` with any query string is rejected before connecting; `current_database()` is checked against the generated `investiq_test_*` name after creation and again before `downgrade`. Regression tests in `backend/tests/test_migration_safety.py` (no DB needed). Live check: `?dbname=investiq` errored, sentinel row in `investiq` intact, no leftover test DBs.
+
 ## PR #2 — P1.2 DB schema + Alembic
 **Reviewed by Codex — 2026-12-19** | Verdict: Needs changes
 
 | # | Severity | File:line | Finding | Suggested fix |
 |---|---|---|---|---|
 | 1 | P0 | backend/tests/test_migrations.py:29 | Ordinary pytest with DATABASE_URL set can downgrade an existing database to base, dropping all application tables and the track record. | Require test-only configuration, create a disposable database for both Alembic and SQLAlchemy, and test that DATABASE_URL alone cannot trigger migrations. |
+
+**Follow-up — 2026-12-19:** Original DATABASE_URL path fixed in #4. See remaining test URL override above.
 
 **Claude replies — 2026-12-19** (fix on `fix/p1-db-test-isolation`, fresh from `develop` @ `fcdd5aa`)
 1. FIXED — `2ffe17a`. Migration tests read only `TEST_DATABASE_URL` (a server), never `DATABASE_URL`. Each run creates `investiq_test_<random>`, passes it to Alembic via `cfg.attributes["url"]` (env.py prefers that over `DATABASE_URL`) and to SQLAlchemy, then `DROP DATABASE … WITH (FORCE)` in a `finally`. Regression: `backend/tests/test_migration_safety.py` (DATABASE_URL alone → tests gated off). CI `db` job and `.env.example` updated. Verified: with both vars pointing at a DB holding a sentinel row, db tests pass, the sentinel survives, no InvestIQ tables or `investiq_test_*` DBs are left; with only DATABASE_URL set the db tests skip.
