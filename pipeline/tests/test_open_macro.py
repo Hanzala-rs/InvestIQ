@@ -23,8 +23,33 @@ def test_one_failed_source_does_not_stop_the_others(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "body", [b"<html>blocked</html>", b"", b"TIME_PERIOD,OBS_VALUE\n2026-10,NaN\n"]
+    "body",
+    [
+        b"<html>blocked</html>",
+        b"",
+        b"TIME_PERIOD,OBS_VALUE\n2026-10,NaN\n",
+        b"TIME_PERIOD,OBS_VALUE\n2026-10,1.5\n2026-11\n",  # short row
+        b"TIME_PERIOD,OBS_VALUE\n2026-10,1.5\n,2.0\n",  # blank period
+        b"TIME_PERIOD,OBS_VALUE\n2026-10,inf\n",
+        b"TIME_PERIOD,OBS_VALUE\n2026-10,n/a\n",
+    ],
 )
 def test_rejects_non_data(body: bytes) -> None:
     with pytest.raises(ValueError):
         check_csv(body)
+
+
+def test_documented_blanks_are_skipped() -> None:
+    check_csv(b"TIME_PERIOD,OBS_VALUE\n2026-09,\n2026-10,NaN\n2026-11,1.5\n")
+
+
+def test_malformed_retry_keeps_existing_csv(tmp_path: Path) -> None:
+    short = "imf/cpi_index_monthly.csv"
+    download(tmp_path, DAY, lambda url: GOOD)
+
+    def get(url: str) -> bytes:
+        return b"TIME_PERIOD,OBS_VALUE\n2026-10\n" if url == SOURCES[short] else GOOD
+
+    assert download(tmp_path, DAY, get) == [short]
+    assert (tmp_path / "imf" / "2026-12-19" / "cpi_index_monthly.csv").read_bytes() == GOOD
+    assert len(list(tmp_path.rglob("*.csv"))) == len(SOURCES)
