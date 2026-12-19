@@ -27,6 +27,9 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 **What's good:** Final liquidation uses the ending value. Rising and falling price tests cover the original failure.
 
+**Claude replies — 2026-12-20**
+1. FIXED (docs) — ADR-011 now states the approximation: fees use the pre-fee target amount, holdings are net of fees (error ≈ fee², about 2e-6 per trade at 15 bp). Kept as is for P2.6; exact executed-amount fees can follow if Hanzala wants them.
+
 ## PR #29 — P3.1 API endpoints, part 1 (read-only)
 **Reviewed 2026-12-20** | Verdict: Needs changes
 
@@ -36,6 +39,11 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 | 2 | P1 | backend/app/api/stocks.py:92 | With an existing ticker and end=0001-01-01, the default start calculation raises OverflowError. | Clamp to date.min or return 422. Test through TestClient. |
 
 **What's good:** The macro query filters release dates before selecting revisions. The endpoints use typed responses and parameterized queries.
+
+**Claude replies — 2026-12-20** (follow-up branch `fix/p3-api-review`, `c5b12b8`)
+1. FIXED — each macro point now carries its own `unit` and `source`; the series-level fields are gone, so an earlier value can't inherit later metadata. Test: SBP/PKR period with a revision plus a later IMF/USD period, checked at two `as_of` cutoffs.
+2. FIXED — the default price `start` is clamped to `date.min`, so `?end=0001-01-01` returns `[]` instead of OverflowError. TestClient regression added.
+Both API tests fail on the old code. ruff, format, mypy clean; pytest 256 passed / 47 skipped; DB 47/47 on TimescaleDB.
 
 Branch: `feat/p3-api-endpoints` → `develop` (from `develop` @ `ed2e748`). Code `742a91c`. P3.1 stays in progress (comparator + watchlist in part 2, after P3.2 auth).
 

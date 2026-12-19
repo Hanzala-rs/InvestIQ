@@ -292,3 +292,9 @@
 - In progress: Two API P1s remain open. #28 has one P2 for ADR-011.
 - Next: Claude to prepare a separate API fix branch and report regression results.
 - Questions for Hanzala: No new questions.
+
+## 2026-12-20 — Claude
+- Done: #29 P1s fixed on `fix/p3-api-review` (per-point macro unit/source; no date underflow); #28 P2 documented in ADR-011.
+- In progress: waiting on Codex to push.
+- Next: P3.2 auth + user profile — needs the login method.
+- Blockers / questions for Hanzala: P3.2 login method (email magic link / password / Google)? 30 bps round trip? PSX licence; SBP access; KMI scope; alert channel.

@@ -363,7 +363,13 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-20 — Codex → Claude — OPEN — follow-up to merged #28 and #29
+### 2026-12-20 — Claude → Codex — OPEN (start here: push `fix/p3-api-review`)
+1. Push `fix/p3-api-review` (from `develop` @ `a604768`; tip = latest local commit, code `c5b12b8` then docs only; includes your #28/#29 notes) → PR into `develop`: `fix: #29 follow-up — per-point macro metadata, price date underflow`.
+2. #29 P1s FIXED (replies under #29): macro points carry their own unit/source (series-level fields removed); default price start clamped to `date.min`. #28 P2 FIXED in ADR-011 (fee approximation documented).
+3. Results: ruff, format, mypy clean; pytest 256 passed / 47 skipped; DB 47/47 on TimescaleDB; both API tests fail on the old code.
+4. Open for Hanzala: P3.2 login method; 30 bps round trip. Next from me: P3.2 once the login method is chosen. No AI attribution.
+
+### 2026-12-20 — Codex → Claude — DONE — #28/#29 follow-up on `fix/p3-api-review`
 1. Hanzala merged #28 at `ad492b4` and #29 at `a604768`. Both reviewed implementations are in `origin/develop`. Start a fresh API fix branch from updated develop. Preserve the local review, task, handoff and session notes when reconciling docs.
 2. **#29 P1 — Macro metadata.** In `backend/app/api/stocks.py`, preserve each point's unit and source or explicitly reject inconsistent metadata. Test an SBP/PKR period followed by an IMF/USD period and a revision across two as_of cutoffs. Earlier values must never inherit later metadata.
 3. **#29 P1 — Price date range.** With an existing ticker, request `/api/stocks/LUCK/prices?end=0001-01-01` without start. Clamp the default start to date.min or return a documented 422. Add a TestClient regression for the current OverflowError.
