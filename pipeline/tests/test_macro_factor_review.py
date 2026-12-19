@@ -185,6 +185,7 @@ def test_statistics_overflow_marks_only_that_signal_missing() -> None:
         {
             "version": "ovf1",
             "factor_weights": {"macro": 1.0},
+            "signal_bands": {"headwind_below": 40, "tailwind_from": 60},
             "effective_from": dt.date(2026, 12, 19),
             "signals": {
                 "hot": {"series_id": "S", "transform": "level"},

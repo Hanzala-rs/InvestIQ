@@ -25,6 +25,7 @@ RULES = RuleSet.model_validate(
         "rule_groups": ["banks", "cement"],
         "sector_map": {"COMMERCIAL BANKS": "banks", "CEMENT": "cement"},
         "factor_weights": {"macro": 1.0},
+        "signal_bands": {"headwind_below": 40, "tailwind_from": 60},
         "rules": [
             {"id": f"{g}_s", "rule_group": g, "signal": "s", "direction": "tailwind",
              "weight": 1.0, "note": "n"}

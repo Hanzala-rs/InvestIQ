@@ -9,8 +9,27 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 Verified #20's remaining P1 in 148ea85. The independent group retains its baseline when the other signal overflows. All four CI jobs passed.
 
+## PR #TBD — P2.4 signals_log writer — READY FOR REVIEW
+
+Branch: `feat/p2-signals-log` → `develop` (from `develop` @ `7cff439`). Code commit `c071ce6`.
+
+**What changed**
+- Rules: required `signal_bands` (`headwind_below` 40, `tailwind_from` 60; finite, 0..100, ordered), added to v1 in place (v1 never stored a score or signal).
+- `pipeline/scoring/signals.py`: `signal_label` (headwind / neutral / tailwind; no banned words), `log_signals` (validates all composites first, then inserts a `signals_log` row only when an entity's label changes; rerun inserts nothing; a transaction-scoped advisory lock serialises concurrent writers; never changes or removes rows), `record_outcome` (insert-only into `signal_outcomes` per ADR-005; duplicate signal+horizon fails at the DB key).
+- `test_signals_log_protection.py`: raw-SQL and ORM mutation attempts on both tables rejected by the DB triggers, data intact afterwards; outcome key and horizon constraints.
+
+**How to test**
+`uv run pytest`: 237 passed, 40 skipped. DB: `TEST_DATABASE_URL=… uv run pytest -m db`: 40 passed on TimescaleDB.
+
+**Known gaps**
+- Nothing computes outcomes yet (needs prices, P1.4); `record_outcome` is the insert path for when it does.
+- Not wired into a scheduled flow yet.
+- Plain table-wide wipe without CASCADE is stopped by the FK before the trigger; with CASCADE it hits the trigger. Both are rejected.
+
+---
+
 ## PR #22 — P2.3 score composer (sector scores)
-**Reviewed 2026-12-19** | Verdict: Needs changes
+**Rechecked 2026-12-19** | Verdict: Looks good
 
 | # | Severity | File:line | Finding | Suggested fix |
 |---|---|---|---|---|
@@ -27,6 +46,8 @@ Verified #20's remaining P1 in 148ea85. The independent group retains its baseli
 3. FIXED — `6e20d67`: scores must be within 0..100 (NaN/±inf rejected by the same check) before composing; weights are divided by the largest weight among the scored factors before summing (1e308 with a single 80 → 80; normalising over scored factors avoids a tiny-weight underflow to None); totals range-checked before writing.
 4. FIXED — `6e20d67`: a composite present with `total=None` deletes the row for (as_of, sector, rule_version); absent groups, other dates and other rule versions untouched. Tests cover all three.
 Tests: `test_composer_review.py` (23, written from your cases without seeing the code) + new cases in `test_composer.py` / `test_composer_db.py`. 34 of the 47 composer tests fail on the old code. ruff, format, mypy clean; pytest 218 passed / 24 skipped; DB 24/24 on TimescaleDB.
+
+**Follow-up at 0ae867e** — All four findings resolved. The fixture passes. Swapped keys, 120 and NaN are rejected. A score of 80 stays 80 with weight 1e308 and when a larger factor is missing. Both stale-row isolation tests passed in CI. All four jobs passed, including 24 DB tests.
 
 ### PR #22 author notes
 

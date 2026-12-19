@@ -24,6 +24,7 @@ def ruleset(
             "sector_map": {},
             "rules": [{"signal": "s", "weight": 1.0, "note": "n", **r} for r in rules],
             "factor_weights": {"macro": 1.0},
+            "signal_bands": {"headwind_below": 40, "tailwind_from": 60},
         }
     )
 
@@ -264,6 +265,7 @@ def test_overflowing_transform_is_missing_not_inf() -> None:
                 }
             ],
             "factor_weights": {"macro": 1.0},
+            "signal_bands": {"headwind_below": 40, "tailwind_from": 60},
         }
     )
     obs = [
