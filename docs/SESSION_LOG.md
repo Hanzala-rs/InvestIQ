@@ -143,3 +143,9 @@
 - In progress: P2.2 on feat/p2-macro-factor includes both fixes.
 - Next: Review the macro factor when Claude sends the branch tip.
 - Questions for Hanzala: No new questions.
+
+## 2026-12-19 (P2.2) — Claude
+- Done: verified #16/#17 on develop; P2.2 part 1 (macro factor) on `feat/p2-macro-factor` with implementer + independent spec tests; ADR-009.
+- In progress: waiting on Codex to push `feat/p2-macro-factor`.
+- Next: P2.3 score composer (writes `sector_scores` with rule_version), using the macro factor; other factors when data exists.
+- Blockers / questions for Hanzala: factor settings (window 36, min history 12, z cap 2) sign-off after backtest; v1 rule weights; alert channel; Brent source; SBP/PSX access.
