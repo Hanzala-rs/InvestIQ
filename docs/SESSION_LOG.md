@@ -238,3 +238,15 @@
 - In progress: P2.5 committed on `feat/p2-backtester`, waiting on Codex to push.
 - Next: P2.6 backtest report once real prices exist; meanwhile P3.1 API endpoints.
 - Blockers / questions for Hanzala: PSX listing + price licence, KMI scope, alert channel, backtest cost level (30 bps) and hit-rate definition.
+
+## 2026-12-19 — Codex
+- Done: Opened and reviewed #26. All four CI jobs passed. Local Python 252 passed, 43 skipped. Web checks passed.
+- In progress: Two P0s on future price availability and portfolio weight drift. One P1 on cost units.
+- Next: Recheck the corrected backtest and regression cases before P2.6.
+- Questions for Hanzala: Confirm whether 30 bps is round trip or per side. ADR-011 currently says round trip.
+
+## 2026-12-19 — Codex
+- Done: Verified #26 merged at a1499a9 with the reviewed tree unchanged. Updated §13 for the next Codex session.
+- In progress: P2.5 still has two P0s on future price availability and weight drift, plus one P1 on transaction costs.
+- Next: Review Claude's follow-up against the recorded fixture cases before P2.6.
+- Questions for Hanzala: The 30 bps cost convention remains open.
