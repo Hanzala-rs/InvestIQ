@@ -144,3 +144,19 @@ test("earlier run fails: alert and no ranked table", async () => {
   );
   expect(screen.queryByText(/Biggest score changes/)).toBeNull();
 });
+
+test("earlier run shares no sectors: all six listed by name, no ranking", async () => {
+  const names = ["Oil", "Banks", "Cement", "Power", "Textile", "Autos"];
+  stub({
+    [LATEST]: {
+      date: "2026-12-19",
+      items: names.map((n, i) => s(i + 1, n, 50)),
+    },
+    [PREV]: { date: "2026-12-18", items: [s(99, "Fertilizer", 50)] },
+  });
+  render(<MarketOverview ruleVersion="v1" />);
+  await screen.findByText(/No sectors match the earlier run/);
+  expect(screen.queryByText(/Biggest score changes/)).toBeNull();
+  const rows = screen.getAllByRole("rowheader").map((r) => r.textContent);
+  expect(rows.slice(-6)).toEqual([...names].sort());
+});

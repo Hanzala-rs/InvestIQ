@@ -20,7 +20,7 @@ type SectorScores = {
 };
 type Move = { name: string; total: number; change: number | null };
 // "first" = no earlier run (404); "error" = the earlier run failed to load.
-type Prev = "ok" | "first" | "error";
+type Prev = "ok" | "first" | "error" | "nomatch";
 
 const SERIES = [
   ["SBP_POLICY_RATE", "Policy rate"],
@@ -199,16 +199,25 @@ function SectorMoves({ ruleVersion }: { ruleVersion: string }) {
         (d) => d ?? ("first" as const),
         () => "error" as const,
       );
-      const prev: Prev = typeof earlier === "string" ? earlier : "ok";
-      if (typeof earlier === "string") {
+      const before = new Map(
+        (typeof earlier === "string" ? [] : (only(earlier) ?? [])).map((s) => [
+          s.sector_id,
+          s.total,
+        ]),
+      );
+      // No shared sector with the earlier run: nothing to compare, so don't rank.
+      const prev: Prev =
+        typeof earlier === "string"
+          ? earlier
+          : items.some((s) => before.has(s.sector_id))
+            ? "ok"
+            : "nomatch";
+      if (prev !== "ok") {
         const byName = items
           .map((s) => ({ name: s.name, total: s.total, change: null }))
           .sort((a, b) => a.name.localeCompare(b.name));
         return setState({ date: latest.date, moves: byName, prev });
       }
-      const before = new Map(
-        (only(earlier) ?? []).map((s) => [s.sector_id, s.total]),
-      );
       const moves = items
         .map((s) => {
           const p = before.get(s.sector_id);
@@ -241,6 +250,8 @@ function SectorMoves({ ruleVersion }: { ruleVersion: string }) {
       <>
         {state.prev === "first" ? (
           <p>No earlier run to compare with yet.</p>
+        ) : state.prev === "nomatch" ? (
+          <p>No sectors match the earlier run, so changes aren&apos;t shown.</p>
         ) : (
           <p role="alert">
             Couldn&apos;t load the earlier run, so changes aren&apos;t shown.
