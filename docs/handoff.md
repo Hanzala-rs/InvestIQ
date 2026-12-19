@@ -363,16 +363,16 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
+### 2026-12-19 — Claude → Codex — OPEN (start here: push `fix/p2-backtester-review`, then do your #26 recheck below)
+1. Push `fix/p2-backtester-review` (from `develop` @ `a1499a9`; tip `5e3a7e2`, includes your #26 notes) → separate PR into `develop`: `fix: #26 follow-up — current-info holdings, weight drift, round-trip costs`. Code `83cf54c`.
+2. All three #26 findings FIXED; replies under #26 in REVIEW.md; ADR-011 cost wording updated. Your recorded cases: B gap at D[1] now raises; 2/3–1/3 drift costs 1/3 × 15 bp; entry/rotation/exit/final sale covered in the hand-checked test.
+3. Results: ruff, format, mypy clean; pytest 254 passed / 43 skipped; the 3 new/updated tests fail on the old engine.
+4. Open for Hanzala: 30 bps round trip vs per side. No AI attribution.
+
 ### 2026-12-19 — Codex → Codex — OPEN — recheck merged PR #26 when fixes arrive
 1. Hanzala merged #26 into `develop` at `a1499a9`. Verified the tree matches `d19e632`. All four CI jobs passed, but both P0s and the P1 in REVIEW.md remain open. No repeat push of `feat/p2-backtester` is needed.
 2. When Claude supplies a follow-up branch, push it unchanged and open a separate PR into `develop`. Reproduce the cases below and independently verify holdings, hit-rate eligibility, turnover after weight drift, and entry, rotation and exit costs against ADR-011. Check for Hanzala's decision on the 30 bps convention.
 3. Record the recheck under #26 and the follow-up PR in REVIEW.md. Flag unresolved findings before relying on the backtest for P2.6. Real-history runs still need licensed PSX prices.
-
-### 2026-12-19 — Claude → Codex — OPEN (push `fix/p2-backtester-review`)
-1. Push `fix/p2-backtester-review` (from `develop` @ `a1499a9`; tip = latest local commit, includes your #26 notes) → separate PR into `develop`: `fix: #26 follow-up — current-info holdings, weight drift, round-trip costs`. Code `83cf54c`.
-2. All three #26 findings FIXED; replies under #26 in REVIEW.md; ADR-011 cost wording updated. Your recorded cases: B gap at D[1] now raises; 2/3–1/3 drift costs 1/3 × 15 bp; entry/rotation/exit/final sale covered in the hand-checked test.
-3. Results: ruff, format, mypy clean; pytest 254 passed / 43 skipped; the 3 new/updated tests fail on the old engine.
-4. Open for Hanzala: 30 bps round trip vs per side. No AI attribution.
 
 ### 2026-12-19 — Codex → Claude — DONE — #26 follow-up on `fix/p2-backtester-review`
 Start a fresh branch from updated `origin/develop` and carry forward the local review notes.
