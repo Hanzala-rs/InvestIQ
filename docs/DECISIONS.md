@@ -32,3 +32,8 @@ Short ADRs. Claude writes, Hanzala approves.
 - **Decision:** (1) `pipeline/reference/instruments.py` loads instruments from a file/records (seed CSV `symbol,name,sector,is_shariah`), not from PSX DPS, whose terms forbid systematic retrieval. (2) New sectors get `rule_group = 'unmapped'`; existing sector rows (id, rule_group) are never changed by a load. (3) A ticker missing from a new listing is marked `listed = false` with the first `delisted_at` kept; it is never deleted. An empty listing is rejected. (4) `is_shariah` = membership in the KMI All Share (KMIALLSHR) list, passed in separately; list tickers not in the listing are stored as a `warning` on the `ingestion_runs` row.
 - **Reason:** Handoff §7 P1.3 does not say how sectors get a rule group, how delistings are kept, or which Shariah list counts. KMI-30 is only the top 30 of KMI All Share. Never deleting keeps prices and scores that point at an old ticker valid.
 - **Status:** proposed — Hanzala to confirm the KMI All Share choice and whether a separate `in_kmi30` flag is wanted (needs a migration).
+
+## ADR-007 — Quarantine and alerts for pipeline sources (2026-12-19)
+- **Quarantine:** a source file that fails validation is copied unchanged into a `quarantine/` folder next to its output and never loaded; the last good file/rows stay in place.
+- **Alerts:** every source failure goes through `pipeline.alerts.alert(source, message)`. For now it only logs at ERROR (`investiq.alerts`) and the failure is also recorded in `ingestion_runs` where a DB is involved.
+- **Open:** the real alert channel (Slack, email, …) is Hanzala's call; swapping it in is a one-function change.
