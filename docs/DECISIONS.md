@@ -60,3 +60,9 @@ Short ADRs. Claude writes, Hanzala approves.
 - **Reason:** handoff §5 rule 7 (same code for backtest and live) and P2.5's report fields; equal-weight sectors keep the test simple and free of tuning.
 - **Limits:** runs on fixture prices until licensed PSX history exists (P1.4). The portfolio is a measuring device for the signals, not something shown to users. Cost level and hit-rate definition need Hanzala's sign-off with P2.6.
 - **Status:** proposed.
+
+## ADR-012 — Sign-in: Auth.js email magic link (2026-12-20)
+- **Decision:** Hanzala chose email magic-link sign-in (2026-12-20). Per handoff P3.2 it runs on Auth.js (Email provider) with `@auth/pg-adapter` and database sessions. Alembic owns the schema: the adapter's `users`, `accounts`, `sessions`, `verification_token` tables plus our `user_profiles` (risk level, horizon, Shariah-only). FastAPI reads the Auth.js session cookie (`authjs.session-token`, `__Secure-` in production) and looks the token up in `sessions`; the web app proxies `/api` to FastAPI so the cookie is same-site.
+- **Reason:** no passwords to store or reset; one schema owner; the API trusts only an unexpired server-side session.
+- **Limits:** email delivery needs an SMTP service (`EMAIL_SERVER`, `EMAIL_FROM`, `AUTH_SECRET` arrive with the web part); in dev the link is printed to the server console. Rate limiting of sign-in requests comes with the web part.
+- **Status:** proposed.

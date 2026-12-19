@@ -14,6 +14,11 @@ EXPECTED_TABLES = {
     "signal_outcomes",
     "ingestion_runs",
     "doc_chunks",
+    "users",
+    "accounts",
+    "sessions",
+    "verification_token",
+    "user_profiles",
 }
 
 
