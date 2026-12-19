@@ -1,10 +1,12 @@
 """Macro factor: rule-weighted z-scores of macro signals -> 0..100 per rule_group.
 
 Point-in-time (handoff §4): only observations with release_date <= as_of are used, and the
-same function serves live scoring and backtests.
+same function serves live scoring and backtests. Settings are validated up front and recorded
+with rules.version on every result, so any score can be replayed (handoff §3, Codex #18).
 """
 
 import datetime as dt
+import math
 import statistics
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -28,6 +30,8 @@ class FactorScore:
     entity: str  # the rule_group
     score: float | None  # 0..100, rounded to 4 dp; None if no rule had data
     components: dict[str, dict[str, Any]]  # keyed by rule id
+    rule_version: str
+    settings: dict[str, int | float]  # window, min_history, z_cap used for this score
 
 
 def _vintage(observations: Iterable[Observation], as_of: dt.date) -> dict[str, dict[int, float]]:
@@ -72,6 +76,8 @@ def _signal_z(
     """(latest month, latest value, z) or a reason string when the signal is missing."""
     if not series:
         return "no data"
+    if not all(math.isfinite(v) for v in series.values()):  # keep NaN/inf out of statistics
+        return f"non-finite value in {signal.series_id}"
     # shortcut: monthly series only; daily series must be aggregated to month-end by the
     # connector. Upgrade if a factor needs sub-monthly signals.
     history = _transformed(series, signal.transform)[-window:]
@@ -81,8 +87,12 @@ def _signal_z(
     # upgrade to real-time vintages for the P2.5 backtest if revisions turn out to matter.
     values = [v for _, v in history]
     month, x = history[-1]
+    overflow = f"non-finite transform of {signal.series_id}"  # huge finite inputs can overflow
+    if not all(math.isfinite(v) for v in values):
+        return overflow
     sd = statistics.pstdev(values)
-    return month, x, 0.0 if sd == 0 else (x - statistics.fmean(values)) / sd
+    z = 0.0 if sd == 0 else (x - statistics.fmean(values)) / sd
+    return (month, x, z) if math.isfinite(z) else overflow
 
 
 def macro_factor(
@@ -95,6 +105,18 @@ def macro_factor(
     z_cap: float = 2.0,
 ) -> dict[str, FactorScore]:
     """One FactorScore per rule_group: 50 + 50 * weighted mean of clamped, signed z-scores."""
+    for name, v in (("window", window), ("min_history", min_history)):
+        if type(v) is not int:  # rejects bool too
+            raise ValueError(f"{name} must be an int, got {v!r}")
+    if not 1 <= min_history <= window:
+        raise ValueError(f"min_history must satisfy 1 <= min_history <= window, got {min_history}")
+    if type(z_cap) not in (int, float) or not math.isfinite(z_cap) or z_cap <= 0:
+        raise ValueError(f"z_cap must be a finite number > 0, got {z_cap!r}")
+    settings: dict[str, int | float] = {
+        "window": window,
+        "min_history": min_history,
+        "z_cap": z_cap,
+    }
     data = _vintage(observations, as_of)
     zs = {
         name: _signal_z(sig, data.get(sig.series_id), window, min_history)
@@ -131,5 +153,5 @@ def macro_factor(
                 "contribution": round(c, 6),
             }
         score = round(50 + 50 * num / den, 4) if den else None
-        result[group] = FactorScore(entity=group, score=score, components=components)
+        result[group] = FactorScore(group, score, components, rules.version, dict(settings))
     return result
