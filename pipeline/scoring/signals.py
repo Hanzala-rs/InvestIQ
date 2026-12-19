@@ -7,6 +7,7 @@ with the same labels inserts nothing. Outcomes go to signal_outcomes, also appen
 
 import math
 from collections.abc import Mapping
+from decimal import ROUND_HALF_UP, Decimal
 
 import sqlalchemy as sa
 from sqlalchemy.orm import Session
@@ -43,29 +44,36 @@ def log_signals(session: Session, rules: RuleSet, composites: Mapping[str, Compo
             raise ValueError(f"composite {key!r}: key/rule_group mismatch or unknown group")
         if comp.rule_version != rules.version:
             raise ValueError(f"composite {key!r}: rule_version {comp.rule_version!r}")
-    labelled = [
-        (g, signal_label(c.total, rules.signal_bands), c.total)
-        for g, c in sorted(composites.items())
+        if comp.total is not None and not 0 <= comp.total <= 100:  # also rejects NaN/inf
+            raise ValueError(f"composite {key!r}: total {comp.total!r} not in 0..100")
+    # Label the exact value signals_log stores (Numeric 8,4), so stored score and label agree.
+    stored = {
+        g: Decimal(str(c.total)).quantize(Decimal("0.0001"), ROUND_HALF_UP)
+        for g, c in composites.items()
         if c.total is not None
-    ]
+    }
+    labels = {g: signal_label(float(v), rules.signal_bands) for g, v in stored.items()}
+    if not labels:
+        return 0
     # Serialise concurrent runs until commit, so two writers can't both log the same change.
     session.execute(sa.select(sa.func.pg_advisory_xact_lock(_LOCK_KEY)))
-    inserted = 0
-    for group, label, total in labelled:
-        last = session.scalar(
-            sa.select(SignalLog.signal)
-            .where(SignalLog.entity == group, SignalLog.rule_version == rules.version)
-            .order_by(SignalLog.id.desc())
-            .limit(1)
-        )
-        if last != label:
-            session.execute(
-                sa.insert(SignalLog).values(
-                    entity=group, signal=label, score=total, rule_version=rules.version
-                )
-            )
-            inserted += 1
-    return inserted
+    latest = dict(
+        session.execute(
+            sa.select(SignalLog.entity, SignalLog.signal)
+            .where(SignalLog.entity.in_(labels), SignalLog.rule_version == rules.version)
+            .order_by(SignalLog.entity, SignalLog.id.desc())
+            .distinct(SignalLog.entity)
+        ).tuples()
+    )
+    rows = [
+        {"entity": g, "signal": labels[g], "score": stored[g], "rule_version": rules.version}
+        for g in sorted(labels)
+        if latest.get(g) != labels[g]
+    ]
+    if rows:
+        session.execute(sa.insert(SignalLog), rows)
+
+    return len(rows)
 
 
 def record_outcome(session: Session, signal_id: int, horizon: str, value: float) -> None:
