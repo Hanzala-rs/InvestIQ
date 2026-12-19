@@ -43,13 +43,15 @@ def test_documented_blanks_are_skipped() -> None:
     check_csv(b"TIME_PERIOD,OBS_VALUE\n2026-09,\n2026-10,NaN\n2026-11,1.5\n")
 
 
-def test_malformed_retry_keeps_existing_csv(tmp_path: Path) -> None:
+@pytest.mark.parametrize("bad_row", [b"2026-10", b"   ,1", b"2026-10,1,2"])
+def test_malformed_retry_keeps_existing_csv(tmp_path: Path, bad_row: bytes) -> None:
     short = "imf/cpi_index_monthly.csv"
+    fresh = GOOD.replace(b"276.85", b"280.00")
     download(tmp_path, DAY, lambda url: GOOD)
 
     def get(url: str) -> bytes:
-        return b"TIME_PERIOD,OBS_VALUE\n2026-10\n" if url == SOURCES[short] else GOOD
+        return b"TIME_PERIOD,OBS_VALUE\n" + bad_row + b"\n" if url == SOURCES[short] else fresh
 
     assert download(tmp_path, DAY, get) == [short]
-    assert (tmp_path / "imf" / "2026-12-19" / "cpi_index_monthly.csv").read_bytes() == GOOD
-    assert len(list(tmp_path.rglob("*.csv"))) == len(SOURCES)
+    saved = {p.relative_to(tmp_path).as_posix(): p.read_bytes() for p in tmp_path.rglob("*.csv")}
+    assert saved == {n.replace("/", "/2026-12-19/"): GOOD if n == short else fresh for n in SOURCES}
