@@ -9,7 +9,9 @@
  *        API_URL=http://127.0.0.1:8000 pnpm exec playwright test tests/auth-flow.spec.ts
  * Mail goes to Mailpit (http://localhost:8025); nothing is sent to a real inbox.
  */
+import { createHash } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { Client } from "pg";
 
 const MAILPIT = "http://localhost:8025/api/v1";
 
@@ -17,6 +19,13 @@ test.skip(
   !process.env.E2E_AUTH,
   "needs Postgres, FastAPI and Mailpit — see header",
 );
+
+async function countFor(email: string): Promise<number> {
+  const list = await (await fetch(`${MAILPIT}/messages`)).json();
+  return list.messages.filter((m: { To: { Address: string }[] }) =>
+    m.To.some((t) => t.Address === email),
+  ).length;
+}
 
 async function signInLink(email: string): Promise<string> {
   const deadline = Date.now() + 20_000;
@@ -62,4 +71,38 @@ test("magic link signs in and the profile persists", async ({ page }) => {
 
   await page.reload();
   await expect(page.getByRole("radio", { name: "High" })).toBeChecked();
+});
+
+test("sign-in emails are limited to 3 per address per 15 minutes", async ({
+  page,
+}) => {
+  const email = `throttle-${Date.now()}@example.test`;
+  const { csrfToken } = await (await page.request.get("/api/auth/csrf")).json();
+  const request = () =>
+    page.request.post("/api/auth/signin/nodemailer", {
+      form: { email, csrfToken, callbackUrl: "/profile" },
+    });
+  const sent = async (n: number) => {
+    await expect.poll(() => countFor(email)).toBe(n);
+    await page.waitForTimeout(1500); // nothing extra arrives late
+    expect(await countFor(email)).toBe(n);
+  };
+
+  await Promise.all(Array.from({ length: 5 }, request));
+  await sent(3);
+
+  await page.goto(await signInLink(email)); // redeeming doesn't reset the window
+  await request();
+  await sent(3);
+
+  const db = new Client({ connectionString: process.env.DATABASE_URL });
+  await db.connect();
+  const key = createHash("sha256").update(email).digest("hex");
+  await db.query(
+    "UPDATE signin_throttle SET window_start = now() - interval '16 minutes' WHERE key = $1",
+    [key],
+  );
+  await db.end();
+  await request();
+  await sent(4);
 });

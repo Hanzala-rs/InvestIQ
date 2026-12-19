@@ -2,7 +2,7 @@ import NextAuth, { AuthError } from "next-auth";
 import Nodemailer from "next-auth/providers/nodemailer";
 import PostgresAdapter from "@auth/pg-adapter";
 import { Pool } from "pg";
-import { tooManySignInEmails } from "@/lib/signin-throttle";
+import { reserveSignInEmail } from "@/lib/signin-throttle";
 
 // Pool connects on first query, so builds and tests without a database don't fail.
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -36,7 +36,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
           if (!process.env.EMAIL_SERVER) {
             throw new EmailSignInError("EMAIL_SERVER is not set");
           }
-          if (await tooManySignInEmails(pool, params.identifier)) {
+          if (!(await reserveSignInEmail(pool, params.identifier))) {
             throw new EmailSignInError("sign-in email limit reached");
           }
           try {

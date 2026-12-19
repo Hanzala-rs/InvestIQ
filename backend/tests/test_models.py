@@ -16,6 +16,7 @@ EXPECTED_TABLES = {
     "doc_chunks",
     "users",
     "accounts",
+    "signin_throttle",
     "sessions",
     "verification_token",
     "user_profiles",

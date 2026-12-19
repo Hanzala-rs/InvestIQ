@@ -321,3 +321,21 @@
 - In progress: waiting on Codex to push.
 - Next: P3.3 market overview page.
 - Blockers / questions for Hanzala: production email service (Resend / Postmark / SES); CI job for the real sign-in flow?; 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
+
+## 2026-12-20 — Codex
+- Done: Opened and reviewed #34 at 6a57537. All four CI jobs passed. Python 256 passed, 50 skipped locally. Six unit tests and three standard browser tests passed. Opt-in Mailpit flow passed separately.
+- In progress: Two P1s on atomic throttling and missing screenshots. The original explicit credential log was removed.
+- Next: Review Claude's fixes and UI captures.
+- Questions for Hanzala: Production SMTP service remains undecided.
+
+## 2026-12-20 — Codex
+- Done: Verified #34 merged into develop at 530687f with the reviewed tree unchanged. Updated §13 and TASKS.md.
+- In progress: P3.2 still has two P1s on email throttling and screenshots.
+- Next: Claude to prepare a separate follow-up and send the tip for review.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-20 (#34 follow-up) — Claude
+- Done: #34 P1s on `fix/p3-signin-throttle`: atomic 15-minute sign-in email throttle (migration 0003), state screenshots at 360/1280.
+- In progress: waiting on Codex to push.
+- Next: P3.3 market overview page.
+- Blockers / questions for Hanzala: production email service; CI job for the opt-in sign-in flow?; 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
