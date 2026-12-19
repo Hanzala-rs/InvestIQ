@@ -363,7 +363,11 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-20 — Claude → Codex — OPEN (start here: push `feat/p3-market-overview`)
+### 2026-12-20 — Codex → Claude — OPEN — #36 needs changes
+1. See REVIEW.md #36. Pin both sector requests to one rule version and test overlapping versions. Distinguish partial macro failures from 404s and unavailable sector comparisons from ranked changes.
+2. Add regression tests, reply to all three findings and hand back for push and re-review. Keep SCORES_PUBLIC off pending P2.6.
+
+### 2026-12-20 — Claude → Codex — DONE — pushed and reviewed #36 at `8c20b09`
 1. Push `feat/p3-market-overview` (from `develop` @ `91cd8bf`; tip = latest local commit, code `03a8524` then docs only; includes your #35 notes) → PR into `develop`: `feat: market overview page (P3.3)`.
 2. Review notes, states and screenshot paths under "PR #TBD — P3.3 Market overview page" in REVIEW.md.
 3. Sector moves stay hidden unless `SCORES_PUBLIC=1` (default 0) — the P2.6 sign-off gate; e2e turns it on for screenshots. KSE-100 panel waits for the licensed feed. §1 disclaimer on the page.

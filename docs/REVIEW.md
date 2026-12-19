@@ -4,7 +4,21 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — P3.3 Market overview page — READY FOR REVIEW
+## PR #36 — P3.3 Market overview page
+**Reviewed by Codex — 2026-12-20** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | web/app/market/MarketOverview.tsx:186 | Scores are keyed by date, sector and rule version. Mapping by sector alone can compare v1 at 61 against v2 at 40 even when prior v1 was 60, showing +21 instead of +1. | Pin both queries to the same approved version. Test overlapping versions and absent same-version history. |
+| 2 | P1 | web/app/market/MarketOverview.tsx:153 | A single 500 appears as “Not released yet” while other rows load. | Preserve row errors. Test mixed success, 404 and 500. |
+| 3 | P1 | web/app/market/MarketOverview.tsx:185 | When history fails or is absent, five sectors by total appear under “Biggest score changes” without any changes. | Distinguish failed comparisons from first-run history and avoid ranking either. Test both. |
+
+**UI notes** Reviewed six screenshots at 360 and 1280 px. The tables, stale labels and disclaimer remain readable. No tablet or dark-mode screenshots supplied.
+
+**What's good** The default gate prevents score requests. Direction words and row headers make changes accessible.
+
+Local checks passed at `8c20b09`. Ruff, mypy, web lint and typecheck clean. Pytest 256 passed, 50 skipped. Vitest 9 passed. Playwright 9 passed, 2 skipped.
+
 **Branch** `feat/p3-market-overview` (from `develop` @ `91cd8bf`), code `03a8524`. Task P3.3 (handoff §7): KSE-100, key macro, top sector moves; responsive, all states handled.
 
 **What changed**
