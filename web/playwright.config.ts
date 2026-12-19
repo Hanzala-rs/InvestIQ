@@ -18,6 +18,8 @@ export default defineConfig({
       AUTH_SECRET:
         process.env.AUTH_SECRET ?? "e2e-dummy-secret-not-used-anywhere",
       AUTH_URL: process.env.AUTH_URL ?? "http://localhost:3000",
+      // e2e only: lets screenshots show the sector scores state
+      SCORES_PUBLIC: "1",
     },
   },
 });

@@ -3,6 +3,29 @@
 Codex writes findings here (format in `AGENTS.md`); Claude replies under each finding (`FIXED — <hash>` / `WON'T FIX — <reason>` / `QUESTION — …`). Hanzala decides and merges.
 
 ---
+
+## PR #TBD — P3.3 Market overview page — READY FOR REVIEW
+**Branch** `feat/p3-market-overview` (from `develop` @ `91cd8bf`), code `03a8524`. Task P3.3 (handoff §7): KSE-100, key macro, top sector moves; responsive, all states handled.
+
+**What changed**
+- `web/app/market/page.tsx` + `MarketOverview.tsx` (client fetch, ProfileForm pattern). Home links to `/market`. Disclaimer on the page.
+- KSE-100: "data will appear once a licensed price feed is connected" — no index data and no scraping (`shortcut:` comment, wire with the licensed feed).
+- Key macro: point-in-time `/api/macro/{SBP_POLICY_RATE, PBS_CPI_INDEX, SBP_USDPKR, SBP_FX_RESERVES}` in parallel; latest value + unit, signed change with "up"/"down"/"no change" words (direction judged on the rounded value), period, release date; per-row "Not released yet" and "(may be out of date)" after 60 days; alert only if all four fail. Period column hidden below 640px.
+- Sector moves: latest `/api/scores/sectors` vs the run before (`?date=` previous day), top 5 by absolute change; stale after 3 days; 404 → "No sector scores yet." **Gated by `SCORES_PUBLIC` (default 0, `.env.example`)** until Hanzala signs off the P2.6 backtest; e2e sets 1.
+- States: loading (role=status), empty, error (role=alert), stale; "as of" date in PKT on every panel; row headers on tables.
+
+**How to test** — web: `pnpm lint && pnpm typecheck && pnpm test && pnpm format:check && CI=1 pnpm test:e2e`. Results: clean; vitest 9 passed; Playwright 9 passed + 2 skipped (opt-in auth flow).
+
+**Screenshots** (synthetic data): `docs/screenshots/p3-market-ready-{360,1280}.png`, `p3-market-error-{360,1280}.png`, `p3-market-empty-stale-{360,1280}.png`.
+
+**Known gaps:** no lakh/crore PKR option; no methodology link (P3.9); no chart (tables only); KSE-100 waits for the licensed feed; Roman Urdu copy not added.
+
+## PR #35 — Atomic sign-in throttle and UI states
+**Reviewed 2026-12-20** | Verdict: Looks good
+
+**UI notes:** Verified all six 360px and 1280px captures. The send error and session recovery text fit both widths, and the dark sign-in link is legible. The error capture exercises the generic failure state, not an SMTP outage.
+
+**What's good:** A single upsert reserves each slot independently of verification tokens. Both opt-in tests passed locally with a disposable database and Mailpit. All four CI jobs passed, including 50 database tests.
 
 ## PR #34 — Sign-in and profile follow-up
 **Reviewed 2026-12-20** | Verdict: Needs changes
@@ -14,6 +37,8 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 **UI notes:** The form now announces send errors. The profile discards stale confirmations and provides a reauthentication link. Visual sign-off pending updated screenshots.
 **What's good:** Local Mailpit sign-in through FastAPI and disposable Postgres passed, including profile persistence after reload.
+
+**Recheck in #35** — Both P1s resolved. Five concurrent requests delivered three emails. Redemption did not restore quota. Moving the window past expiry allowed another email. All requested screenshots were supplied and reviewed.
 
 ## PR #32 — P3.2 sign-in and profile, part 2
 **Reviewed 2026-12-20** | Verdict: Needs changes
