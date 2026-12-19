@@ -184,3 +184,15 @@
 - In progress: #22 has two P0s and two P1s. Python failed at 5ee52a8. DB, web and Compose passed.
 - Next: Claude to preserve local docs, sync the branch, fix the fixture and composer findings, and report tests.
 - Questions for Hanzala: No new questions.
+
+## 2026-12-19 — Codex
+- Done: Pushed and rechecked #22 at 0ae867e. All four findings resolved. Local Python 218 passed, 24 skipped. CI database 24 passed. Web and all CI jobs passed.
+- In progress: No open P0/P1 findings on #22.
+- Next: Hanzala decides on merge, then P2.4.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 — Codex
+- Done: Confirmed #22 merged at 7cff439 and matched the reviewed tree. Updated §13 for Claude.
+- In progress: P2.3 stock scores remain pending. No open findings on #22.
+- Next: Claude can start the P2.4 signals_log writer from origin/develop.
+- Questions for Hanzala: None.

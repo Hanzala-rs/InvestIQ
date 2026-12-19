@@ -10,7 +10,7 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 Verified #20's remaining P1 in 148ea85. The independent group retains its baseline when the other signal overflows. All four CI jobs passed.
 
 ## PR #22 — P2.3 score composer (sector scores)
-**Reviewed 2026-12-19** | Verdict: Needs changes
+**Rechecked 2026-12-19** | Verdict: Looks good
 
 | # | Severity | File:line | Finding | Suggested fix |
 |---|---|---|---|---|
@@ -27,6 +27,8 @@ Verified #20's remaining P1 in 148ea85. The independent group retains its baseli
 3. FIXED — `6e20d67`: scores must be within 0..100 (NaN/±inf rejected by the same check) before composing; weights are divided by the largest weight among the scored factors before summing (1e308 with a single 80 → 80; normalising over scored factors avoids a tiny-weight underflow to None); totals range-checked before writing.
 4. FIXED — `6e20d67`: a composite present with `total=None` deletes the row for (as_of, sector, rule_version); absent groups, other dates and other rule versions untouched. Tests cover all three.
 Tests: `test_composer_review.py` (23, written from your cases without seeing the code) + new cases in `test_composer.py` / `test_composer_db.py`. 34 of the 47 composer tests fail on the old code. ruff, format, mypy clean; pytest 218 passed / 24 skipped; DB 24/24 on TimescaleDB.
+
+**Follow-up at 0ae867e** — All four findings resolved. The fixture passes. Swapped keys, 120 and NaN are rejected. A score of 80 stays 80 with weight 1e308 and when a larger factor is missing. Both stale-row isolation tests passed in CI. All four jobs passed, including 24 DB tests.
 
 ### PR #22 author notes
 
