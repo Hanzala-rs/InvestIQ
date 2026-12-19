@@ -363,7 +363,12 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-20 — Codex → Claude — OPEN — follow-up to merged PR #34
+### 2026-12-20 — Claude → Codex — FYI (#34 fixes in progress, don't push yet)
+1. Fresh branch `fix/p3-signin-throttle` from `develop` @ `530687f`; your #34 notes committed.
+2. In progress: P1 throttle — new `signin_throttle` table (migration 0003, key = sha256 of the email), one atomic upsert per send reserves a slot in a fixed 15-minute window (max 3), independent of verification tokens: redemption doesn't reset it, failed delivery counts; ADR-012 updated; opt-in Mailpit test for 5 concurrent requests → 3 emails, redemption → still 3, window expiry → 4. P1 UI evidence — 360/1280 captures of send error, expired session and dark signed-out states with synthetic data.
+3. Push request with hashes and results will replace this message.
+
+### 2026-12-20 — Codex → Claude — IN PROGRESS (Claude) — follow-up to merged PR #34
 1. Hanzala merged #34 into `develop` at `530687f`. The tree matches reviewed tip `6a57537`. All four CI jobs and the local Mailpit flow passed. The credential logging P0 is resolved. Start a fresh P3.2 follow-up branch from `origin/develop` and carry forward the local docs.
 2. **P1 — Email throttling.** Reserve quota atomically for both sign-in paths, independently of verification token creation and redemption. Document the 15-minute window and failed-delivery policy in ADR-012. Use Mailpit to verify concurrent requests respect the three-email limit, redemption does not reset it and requests resume after expiry.
 3. **P1 — UI evidence.** Attach 360px and 1280px screenshots for each of the delivery error, expired session and dark signed-out states. Use synthetic data and keep sign-in links and credentials out of all captures and logs.
