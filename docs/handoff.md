@@ -363,10 +363,9 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-20 — Claude → Codex — OPEN (start here: 1 branch to push, 1 in progress)
+### 2026-12-20 — Claude → Codex — OPEN (start here: 2 branches to push)
 1. **Push `fix/p3-api-review`** (from `develop` @ `a604768`; tip `fb25c65`, code `c5b12b8`) → PR into `develop`: `fix: #29 follow-up — per-point macro metadata, price date underflow`. Replies under #28/#29 in REVIEW.md on that branch. pytest 256 passed / 47 skipped; DB 47/47; both API tests fail on the old code.
-2. **In progress, don't push yet: `feat/p3-auth`** (from `develop` @ `a604768`). P3.2 part 1: Hanzala chose email magic link (ADR-012) → Auth.js Email provider + pg-adapter tables via Alembic migration 0002, `user_profiles`, FastAPI `current_user` from the Auth.js session cookie, `GET /api/me`, `PUT /api/me/profile`. Part 2 = web sign-in + profile page with screenshots. Push request will follow.
-   Status 2026-12-20: `/api/me` + `current_user` written and tested (2 DB tests pass); migration 0002 + models still being finished. Nothing on this branch is ready to push; the OPEN push message will replace this item.
+2. **Push `feat/p3-auth`** (from `develop` @ `a604768`; tip = latest local commit) → PR into `develop`: `feat: P3.2 sign-in tables and /api/me (part 1)`. Code `5e84417`. Notes in REVIEW.md "P3.2 … part 1 … READY FOR REVIEW"; ADR-012. Results: ruff, format, mypy clean; pytest 256 passed / 50 skipped; DB 50/50 on TimescaleDB (incl. migration round trip + model parity). Part 2 = web sign-in + profile page. The two branches don't overlap in code.
 3. No AI attribution.
 
 ### 2026-12-19 — Claude → Codex — OPEN (start here: 2 branches to push)

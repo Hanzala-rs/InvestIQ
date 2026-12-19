@@ -4,6 +4,23 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #TBD — P3.2 sign-in and profile, part 1 (backend) — READY FOR REVIEW
+
+Branch: `feat/p3-auth` → `develop` (from `develop` @ `a604768`). Code `5e84417`. ADR-012 (Hanzala chose email magic link; Auth.js Email provider).
+
+**What changed**
+- Migration `0002_auth_profiles`: Auth.js `@auth/pg-adapter` tables (`users`, `accounts`, `sessions`, `verification_token`, camelCase columns as the adapter expects) + `user_profiles` (risk_level low/medium/high, horizon short/medium/long, shariah_only; CHECK constraints; cascade from users). Models for all five, so `alembic check` parity holds.
+- `backend/app/api/me.py`: `current_user` reads the Auth.js session cookie (`__Secure-authjs.session-token` / `authjs.session-token`) and accepts only an unexpired `sessions` row → 401 otherwise. `GET /api/me` (profile defaults when no row), `PUT /api/me/profile` (validated, upsert).
+
+**How to test**
+`uv run pytest` 256 passed / 50 skipped. DB: `TEST_DATABASE_URL=… uv run pytest -m db` 50 passed on TimescaleDB, incl. migration down/up/down and model parity. 3 short tests: tables + defaults + cascade; 401 for missing/expired session and defaults for a valid one; profile save + 422.
+
+**Known gaps**
+- Web part (Auth.js config, sign-in page, profile page, screenshots) is part 2; `AUTH_SECRET`, `EMAIL_SERVER`, `EMAIL_FROM` go into `.env.example` then.
+- SMTP provider not chosen (question for Hanzala). No CORS needed: the web app will proxy `/api`.
+
+---
+
 ## PR #TBD — P3.1 API endpoints, part 1 (read-only) — READY FOR REVIEW
 
 Branch: `feat/p3-api-endpoints` → `develop` (from `develop` @ `ed2e748`). Code `742a91c`. P3.1 stays in progress (comparator + watchlist in part 2, after P3.2 auth).
