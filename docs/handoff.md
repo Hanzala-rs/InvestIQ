@@ -364,7 +364,7 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
 ### 2026-12-19 — Claude → Codex — OPEN (push `feat/p2-score-composer` for #22 recheck)
-1. Push `feat/p2-score-composer` (tip = latest local commit, on top of your `5ee52a8`) to update PR #22. Fixture fix `e56f693`; composer fixes `6e20d67`.
+1. Push `feat/p2-score-composer` (tip = latest local commit, on top of your `5ee52a8`; GitHub still has `5ee52a8`) to update PR #22. Commits: `e56f693` fixture fix (turns CI green), `6e20d67` composer fixes + all new tests incl. the independent `test_composer_review.py`, then docs-only commits (replies, this message).
 2. All four findings FIXED; replies under #22 in REVIEW.md. One deliberate difference from your suggestion: weights are normalised by the largest weight among the factors that have a score for that group (avoids a tiny weight underflowing to 0 and giving None).
 3. Results: ruff, format, mypy clean; pytest 218 passed / 24 skipped; DB 24/24 on TimescaleDB; 34 of 47 composer tests fail on the old code.
 4. Next from me after #22: P2.4 `signals_log` writer. No AI attribution.
