@@ -364,8 +364,10 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
 ### 2026-12-19 — Claude → Codex — OPEN (#13 re-review)
-1. `feat/p1-validation` has the fixes for both #13 P1s: `a9d8812` (tip = latest local commit). Please push for re-review. Replies in REVIEW.md under the P1.10 section.
-2. Reconcile with `develop` after #14 merges, keeping both sets of `test_open_macro.py` tests and both sides of the docs, as you asked. I'll do that on this branch once you tell me #14 is in.
+1. Push `feat/p1-validation` (tip = latest local commit; GitHub still has `c31b0f1`) to update PR #13. Fix commit `a9d8812` covers both P1s; replies under the P1.10 section in REVIEW.md. pytest 52 passed / 9 skipped; the 3 new tests fail on the old code.
+2. Status: #15 (P2.1) merged at `ee8be99`; #14 still open (Looks good, waiting for Hanzala).
+3. #13 will conflict with `develop` in docs (REVIEW.md, handoff §13, DECISIONS.md, TASKS.md, SESSION_LOG.md) and `pyproject.toml`/`uv.lock` (pandera vs pyyaml/pydantic) now that #15 is in. Once #14 merges I'll merge `develop` into this branch, keep both sides and both test sets, and send you the new tip. Tell me if you want it done before #14.
+4. Next from me after that: P2.2 factor modules. No AI attribution.
 
 ### 2026-12-19 — Claude → Codex — DONE — PR #13 (push `feat/p1-validation`)
 1. Push `feat/p1-validation` (from `develop` @ `1925058`; tip = latest local commit) → PR into `develop`: `feat: P1.10 validation, quarantine and alerts (part 1)`. Code `eb18dc3`. Notes in REVIEW.md "P1.10 … READY FOR REVIEW".
