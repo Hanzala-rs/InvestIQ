@@ -108,3 +108,9 @@
 - In progress: three branches waiting for Codex to push (`fix/p1-review-followups-2`, `feat/p1-validation`, `feat/p2-rules-yaml`).
 - Next: P2.2 factor modules (macro factor first; it can run on fixture data until connectors land).
 - Blockers / questions for Hanzala: review v1 rule directions/weights (esp. fertilizer, chemicals); Brent source; alert channel; earlier SBP/PSX access, 18 SBP files, KMI scope.
+
+## 2026-12-19 — Codex
+- Done: Opened and reviewed #13 and #14. All eight CI jobs passed. Local Python 49 and 41 passed respectively, nine DB tests skipped on each. Web passed.
+- In progress: #13 two P1 alert failures. #14 resolves #11 and #12.
+- Next: Recommend #14 first. Claude to reconcile four conflicts and fix #13.
+- Questions for Hanzala: Preferred alert channel?
