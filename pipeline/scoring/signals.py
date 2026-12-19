@@ -63,7 +63,7 @@ def log_signals(session: Session, rules: RuleSet, composites: Mapping[str, Compo
             .where(SignalLog.entity.in_(labels), SignalLog.rule_version == rules.version)
             .order_by(SignalLog.entity, SignalLog.id.desc())
             .distinct(SignalLog.entity)
-        ).tuples()
+        ).all()
     )
     rows = [
         {"entity": g, "signal": labels[g], "score": stored[g], "rule_version": rules.version}
