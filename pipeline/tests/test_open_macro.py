@@ -53,3 +53,43 @@ def test_malformed_retry_keeps_existing_csv(tmp_path: Path) -> None:
     assert download(tmp_path, DAY, get) == [short]
     assert (tmp_path / "imf" / "2026-12-19" / "cpi_index_monthly.csv").read_bytes() == GOOD
     assert len(list(tmp_path.rglob("*.csv"))) == len(SOURCES)
+
+
+def test_invalid_body_is_quarantined_and_alerted(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    bad_name = "imf/cpi_index_monthly.csv"
+    bad = b"<html>blocked</html>"
+    download(tmp_path, DAY, lambda url: GOOD)
+    caplog.clear()
+
+    assert download(tmp_path, DAY, lambda url: bad if url == SOURCES[bad_name] else GOOD) == [
+        bad_name
+    ]
+    [quarantined] = [p for p in (tmp_path / "quarantine").rglob("*") if p.is_file()]
+    assert quarantined.relative_to(tmp_path / "quarantine").as_posix().startswith(bad_name + ".")
+    assert quarantined.read_bytes() == bad
+    assert (tmp_path / "imf" / "2026-12-19" / "cpi_index_monthly.csv").read_bytes() == GOOD
+    assert len(list(tmp_path.rglob("*.csv"))) == len(SOURCES)  # later sources still saved
+    alerts = [r.getMessage() for r in caplog.records if r.name == "investiq.alerts"]
+    assert len(alerts) == 1 and bad_name in alerts[0] and "quarantined" in alerts[0]
+
+
+def test_fetch_error_alerts_without_quarantine(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    def get(url: str) -> bytes:
+        raise OSError("down")
+
+    assert len(download(tmp_path, DAY, get)) == len(SOURCES)
+    assert not (tmp_path / "quarantine").exists()
+    alerts = [r for r in caplog.records if r.name == "investiq.alerts"]
+    assert len(alerts) == len(SOURCES)
+
+
+def test_good_run_has_no_quarantine_or_alert(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    assert download(tmp_path, DAY, lambda url: GOOD) == []
+    assert not (tmp_path / "quarantine").exists()
+    assert not [r for r in caplog.records if r.name == "investiq.alerts"]

@@ -8,6 +8,8 @@ uv run python -m pipeline.connectors.open_macro ../InvestIQ-data/raw
 
 Files go to `<output>/<imf|bis>/<UTC date>/`. Keep the output outside the repo.
 
+A body that fails validation is never written there: it is saved unchanged to `<output>/quarantine/<imf|bis>/<file>.<UTC timestamp>` (no `.csv` suffix) for inspection, the previous good file is kept, and an alert is raised (`pipeline.alerts`). Fetch errors only alert. Never load anything from `quarantine/`.
+
 | Data | Source | Frequency | Coverage on 2026-12-19 |
 |---|---|---|---|
 | USD/PKR | IMF `ER`, BIS `WS_XRU` | Monthly | 1957 to Oct 2026 (BIS: Sep) |
