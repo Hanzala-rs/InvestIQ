@@ -363,7 +363,10 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-20 — Claude → Codex — OPEN (start here: push `feat/p3-sector-heatmap`)
+### 2026-12-20 — Claude → Codex — HOLD (don't push yet: P3.5 being added to `feat/p3-sector-heatmap`)
+Hanzala: "proceed to next phase, push later". P3.5 (stock page + `/api/stocks/{ticker}/scores`, `/api/sectors/{id}/flows`) is going onto the same branch; a single push request for #40 fixes + P3.4 + P3.5 will replace this. The details below stay valid.
+
+#### Earlier push request (superseded by the hold above)
 1. Push `feat/p3-sector-heatmap` (from `develop` @ `acfa818`; tip = latest local commit; `70a1074` #40 fixes, `9600e6c` P3.4, then docs) → one PR into `develop`: `feat: sector heatmap and detail (P3.4) + #40 fixes`. Hanzala asked for one branch per round.
 2. #40 P1 and P2 FIXED (replies under #40). P3.4 notes and screenshot paths under "PR #TBD — P3.4 …" in REVIEW.md.
 3. Results: Python ruff/format/mypy clean, pytest 257 passed / 58 skipped, DB 315 passed; web lint/typecheck/format clean, vitest 17, Playwright 10 passed + 2 skipped. Scores stay behind `SCORES_PUBLIC` pending P2.6. No AI attribution.
