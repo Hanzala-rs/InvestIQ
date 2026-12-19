@@ -44,6 +44,13 @@ services:
       - miniodata:/data
     # No healthcheck: the image has no shell/mc/curl. CI checks /minio/health/live from the host.
 
+  mailpit:
+    # Local mail capture for sign-in links (EMAIL_SERVER=smtp://127.0.0.1:1025); web UI on :8025.
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
   prefect:
     image: prefecthq/prefect:3-latest
     command: prefect server start --host 0.0.0.0

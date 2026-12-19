@@ -12,7 +12,12 @@ export default defineConfig({
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
-    // Dummy value so Auth.js boots in tests; not a real secret.
-    env: { AUTH_SECRET: "e2e-dummy-secret-not-used-anywhere" },
+    // Playwright merges process.env into this, so auth-flow.spec.ts gets DATABASE_URL,
+    // EMAIL_SERVER etc. from the shell. Dummy AUTH_SECRET only when none is given.
+    env: {
+      AUTH_SECRET:
+        process.env.AUTH_SECRET ?? "e2e-dummy-secret-not-used-anywhere",
+      AUTH_URL: process.env.AUTH_URL ?? "http://localhost:3000",
+    },
   },
 });
