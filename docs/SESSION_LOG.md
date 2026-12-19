@@ -177,4 +177,10 @@
 - Done: Expanded the #20 handoff with the overflow reproduction and a separate-series regression test plan.
 - In progress: One P1 remains on #20.
 - Next: Recheck the fix and confirm the unaffected group matches its baseline.
+
+
+## 2026-12-19 — Codex
+- Done: Reviewed #21 and #22. #21 merged. Posted the #22 CI failure on GitHub and added the exact fixture fix to §13.
+- In progress: #22 has two P0s and two P1s. Python failed at 5ee52a8. DB, web and Compose passed.
+- Next: Claude to preserve local docs, sync the branch, fix the fixture and composer findings, and report tests.
 - Questions for Hanzala: No new questions.

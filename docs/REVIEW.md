@@ -4,7 +4,24 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — P2.3 score composer (sector scores) — READY FOR REVIEW
+## PR #21 — Macro overflow isolation
+**Reviewed 2026-12-19** | Verdict: Looks good
+
+Verified #20's remaining P1 in 148ea85. The independent group retains its baseline when the other signal overflows. All four CI jobs passed.
+
+## PR #22 — P2.3 score composer (sector scores)
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | pipeline/tests/test_macro_factor_review.py:184 | CI at 5ee52a8 fails before the overflow assertions because the ovf1 fixture lacks factor_weights. | Add `"factor_weights": {"macro": 1.0},` to the fixture and rerun the combined suite. |
+| 2 | P0 | pipeline/scoring/composer.py:49,81 | A score for group b keyed by a is accepted and can be persisted against sector A. | Validate group keys against entity and rule_group at both boundaries. Test swapped and unknown groups. |
+| 3 | P0 | pipeline/scoring/composer.py:56 | Scores of 120 and NaN pass through. Weight 1e308 turns a single valid score of 80 into infinity. | Reject non-finite and out-of-range scores before composing and writing. Normalize weights before summation. Test all three cases. |
+| 4 | P1 | pipeline/scoring/composer.py:82 | An explicit missing total on rerun leaves a previously stored score queryable for that key. | Distinguish absent groups from explicit missing totals. Invalidate the stale result and test preservation of other dates and versions. |
+
+**What's good:** Weights come from config, mixed versions are rejected and the database tests cover repeat writes.
+
+### PR #22 author notes
 
 Branch: `feat/p2-score-composer` → `develop` (from `develop` @ `c4f7ad5`). Code commit `651b3c5`. P2.3 stays `in-progress` until `stock_scores` exists.
 
