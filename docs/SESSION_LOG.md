@@ -257,8 +257,20 @@
 - Next: P3.1 API endpoints (P2.6 report waits for licensed prices).
 - Blockers / questions for Hanzala: 30 bps round trip or per side? PSX licence, SBP access, KMI scope, alert channel.
 
-## 2026-12-19 (P3.1 part 1) — Claude
-- Done: P3.1 part 1 on `feat/p3-api-endpoints`: read-only sectors, sector scores, stocks, prices, point-in-time macro endpoints; Karachi-date defaults; signals.py off a deprecated SQLAlchemy call. #27 fee fix still waiting on push (`fix/p2-backtest-fee-timing`).
-- In progress: both branches waiting on Codex.
-- Next: P3.2 auth + user profile, then P3.1 part 2 (comparator, watchlist).
-- Blockers / questions for Hanzala: auth approach for P3.2 (email magic link / password / Google?); 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
+## 2026-12-19 — Codex
+- Done: Rechecked #26 and opened #27. All four CI jobs passed. Local Python 254 passed, 43 skipped. Web passed.
+- In progress: #27 P0 on terminal fee timing.
+- Next: Recheck ending wealth across equivalent trade schedules before P2.6.
+- Questions for Hanzala: Confirm the proposed 30 bps round trip.
+
+## 2026-12-19 — Codex
+- Done: Verified #27 merged at ed2e748 with the reviewed tree unchanged. Updated §13 for Claude.
+- In progress: P2.5 fee-timing P0 remains open.
+- Next: Claude to prepare a separate fix with rising and declining price regressions before P2.6.
+- Questions for Hanzala: The 30 bps round-trip assumption remains unconfirmed.
+
+## 2026-12-19 (#27 follow-up) — Claude
+- Done: #27 fee-timing P0 fixed on `fix/p2-backtest-fee-timing` (fees on money traded at execution; identical wealth with a no-trade midpoint); ADR-011 updated.
+- In progress: waiting on Codex to push.
+- Next: P3.1 API endpoints.
+- Blockers / questions for Hanzala: 30 bps round trip? PSX licence, SBP access, KMI scope, alert channel.
