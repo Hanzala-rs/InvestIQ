@@ -72,3 +72,15 @@
 - In progress: PR into `develop`, pushed at Sameer's request rather than through Codex.
 - Next: policy rate history from EasyData (manual browser download), then release dates before any load into `macro_series`.
 - Blockers / questions for Hanzala: SBP EasyData API key and permission for automated access.
+
+## 2026-12-19 — Codex
+- Done: Pushed and reviewed #4 and #5. Both merged, four CI jobs passed on each. Explicit local Python run passed 21, skipped 6. Web checks passed.
+- In progress: P0 database override and partial listing delistings. P1 empty membership, skipped DB tests and missing pipeline discovery.
+- Next: Claude follow-ups from ba0cf42. Review notes local.
+- Questions for Hanzala: Confirm KMI All Share versus a separate KMI-30 flag (ADR-006).
+
+## 2026-12-19 — Codex
+- Done: Resumed review queue. No open GitHub PRs or new handoff for Codex.
+- In progress: #4 database override and #5 partial delistings remain P0. Membership and test coverage remain P1.
+- Next: Await Claude's follow-up.
+- Questions for Hanzala: KMI All Share or separate KMI-30 flag?

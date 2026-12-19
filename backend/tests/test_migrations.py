@@ -1,11 +1,8 @@
-"""Runs the real migrations in a throwaway database on the TEST_DATABASE_URL server.
+"""Runs the real migrations in a throwaway database (`scratch_db_url`, root conftest.py).
 
-Never uses DATABASE_URL: each run creates its own uniquely named database, migrates only
-that one, and drops it afterwards, so an application database can't be downgraded.
+Never uses DATABASE_URL; the database name is re-verified before every downgrade.
 """
 
-import os
-import uuid
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -14,43 +11,24 @@ import sqlalchemy as sa
 from alembic import command
 from alembic.config import Config
 
+from conftest import verify_scratch_database
 
-def server_url() -> str | None:
-    return os.environ.get("TEST_DATABASE_URL")
-
-
-pytestmark = [
-    pytest.mark.db,
-    pytest.mark.skipif(not server_url(), reason="TEST_DATABASE_URL not set"),
-]
+pytestmark = pytest.mark.db
 
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 
 
 @pytest.fixture
-def scratch_url() -> Iterator[str]:
-    server = sa.make_url(str(server_url()).replace("postgresql://", "postgresql+psycopg://", 1))
-    name = f"investiq_test_{uuid.uuid4().hex[:12]}"
-    admin = sa.create_engine(server, isolation_level="AUTOCOMMIT")
-    with admin.connect() as conn:
-        conn.execute(sa.text(f'CREATE DATABASE "{name}"'))
-    try:
-        yield server.set(database=name).render_as_string(hide_password=False)
-    finally:
-        with admin.connect() as conn:
-            conn.execute(sa.text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
-        admin.dispose()
-
-
-@pytest.fixture
-def engine(scratch_url: str) -> Iterator[sa.Engine]:
+def engine(scratch_db_url: str) -> Iterator[sa.Engine]:
     cfg = Config(str(ALEMBIC_INI))
-    cfg.attributes["url"] = scratch_url
+    cfg.attributes["url"] = scratch_db_url
     command.upgrade(cfg, "head")
     command.check(cfg)  # fails if the models and the migration drift apart
-    eng = sa.create_engine(scratch_url)
+    eng = sa.create_engine(scratch_db_url)
     yield eng
     eng.dispose()
+    # Re-check right before the destructive step: downgrade must only ever hit the scratch DB.
+    verify_scratch_database(scratch_db_url, sa.make_url(scratch_db_url).database or "")
     command.downgrade(cfg, "base")
     # Round trip: up again after down proves downgrade left nothing behind, then clean up.
     command.upgrade(cfg, "head")

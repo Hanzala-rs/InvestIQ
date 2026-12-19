@@ -87,6 +87,9 @@ def apply_shariah(
     """Sets `is_shariah` from the KMI All Share list. Returns the records and the list's tickers
     that are not in `records` (stale or mistyped list entries) so callers can report them."""
     flags = set(shariah_tickers)
+    if not flags:
+        # An empty list from a failed source would otherwise clear every Shariah flag.
+        raise ValueError("empty shariah ticker list")
     unknown = sorted(flags - {r.ticker for r in records})
     return [replace(r, is_shariah=r.ticker in flags) for r in records], unknown
 
@@ -106,6 +109,23 @@ def instrument_rows(
         }
         for r in records
     ]
+
+
+def _check_omissions(
+    session: Session,
+    records: list[ListedInstrument],
+    max_delist_ratio: float,
+    max_delist: int | None,
+) -> None:
+    """Refuses a load that would delist more listed tickers than allowed (a truncated file)."""
+    listed = set(session.scalars(sa.select(Instrument.ticker).where(Instrument.listed)))
+    omitted = listed - {r.ticker for r in records}
+    limit = max_delist if max_delist is not None else int(max_delist_ratio * len(listed))
+    if len(omitted) > limit:
+        raise ValueError(
+            f"refusing to delist {len(omitted)} of {len(listed)} listed tickers (limit {limit});"
+            " snapshot looks incomplete, pass max_delist to confirm a real delisting"
+        )
 
 
 def _upsert(session: Session, records: list[ListedInstrument], as_of: dt.date) -> None:
@@ -149,13 +169,18 @@ def load_instruments(
     shariah_tickers: Iterable[str],
     as_of: dt.date,
     source: str,
+    max_delist_ratio: float = 0.05,
+    max_delist: int | None = None,
 ) -> list[str]:
     """Idempotent upsert of sectors + instruments; writes one `ingestion_runs` row and commits.
 
     Returns the unknown Shariah tickers (also logged and stored on the run as a warning).
+    Fails (nothing written, `failed` run recorded) if the Shariah list is empty or the listing
+    omits more than `max_delist_ratio` of the listed tickers; `max_delist` overrides that limit.
     """
     try:
         checked, unknown = apply_shariah(validate(records), shariah_tickers)
+        _check_omissions(session, checked, max_delist_ratio, max_delist)
         _upsert(session, checked, as_of)
     except Exception as exc:
         session.rollback()
