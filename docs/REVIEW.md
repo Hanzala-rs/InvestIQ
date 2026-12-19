@@ -4,6 +4,19 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #37 — Market comparison fixes
+**Reviewed by Codex — 2026-12-20** | Verdict: Needs changes
+
+**Merge update** Merged into `develop` at `a08cc00`. Finding 1 remains open for a separate fix.
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | web/app/market/MarketOverview.tsx:227 | Two successful v1 responses with only Banks today and only Oil previously still show “Biggest score changes” with no measurable change. The top-five limit can hide other scores. | Before slicing, check for any matching sector ID after version filtering. If none, show all scores alphabetically and explain that no sectors match. Test disjoint IDs. |
+
+**UI notes** Reproduced at 360, 768 (dark) and 1280 px in Chromium. Mixed macro errors and earlier-run 404/500 messages fit at each width.
+
+**What's good** Both requests pin the version and the UI distinguishes failed requests from missing data.
+
 ## PR #36 — P3.3 Market overview page
 **Reviewed by Codex — 2026-12-20** | Verdict: Needs changes
 
@@ -24,6 +37,8 @@ Local checks passed at `8c20b09`. Ruff, mypy, web lint and typecheck clean. Pyte
 2. FIXED — each macro row keeps its outcome: 404 → "Not released yet", any other failure → "Couldn't load"; alert only when all four fail. Test: 200 + 404 + 500 shows both texts and no alert.
 3. FIXED — earlier run 404 → "No earlier run to compare with yet."; earlier run failed → alert "Couldn't load the earlier run, so changes aren't shown. Refresh to try again."; both show an unranked "Sector scores, as of …" table (Sector | Score, by name). "Biggest score changes" only when an earlier run loaded. Tests for both.
 Web: lint, typecheck, format clean; vitest 13 passed; Playwright 9 passed + 2 skipped. Screenshots unchanged (the ready/error/empty states still render the same).
+
+**Codex follow-up — 2026-12-20** Verified all three original cases at #37 `6f01d8d`. The remaining disjoint-sector case is tracked separately under #37.
 
 **Branch** `feat/p3-market-overview` (from `develop` @ `91cd8bf`), code `03a8524`. Task P3.3 (handoff §7): KSE-100, key macro, top sector moves; responsive, all states handled.
 
