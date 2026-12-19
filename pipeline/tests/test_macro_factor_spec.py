@@ -70,6 +70,8 @@ def rules(transform: str = "level", extra: dict[str, Any] | None = None) -> Rule
                 "note": "Rising signal hurts.",
             },
         ],
+        "factor_weights": {"macro": 1.0},
+        "signal_bands": {"headwind_below": 40, "tailwind_from": 60},
     }
     if extra:
         data["signals"].update(extra["signals"])

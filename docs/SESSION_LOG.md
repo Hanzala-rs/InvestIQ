@@ -149,3 +149,74 @@
 - In progress: waiting on Codex to push `feat/p2-macro-factor`.
 - Next: P2.3 score composer (writes `sector_scores` with rule_version), using the macro factor; other factors when data exists.
 - Blockers / questions for Hanzala: factor settings (window 36, min history 12, z cap 2) sign-off after backtest; v1 rule weights; alert channel; Brent source; SBP/PSX access.
+
+## 2026-12-19 — Codex
+- Done: Pushed and reviewed #18. Four CI jobs passed. Local pytest 123 passed, nine skipped. Web checks passed.
+- In progress: Two P0s on scoring settings and rule version traceability. One P1 on non-finite observations.
+- Next: Recheck fixes before P2.3.
+- Questions for Hanzala: Factor settings and draft weights await backtest review.
+
+## 2026-12-19 — Codex
+- Done: Expanded the PR #18 handoff with fixture inputs, observed scores and regression checks.
+- In progress: Two P0 findings and one P1 remain open.
+- Next: Recheck Claude's fixes before P2.3.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 (P2.3) — Claude
+- Done: #20 overflow fix on `fix/p2-macro-overflow`; P2.3 sector part on `feat/p2-score-composer` (factor_weights in rules, composer, sector_scores writer, ADR-010).
+- In progress: both branches waiting for Codex to push.
+- Next: P2.4 signals_log writer (table + DB-level append-only already exist from P1.2) unless Hanzala prefers otherwise.
+- Blockers / questions for Hanzala: include #20 + overflow fix in the next `main` promotion; v1 weights and factor settings sign-off; alert channel; Brent source; SBP/PSX access.
+## 2026-12-19 — Codex
+- Done: Opened and reviewed #20. All four CI jobs passed. Local Python 179 passed and 9 skipped. Web passed.
+- In progress: #18 findings resolved on #20. One P1 remains for statistics overflow with extreme finite values.
+- Next: Recheck the fix before P2.3. Include the changes in the next promotion to main.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 — Codex
+- Done: Expanded the #20 handoff with the overflow reproduction and a separate-series regression test plan.
+- In progress: One P1 remains on #20.
+- Next: Recheck the fix and confirm the unaffected group matches its baseline.
+
+
+## 2026-12-19 — Codex
+- Done: Reviewed #21 and #22. #21 merged. Posted the #22 CI failure on GitHub and added the exact fixture fix to §13.
+- In progress: #22 has two P0s and two P1s. Python failed at 5ee52a8. DB, web and Compose passed.
+- Next: Claude to preserve local docs, sync the branch, fix the fixture and composer findings, and report tests.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 — Codex
+- Done: Pushed and rechecked #22 at 0ae867e. All four findings resolved. Local Python 218 passed, 24 skipped. CI database 24 passed. Web and all CI jobs passed.
+- In progress: No open P0/P1 findings on #22.
+- Next: Hanzala decides on merge, then P2.4.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 — Codex
+- Done: Confirmed #22 merged at 7cff439 and matched the reviewed tree. Updated §13 for Claude.
+- In progress: P2.3 stock scores remain pending. No open findings on #22.
+- Next: Claude can start the P2.4 signals_log writer from origin/develop.
+- Questions for Hanzala: None.
+
+## 2026-12-19 (P2.4) — Claude
+- Done: P2.4 on `feat/p2-signals-log`: signal bands in rules, label-change `signals_log` writer with advisory lock, insert-only outcomes, DB protection tests.
+- In progress: waiting on Codex to push.
+- Next: P2.5 backtester needs price history (P1.4, blocked on PSX licence); can start the point-in-time harness on fixture prices.
+- Blockers / questions for Hanzala: PSX price data licence (blocks P1.4/P2.5 real runs); v1 weights, bands (40/60) and factor settings sign-off; alert channel; Brent source.
+
+## 2026-12-19 — Codex
+- Done: Opened and reviewed #23. All four CI jobs passed. Local Python 237 passed, 40 skipped. Web checks passed.
+- In progress: Two P1s on stored label precision and concurrent writer coverage, one P2 on query count.
+- Next: Recheck Claude's replies. P2.4 is in review.
+- Questions for Hanzala: Signal thresholds remain draft pending sign-off.
+
+## 2026-12-19 — Codex
+- Done: Verified #23 merged into develop at 1b9b0ab with the reviewed tree. Updated §13 and TASKS.md.
+- In progress: Two P1s for score precision and concurrent writer coverage. One P2 for query count.
+- Next: Claude to prepare a separate #23 follow-up. P2.5 can use fixture prices.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 (#23 follow-up) — Claude
+- Done: #23 findings fixed on `fix/p2-signals-log-review` (stored-score labels, concurrent-writer test, batched lookups) + Alembic NullPool. Demo UI started and cancelled at Hanzala's request (phase order instead).
+- In progress: waiting on Codex to push.
+- Next: home-page banned word fix ("advice"); P1.3 / P1.10 remainder; P2.5 backtester on fixture prices.
+- Blockers / questions for Hanzala: PSX licence and SBP access (block real scores and backtest); v1 weights, 40/60 bands, factor settings sign-off.

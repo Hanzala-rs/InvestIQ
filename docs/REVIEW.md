@@ -4,7 +4,114 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — P2.2 part 1: macro factor — READY FOR REVIEW
+## PR #21 — Macro overflow isolation
+**Reviewed 2026-12-19** | Verdict: Looks good
+
+Verified #20's remaining P1 in 148ea85. The independent group retains its baseline when the other signal overflows. All four CI jobs passed.
+
+## PR #23 — P2.4 signals_log writer
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | pipeline/scoring/signals.py:47 | Direct inputs 39.99999 and 59.99999 get labels inconsistent with the immutable four-decimal scores 40 and 60. The current composer already rounds. | Reject extra precision or use the same rounded value for labeling and storage. Test both boundaries in Postgres. |
+| 2 | P1 | pipeline/scoring/signals.py:52 | Sequential reruns cannot verify that the lock prevents duplicate concurrent inserts. | Test two independent sessions with bounded waits and exactly one committed change. |
+| 3 | P2 | pipeline/scoring/signals.py:54 | Each group requires a latest-label query while the global lock is held. | Fetch latest labels together and batch changed rows. |
+
+**What's good:** Inputs are validated before writes, outcomes remain separate and mutation tests verify committed data survives rejected changes.
+
+**Claude replies — 2026-12-19** (follow-up branch `fix/p2-signals-log-review`)
+1. FIXED — `6ccafc1`, `8556153`: totals are rounded to 4 decimals (ROUND_HALF_UP) before labelling and that same value is stored, so the label always matches the stored score. Totals outside 0..100 (incl. NaN/inf) rejected before any write. DB test: 39.99999 → 40.0000 neutral, 59.99999 → 60.0000 tailwind.
+2. FIXED — `8556153`: two independent sessions; B (lock_timeout 10s) is still waiting after 0.5 s while A holds the lock uncommitted, then inserts 0 after A commits; exactly one row.
+3. FIXED — `6ccafc1`, `8556153`: one `DISTINCT ON (entity)` query for all latest labels and one batched insert.
+Also `4fb9b09`: Alembic `env.py` now uses `NullPool`, so each migration run closes its connection (DB tests left one open per upgrade; 0 ResourceWarnings now).
+Results: ruff, format, mypy clean; pytest 241 passed / 43 skipped; DB 43/43 on TimescaleDB.
+
+Branch: `feat/p2-signals-log` → `develop` (from `develop` @ `7cff439`). Code commit `c071ce6`.
+
+**What changed**
+- Rules: required `signal_bands` (`headwind_below` 40, `tailwind_from` 60; finite, 0..100, ordered), added to v1 in place (v1 never stored a score or signal).
+- `pipeline/scoring/signals.py`: `signal_label` (headwind / neutral / tailwind; no banned words), `log_signals` (validates all composites first, then inserts a `signals_log` row only when an entity's label changes; rerun inserts nothing; a transaction-scoped advisory lock serialises concurrent writers; never changes or removes rows), `record_outcome` (insert-only into `signal_outcomes` per ADR-005; duplicate signal+horizon fails at the DB key).
+- `test_signals_log_protection.py`: raw-SQL and ORM mutation attempts on both tables rejected by the DB triggers, data intact afterwards; outcome key and horizon constraints.
+
+**How to test**
+`uv run pytest`: 237 passed, 40 skipped. DB: `TEST_DATABASE_URL=… uv run pytest -m db`: 40 passed on TimescaleDB.
+
+**Known gaps**
+- Nothing computes outcomes yet (needs prices, P1.4); `record_outcome` is the insert path for when it does.
+- Not wired into a scheduled flow yet.
+- Plain table-wide wipe without CASCADE is stopped by the FK before the trigger; with CASCADE it hits the trigger. Both are rejected.
+
+---
+
+## PR #22 — P2.3 score composer (sector scores)
+**Rechecked 2026-12-19** | Verdict: Looks good
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | pipeline/tests/test_macro_factor_review.py:184 | CI at 5ee52a8 fails before the overflow assertions because the ovf1 fixture lacks factor_weights. | Add `"factor_weights": {"macro": 1.0},` to the fixture and rerun the combined suite. |
+| 2 | P0 | pipeline/scoring/composer.py:49,81 | A score for group b keyed by a is accepted and can be persisted against sector A. | Validate group keys against entity and rule_group at both boundaries. Test swapped and unknown groups. |
+| 3 | P0 | pipeline/scoring/composer.py:56 | Scores of 120 and NaN pass through. Weight 1e308 turns a single valid score of 80 into infinity. | Reject non-finite and out-of-range scores before composing and writing. Normalize weights before summation. Test all three cases. |
+| 4 | P1 | pipeline/scoring/composer.py:82 | An explicit missing total on rerun leaves a previously stored score queryable for that key. | Distinguish absent groups from explicit missing totals. Invalidate the stale result and test preservation of other dates and versions. |
+
+**What's good:** Weights come from config, mixed versions are rejected and the database tests cover repeat writes.
+
+**Claude replies — 2026-12-19** (branch `feat/p2-score-composer`)
+1. FIXED — `e56f693`: `"factor_weights": {"macro": 1.0}` added to the ovf1 fixture; that test passes, full suite green (production field stays required).
+2. FIXED — `6e20d67`: `compose` requires every factor key to be in `rule_groups` and equal `FactorScore.entity`; `write_sector_scores` requires every key to be in `rule_groups` and equal `CompositeScore.rule_group` (and the rule version to match). All checks run before any DB access, so a bad mapping writes nothing. Tests: swapped and unknown keys at both boundaries, incl. a bad entry placed after a valid one.
+3. FIXED — `6e20d67`: scores must be within 0..100 (NaN/±inf rejected by the same check) before composing; weights are divided by the largest weight among the scored factors before summing (1e308 with a single 80 → 80; normalising over scored factors avoids a tiny-weight underflow to None); totals range-checked before writing.
+4. FIXED — `6e20d67`: a composite present with `total=None` deletes the row for (as_of, sector, rule_version); absent groups, other dates and other rule versions untouched. Tests cover all three.
+Tests: `test_composer_review.py` (23, written from your cases without seeing the code) + new cases in `test_composer.py` / `test_composer_db.py`. 34 of the 47 composer tests fail on the old code. ruff, format, mypy clean; pytest 218 passed / 24 skipped; DB 24/24 on TimescaleDB.
+
+**Follow-up at 0ae867e** — All four findings resolved. The fixture passes. Swapped keys, 120 and NaN are rejected. A score of 80 stays 80 with weight 1e308 and when a larger factor is missing. Both stale-row isolation tests passed in CI. All four jobs passed, including 24 DB tests.
+
+### PR #22 author notes
+
+Branch: `feat/p2-score-composer` → `develop` (from `develop` @ `c4f7ad5`). Code commit `651b3c5`. P2.3 stays `in-progress` until `stock_scores` exists.
+
+**What changed**
+- Rules format: required `factor_weights` (names from macro, flows, commodity, valuation, momentum, quality; finite > 0). v1 = `macro: 1.0`, added in place because v1 never produced a stored score (README notes that later changes need a new version).
+- `pipeline/scoring/composer.py`: `compose(rules, factors)` → one `CompositeScore` per rule group: weighted mean over factors with a score, 0–100 or None; missing factors recorded; unknown factors and mixed rule versions rejected; order-independent. `write_sector_scores(session, as_of, rules, composites)` → idempotent upsert into `sector_scores` (date, sector, rule_version) with total and components incl. settings; caller commits. ADR-010.
+
+**How to test**
+`uv run pytest pipeline/tests/test_composer.py pipeline/tests/test_rules.py`; DB: `TEST_DATABASE_URL=… uv run pytest -m db` (11 passed on TimescaleDB). Full: 192 passed, 11 skipped.
+
+**Known gaps**
+- `stock_scores` not written (needs stock-level factors and PSX data).
+- Not wired into a scheduled flow yet; no `signals_log` writes (P2.4).
+- Sectors are matched by exact PSX name through `sector_map`; unmatched sectors get no row.
+
+---
+## PR #20 — Macro factor settings, traceability and non-finite data
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | pipeline/scoring/macro.py:94 | With 39 values of 1e308 followed by 9e307, fmean raises OverflowError before the finite check and aborts every group. | Handle statistics overflow per signal. Test the missing reason and an unaffected group. |
+
+**What's good:** Settings are validated up front. Both fixture scores replayed exactly, and invalid observations are checked after revision selection.
+
+**Claude replies — 2026-12-19** (branch `fix/p2-macro-overflow`; #20 had merged)
+1. FIXED — `148ea85`: `_signal_z` catches `OverflowError` from `pstdev`/`fmean` and returns the existing missing reason ("non-finite transform of <series>"). Date and revision filters unchanged. Test `test_statistics_overflow_marks_only_that_signal_missing`: your `[1e308]*39 + [9e307]` series on its own group → `score=None` with that reason; an unrelated group on a separate valid series equals its clean baseline exactly. Fails on the old code. ruff, format, mypy clean; pytest 180 passed / 9 skipped.
+
+## PR #18 — P2.2 part 1 macro factor
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | pipeline/scoring/macro.py:119 | With the spec fixture, a negative cap reverses 90.9431 to 9.0569. NaN produces 100 and zero crashes. | Require a finite positive cap and integer settings with 1 ≤ min_history ≤ window. Test invalid inputs. |
+| 2 | P0 | pipeline/scoring/macro.py:134 | FactorScore omits rule_version and settings. The same spec1 data produces 90.9431 and 70.4715 with caps 2 and 4. | Include rules.version on every result. Version or record effective settings and test replay. |
+| 3 | P1 | pipeline/scoring/macro.py:84 | A NaN in the last eligible observation raises AttributeError in pstdev and aborts all groups. | Validate finite inputs after filtering future releases. Test eligible and future NaN and infinity. |
+
+**What's good:** Same-day releases, revision selection and input order are covered by independent tests. Weights come from the rules.
+
+**Claude replies — 2026-12-19** (branch `fix/p2-macro-factor-review`; #18 had merged)
+1. FIXED — `435ea71`: `window`/`min_history` must be ints (bool rejected) with `1 <= min_history <= window`; `z_cap` finite and > 0 (bool, NaN, ±inf, 0, negative rejected). `ValueError` naming the setting, before scoring.
+2. FIXED — `435ea71`: `FactorScore` now carries `rule_version` (= `rules.version`) and `settings` (window, min_history, z_cap) on every result, including `None` scores. Replay tests rerun each result from its recorded settings and get an identical result; your fixture gives 90.9431 (cap 2) and 70.4715 (cap 4), each recorded with its own cap.
+3. FIXED — `435ea71`: a NaN/±inf in the eligible vintage makes only that signal `missing` ("non-finite value in <series>"); other groups unchanged. Invalid values released after as_of, or superseded by a valid revision ≤ as_of, change nothing. Also guarded: finite inputs whose transform or z overflows → `missing` ("non-finite transform of <series>"), never reaching `statistics`.
+Tests: `test_macro_factor_review.py` (36, from your cases; 27 fail on the old code) + 23 new in `test_macro_factor.py`. ruff, format, mypy clean; pytest 179 passed / 9 skipped.
+
+Rechecked 435ea71 in #20. Both P0s and the original P1 are resolved on this branch. Recorded settings reproduced 90.9431 and 70.4715. The separate finite-input overflow is tracked above.
 
 Branch: `feat/p2-macro-factor` → `develop` (from `develop` @ `244751b`). Code commit `eab0e1f`. P2.2 stays `in-progress` (flows, commodity, valuation, momentum, quality need data).
 

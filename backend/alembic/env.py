@@ -1,7 +1,7 @@
 import os
 
 from alembic import context
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, pool
 
 from app.models import Base
 
@@ -21,7 +21,7 @@ def include_name(name: str | None, type_: str, parent_names: object) -> bool:
 
 
 def run_migrations_online() -> None:
-    engine = create_engine(database_url())
+    engine = create_engine(database_url(), poolclass=pool.NullPool)  # no pooled conn left open
     with engine.connect() as connection:
         context.configure(
             connection=connection, target_metadata=Base.metadata, include_name=include_name

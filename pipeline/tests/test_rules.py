@@ -35,6 +35,8 @@ BASE: dict[str, Any] = {
             "note": "Costlier construction credit.",
         },
     ],
+    "factor_weights": {"macro": 1.0, "flows": 0.5},
+    "signal_bands": {"headwind_below": 40, "tailwind_from": 60},
 }
 
 
@@ -52,6 +54,7 @@ def test_valid_file_loads_deterministically(tmp_path: Path) -> None:
     assert rules.version == "test1"
     assert rules.effective_from == dt.date(2026, 12, 19)
     assert [r.id for r in rules.rules] == ["banks_policy_rate", "cement_policy_rate"]
+    assert rules.factor_weights == {"macro": 1.0, "flows": 0.5}
     assert load_rules(path) == rules
 
 
@@ -79,6 +82,19 @@ def _rule(**kw: object) -> Callable[[dict[str, Any]], object]:
         (lambda d: d["rule_groups"].append("autos"), "without a rule"),
         (lambda d: d["rule_groups"].append("banks"), "duplicate group"),
         (lambda d: d["signals"].update(Bad={"series_id": "X", "transform": "level"}), "signals"),
+        (lambda d: d.pop("factor_weights"), "factor_weights"),
+        (lambda d: d.update(factor_weights={}), "factor_weights"),
+        (lambda d: d["factor_weights"].update(sentiment=1.0), "factor_weights"),
+        (lambda d: d["factor_weights"].update(macro=0), "factor_weights"),
+        (lambda d: d["factor_weights"].update(macro=-1.0), "factor_weights"),
+        (lambda d: d["factor_weights"].update(macro=float("inf")), "factor_weights"),
+        (lambda d: d.pop("signal_bands"), "signal_bands"),
+        (lambda d: d["signal_bands"].pop("tailwind_from"), "tailwind_from"),
+        (lambda d: d["signal_bands"].update(extra=1), "extra"),
+        (lambda d: d["signal_bands"].update(headwind_below=-1), "headwind_below"),
+        (lambda d: d["signal_bands"].update(tailwind_from=101), "tailwind_from"),
+        (lambda d: d["signal_bands"].update(tailwind_from=float("nan")), "tailwind_from"),
+        (lambda d: d["signal_bands"].update(headwind_below=61), "headwind_below must be <="),
     ],
 )
 def test_invalid_file_is_rejected(
@@ -111,4 +127,7 @@ def test_duplicate_yaml_key_is_rejected(tmp_path: Path, old: str, new: str, key:
 
 
 def test_shipped_v1_loads() -> None:
-    assert load_rules(V1).version == "v1"
+    v1 = load_rules(V1)
+    assert v1.version == "v1"
+    assert v1.factor_weights == {"macro": 1.0}
+    assert (v1.signal_bands.headwind_below, v1.signal_bands.tailwind_from) == (40, 60)
