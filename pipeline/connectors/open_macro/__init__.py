@@ -11,6 +11,8 @@ from collections.abc import Callable
 from pathlib import Path
 from urllib.request import Request, urlopen
 
+from pipeline.alerts import alert
+
 log = logging.getLogger(__name__)
 
 IMF = "https://api.imf.org/external/sdmx/2.1/data"
@@ -58,19 +60,42 @@ def check_csv(body: bytes) -> None:
 
 
 def download(out: Path, day: dt.date, get: Callable[[str], bytes] = fetch) -> list[str]:
-    """Saves each source as <out>/<provider>/<day>/<file>; returns the ones that failed."""
+    """Saves each source as <out>/<provider>/<day>/<file>; returns the ones that failed.
+
+    Invalid bodies go to <out>/quarantine/<provider>/<file>.<UTC stamp>; every failure alerts.
+    """
     failed = []
     for name, url in SOURCES.items():
         provider, filename = name.split("/")
         try:
             body = get(url)
+        except Exception as error:  # one broken source must not stop the others
+            log.exception("%s fetch failed", name)
+            alert("open_macro", f"{name}: fetch failed: {error!r}")
+            failed.append(name)
+            continue
+        try:
             check_csv(body)
-        except Exception:  # one broken source must not stop the others
-            log.exception("%s failed", name)
+        except Exception as error:  # csv.Error and UnicodeDecodeError too
+            # No .csv suffix and a separate folder, so nothing globbing good data picks it up.
+            stamp = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%S%fZ")
+            bad = out / "quarantine" / f"{name}.{stamp}"
+            try:
+                bad.parent.mkdir(parents=True, exist_ok=True)
+                bad.write_bytes(body)
+                where = f"quarantined at {bad}"
+            except OSError as qerr:  # a storage error must not stop later sources
+                where = f"quarantine failed ({qerr})"
+            alert("open_macro", f"{name}: invalid body ({error}), {where}")
             failed.append(name)
             continue
         path = out / provider / day.isoformat() / filename
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(body)
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(body)
+        except OSError as error:
+            alert("open_macro", f"{name}: save failed: {error}")
+            failed.append(name)
+            continue
         log.info("saved %s", path)
     return failed

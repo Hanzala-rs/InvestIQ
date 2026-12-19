@@ -76,12 +76,13 @@ def test_unknown_shariah_ticker_is_a_warning(session: Session) -> None:
     assert runs(session) == [("warning", 8, "unknown shariah tickers: NOPE")]
 
 
-def test_bad_input_records_failed_run(session: Session) -> None:
+def test_bad_input_records_failed_run(session: Session, caplog: pytest.LogCaptureFixture) -> None:
     dup = ListedInstrument("HBL", "Habib Bank", "COMMERCIAL BANKS")
     with pytest.raises(ValueError):
         load_instruments(session, [*LISTING, dup], SHARIAH, D1, "test")
     assert snapshot(session) == []
     assert runs(session) == [("failed", 0, "duplicate tickers: HBL")]
+    assert "ALERT source=instruments test: load failed" in caplog.text
 
 
 def test_single_unconfirmed_omission_delists_nothing(session: Session) -> None:

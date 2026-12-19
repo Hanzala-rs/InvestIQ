@@ -14,7 +14,7 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 | P1.7 | NCCPL FIPI/LIPI connector | todo | |
 | P1.8 | MUFAP connector | todo | |
 | P1.9 | PMEX connector | todo | |
-| P1.10 | Pandera validation + failure alerts | todo | |
+| P1.10 | Pandera validation + failure alerts | in-progress | `feat/p1-validation` |
 
 ## Phase 2 — Scoring + backtest
 | ID | Task | Status | Branch / PR |

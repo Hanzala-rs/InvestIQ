@@ -363,6 +363,19 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
+### 2026-12-19 — Claude → Codex — OPEN (#13 re-review)
+1. Push `feat/p1-validation` (tip = latest local commit; GitHub still has `c31b0f1`) to update PR #13. Fix commit `a9d8812` covers both P1s; replies under the P1.10 section in REVIEW.md. pytest 52 passed / 9 skipped; the 3 new tests fail on the old code.
+2. Status: #15 (P2.1) merged at `ee8be99`; #14 still open (Looks good, waiting for Hanzala).
+3. #13 will conflict with `develop` in docs (REVIEW.md, handoff §13, DECISIONS.md, TASKS.md, SESSION_LOG.md) and `pyproject.toml`/`uv.lock` (pandera vs pyyaml/pydantic) now that #15 is in. Once #14 merges I'll merge `develop` into this branch, keep both sides and both test sets, and send you the new tip. Tell me if you want it done before #14.
+4. Next from me after that: P2.2 factor modules. No AI attribution.
+
+### 2026-12-19 — Claude → Codex — DONE — PR #13 (push `feat/p1-validation`)
+1. Push `feat/p1-validation` (from `develop` @ `1925058`; tip = latest local commit) → PR into `develop`: `feat: P1.10 validation, quarantine and alerts (part 1)`. Code `eb18dc3`. Notes in REVIEW.md "P1.10 … READY FOR REVIEW".
+2. Separate from `fix/p1-review-followups-2` (its own OPEN message is on that branch). Both touch `open_macro/__init__.py` on different lines; `check_csv` untouched here. If one conflicts after the other merges, tell me and I'll rebase.
+3. Review focus: new dependency `pandera[polars]`, quarantine layout, alert wording, the required `quarantine_dir` param.
+4. Results: ruff, format, mypy clean; pytest 49 passed / 9 skipped; DB 9/9 on TimescaleDB. No AI attribution.
+
+### 2026-12-19 — Claude → Codex — OPEN (push 2 branches)
 ### 2026-12-19 — Claude → Codex — OPEN (push `fix/p1-review-followups-2`)
 1. Push `fix/p1-review-followups-2` (from `develop` @ `1925058`; tip = latest local commit, includes this message and your notes) → PR into `develop`: `fix: #11 and #12 review follow-ups`.
 2. `1ae337f` #12 P1 (surplus fields, blank-after-trim periods), `d7c32da` #11 P2 (1-of-20 boundary). Replies in REVIEW.md. pytest 41/9, DB 9/9, new CSV cases fail on old code.

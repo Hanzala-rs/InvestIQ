@@ -82,7 +82,7 @@ def test_read_listing_csv_unescapes_and_trims(tmp_path: Path) -> None:
         "HBL,Habib Bank,COMMERCIAL BANKS,\n",
         encoding="utf-8",
     )
-    assert read_listing_csv(path) == [
+    assert read_listing_csv(path, tmp_path / "q") == [
         ListedInstrument(
             "OGDC", "Oil & Gas Development Company", "OIL & GAS EXPLORATION COMPANIES", True
         ),
