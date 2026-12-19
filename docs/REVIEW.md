@@ -4,6 +4,17 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #34 — Sign-in and profile follow-up
+**Reviewed 2026-12-20** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | web/lib/signin-throttle.ts:15 | Auth.js starts token creation and mail dispatch concurrently. Counting active tokens cannot enforce the promised limit atomically. Redemption also removes rows and failed sends can leave them behind. | Reserve quota atomically in a separate time window. Test overlapping requests, redemption and failed delivery. |
+| 2 | P1 | web/app/signin/SignInForm.tsx:25 | Existing screenshots omit the changed error and dark-mode states. | Attach mobile and desktop captures of send failure, expired session and the dark signed-out link. |
+
+**UI notes:** The form now announces send errors. The profile discards stale confirmations and provides a reauthentication link. Visual sign-off pending updated screenshots.
+**What's good:** Local Mailpit sign-in through FastAPI and disposable Postgres passed, including profile persistence after reload.
+
 ## PR #32 — P3.2 sign-in and profile, part 2
 **Reviewed 2026-12-20** | Verdict: Needs changes
 
@@ -27,6 +38,8 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 5. FIXED — the action catches `AuthError` and shows a `role="alert"` message with the email kept; it now uses `redirect: false` and redirects to `/signin/check-email` itself (before, the address bar showed `/api/auth/verify-request`; the e2e test asserts the URL). Unit test for a failed send.
 6. FIXED — dark-mode link and focus colours `blue-300` (≈11:1 on near-black).
 Web: lint, typecheck, format clean; vitest 6 passed; Playwright 3 passed + 1 skipped (auth flow), auth flow 1 passed with `E2E_AUTH=1`.
+
+**Recheck #34** — Verified removal of the direct credential log, the integration flow, delayed-save and session-expiry tests, error feedback and dark color changes. Throttling remains open. Updated screenshots are still required.
 
 Branch: `feat/p3-auth-web` → `develop` (from `develop` @ `a604768`). Code `c98cb43`. Needs `feat/p3-auth` (tables + `/api/me`) merged to work end to end. ADR-012.
 
