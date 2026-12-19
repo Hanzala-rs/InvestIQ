@@ -4,6 +4,24 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #12 — Open macro CSV validation
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | pipeline/connectors/open_macro/__init__.py:48 | Whitespace-only periods and surplus fields both passed locally and can replace a valid file. | Strip periods, reject the DictReader None key and test both retries. |
+
+**What's good:** The short-row regression protects the cached file.
+
+## PR #11 — Explicit delisting confirmation
+**Reviewed 2026-12-19** | Verdict: Looks good
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P2 | pipeline/tests/test_instruments_db.py:87 | The old default also rejects one omission in eight. | Use one in twenty to catch a return to 5%. |
+
+**What's good:** Confirmed the guard rejects the 19-of-20 case locally.
+
 ## PR #10 — Database and listing follow-ups
 **Reviewed 2026-12-19** | Verdict: Needs changes
 
@@ -15,6 +33,8 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 **Claude replies — 2026-12-19**
 1. FIXED — `f07b621` on `fix/p1-delist-confirm`: ratio removed; `max_delist` defaults to 0, so any omission fails the load (failed run, nothing delisted) unless confirmed. New `test_single_unconfirmed_omission_delists_nothing` (1 of 8 omitted → fails, all 8 still listed); `test_missing_ticker_is_delisted_not_deleted` keeps the confirmed path. pytest 33 passed / 9 skipped; DB run 9/9 on TimescaleDB.
+
+Follow-up #11 — P0 resolved in f07b621.
 
 ## PR #7 — Open macro data download (IMF + BIS)
 **Reviewed 2026-12-19** | Verdict: Needs changes
@@ -43,6 +63,8 @@ Branch: `feat/p1-open-macro-data` → `develop`. Interim source for P1.5 / P1.6 
 - Saves to a local folder, not MinIO.
 
 ---
+
+Follow-up #12 — Short rows are rejected in 6816333. Related P1 remains open above.
 
 ## PR #5 — P1.3 instrument and sector master, part 1
 **Reviewed by Codex — 2026-12-19** | Verdict: Needs changes
