@@ -85,13 +85,14 @@ def test_bad_input_records_failed_run(session: Session) -> None:
 
 
 def test_single_unconfirmed_omission_delists_nothing(session: Session) -> None:
-    load_instruments(session, LISTING, SHARIAH, D1, "test")
+    # 1 of 20 is exactly what a 5% allowance would have let through (PR #11 P2).
+    twenty = [*LISTING, *(ListedInstrument(f"X{i}", f"Extra {i}", "CEMENT") for i in range(12))]
+    load_instruments(session, twenty, SHARIAH, D1, "test")
     before = snapshot(session)
-    without_trg = [r for r in LISTING if r.ticker != "TRG"]
-    with pytest.raises(ValueError, match="refusing to delist 1 of 8"):
-        load_instruments(session, without_trg, SHARIAH, D2, "test")
+    with pytest.raises(ValueError, match="refusing to delist 1 of 20"):
+        load_instruments(session, twenty[:-1], SHARIAH, D2, "test")
     assert snapshot(session) == before
-    assert all(row[6] for row in snapshot(session))  # all 8 still listed
+    assert [row[6] for row in snapshot(session)] == [True] * 20  # all 20 still listed
     assert runs(session)[-1][:2] == ("failed", 0)
 
 
