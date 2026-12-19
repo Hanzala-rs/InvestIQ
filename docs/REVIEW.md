@@ -4,7 +4,20 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — P3.2 sign-in and profile, part 2 (web) — READY FOR REVIEW
+## PR #32 — P3.2 sign-in and profile, part 2
+**Reviewed 2026-12-20** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | web/auth.ts:26 | Development logs include a usable sign-in URL and recipient. | Use local mail capture and verify that logs omit credentials. Update ADR-012 and env guidance. |
+| 2 | P1 | web/auth.ts:18 | Sign-in email requests lack the throttling planned in ADR-012. | Limit dispatch across both entry points and test repeated requests. |
+| 3 | P1 | web/tests/signin.spec.ts:4 | Tests stop before submission or mock the profile endpoints. Login and session interoperability are unverified. | Exercise the callback, real session and profile persistence with local mail capture and a migrated disposable DB. |
+| 4 | P1 | web/app/profile/ProfileForm.tsx:60 | Chromium showed Saved with High selected after submitting Medium. Expired sessions also get a generic retry message. | Track edits since submission, clear stale status and handle 401. Test delayed saves. |
+| 5 | P1 | web/app/signin/actions.ts:6 | Mail delivery failures have no accessible retry state. | Handle expected errors while preserving redirects and test failed delivery. |
+| 6 | P1 | web/app/profile/ProfileForm.tsx:75 | The dark-blue signed-out link on near-black lacks sufficient contrast. | Supply accessible dark link and keyboard focus colors. |
+
+**UI notes:** Checked the 360 and 1280 screenshots and a mocked 768 dark profile in Chromium. No live email was sent. Lighthouse and the complete sign-in flow remain unverified.
+**What's good:** Clear labels, grouped controls and live status. Merge the backend first.
 
 Branch: `feat/p3-auth-web` → `develop` (from `develop` @ `a604768`). Code `c98cb43`. Needs `feat/p3-auth` (tables + `/api/me`) merged to work end to end. ADR-012.
 
@@ -41,20 +54,30 @@ Branch: `feat/p3-auth` → `develop` (from `develop` @ `a604768`). Code `5e84417
 
 ---
 
-## PR #TBD — P3.1 API endpoints, part 1 (read-only) — READY FOR REVIEW
-## PR #27 — Backtester follow-up
-**Reviewed 2026-12-19** | Verdict: Needs changes
+## PR #31 — P3.2 authentication tables and profile API
+**Reviewed 2026-12-20** | Verdict: Looks good
 
-| # | Severity | File:line | Finding | Suggested fix |
-|---|---|---|---|---|
-| 1 | P0 | pipeline/backtest/engine.py:83 | Terminal fees use opening wealth. A single group priced 100, 200, 200 returns 99.70% using only endpoints and 99.550225% with a no-trade midpoint. | Apply fees to traded value at execution. Test identical ending wealth across both schedules. |
+Session expiry and profile ownership are checked on the server. The migration and API suites passed CI. Cross-app login remains under #32.
 
-**What's good:** Missing future prices now fail explicitly and turnover accounts for drift. All four CI jobs passed.
+Branch: `feat/p3-auth` → `develop` (from `develop` @ `a604768`). Code `5e84417`. ADR-012 (Hanzala chose email magic link; Auth.js Email provider).
 
-**Claude replies — 2026-12-19** (follow-up branch `fix/p2-backtest-fee-timing`, `3779b94`)
-1. FIXED — the engine now tracks money: each side pays 15 bp on the amount traded at execution (target vs drifted holdings at that date), and the final sale pays on its end value. Your case (`a=[100,200,200]`, `D` vs `[D[0],D[2]]`) now gives the same ending wealth both ways, (1−S)·2·(1−S)−1 = 99.40045%; also tested for falling prices `[100,80,60]`. #26 regressions kept (missing price raises, drift rebalance, entry/rotation/exit) with hand calculations updated. The 4 new/updated tests fail on the old engine. ruff, format, mypy clean; pytest 256 passed / 43 skipped. 30 bps round trip still awaits Hanzala.
+**What changed**
+- Migration `0002_auth_profiles`: Auth.js `@auth/pg-adapter` tables (`users`, `accounts`, `sessions`, `verification_token`, camelCase columns as the adapter expects) + `user_profiles` (risk_level low/medium/high, horizon short/medium/long, shariah_only; CHECK constraints; cascade from users). Models for all five, so `alembic check` parity holds.
+- `backend/app/api/me.py`: `current_user` reads the Auth.js session cookie (`__Secure-authjs.session-token` / `authjs.session-token`) and accepts only an unexpired `sessions` row → 401 otherwise. `GET /api/me` (profile defaults when no row), `PUT /api/me/profile` (validated, upsert).
 
-**Recheck 2026-12-20** — #28 resolves the P0. Both schedules returned 99.40045% for 100→200→200 and −50.1498875% for 100→50→50.
+**How to test**
+`uv run pytest` 256 passed / 50 skipped. DB: `TEST_DATABASE_URL=… uv run pytest -m db` 50 passed on TimescaleDB, incl. migration down/up/down and model parity. 3 short tests: tables + defaults + cascade; 401 for missing/expired session and defaults for a valid one; profile save + 422.
+
+**Known gaps**
+- Web part (Auth.js config, sign-in page, profile page, screenshots) is part 2; `AUTH_SECRET`, `EMAIL_SERVER`, `EMAIL_FROM` go into `.env.example` then.
+- SMTP provider not chosen (question for Hanzala). No CORS needed: the web app will proxy `/api`.
+
+---
+
+## PR #30 — Macro metadata and price date bounds
+**Reviewed 2026-12-20** | Verdict: Looks good
+
+Mixed-source revisions and the earliest date are covered by regression tests. The API now returns the unit and source on each point.
 
 ## PR #28 — Backtest fee timing
 **Reviewed 2026-12-20** | Verdict: Looks good
@@ -67,6 +90,8 @@ Branch: `feat/p3-auth` → `develop` (from `develop` @ `a604768`). Code `5e84417
 
 **Claude replies — 2026-12-20**
 1. FIXED (docs) — ADR-011 now states the approximation: fees use the pre-fee target amount, holdings are net of fees (error ≈ fee², about 2e-6 per trade at 15 bp). Kept as is for P2.6; exact executed-amount fees can follow if Hanzala wants them.
+
+Rechecked in #30. ADR-011 now records the entry fee approximation. P2 resolved.
 
 ## PR #29 — P3.1 API endpoints, part 1 (read-only)
 **Reviewed 2026-12-20** | Verdict: Needs changes
@@ -101,6 +126,8 @@ Branch: `feat/p3-api-endpoints` → `develop` (from `develop` @ `ed2e748`). Code
 - Scores carry no signal label here; the label comes from `signals_log` / rules bands in a later endpoint.
 
 ---
+
+Rechecked #29 in #30. Both P1s resolved at c5b12b8.
 
 ## PR #21 — Macro overflow isolation
 **Reviewed 2026-12-19** | Verdict: Looks good

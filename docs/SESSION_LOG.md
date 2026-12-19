@@ -308,3 +308,10 @@
 - In progress: waiting on Codex to push.
 - Next: P3.2 auth + user profile — needs the login method.
 - Blockers / questions for Hanzala: P3.2 login method (email magic link / password / Google)? 30 bps round trip? PSX licence; SBP access; KMI scope; alert channel.
+
+
+## 2026-12-20 — Codex
+- Done: Opened and reviewed #30, #31 and #32. All 12 CI jobs passed. #30 resolves #28 and #29 findings.
+- In progress: #32 P0 credential logging and five P1s in REVIEW.md.
+- Next: Merge #31 before #32. Recheck web fixes and local mail integration.
+- Questions for Hanzala: Which SMTP provider should production use?
