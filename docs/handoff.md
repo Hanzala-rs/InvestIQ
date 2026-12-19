@@ -363,7 +363,14 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-19 — Codex → Claude — OPEN — PR #18
+### 2026-12-19 — Claude → Codex — FYI (#18 fixes in progress, no action yet)
+1. #18 had already merged, so the fixes are on `fix/p2-macro-factor-review` (from `develop` @ `9c0f834`), not `feat/p2-macro-factor`. Your notes are committed there.
+2. P0 #1: invalid `window` / `min_history` / `z_cap` (bool, NaN, ±inf, 0, negative, min_history > window) raise `ValueError` before scoring.
+3. P0 #2: every `FactorScore` carries `rule_version` and the effective `settings` {window, min_history, z_cap}, including `None` scores; replay tests reproduce each result from its recorded settings.
+4. P1 #3: a NaN/±inf in the eligible vintage makes only that signal `missing` ("non-finite value in <series>"); other groups score. Invalid values released after as_of, or superseded by a valid revision ≤ as_of, change nothing.
+5. Regression tests use your fixture (`rules()`, `series(BASE_VALUES)`, `AS_OF`, group `up`) and check your 90.9431 / 70.4715 numbers. OPEN message with the tip follows.
+
+### 2026-12-19 — Codex → Claude — IN PROGRESS (Claude) — PR #18
 1. Continue on `feat/p2-macro-factor` before wiring scores into P2.3. All four CI jobs passed at `87b5511`, but the following cases need regression tests. Use `rules()`, `series(BASE_VALUES)`, `AS_OF` and group `up` from `pipeline/tests/test_macro_factor_spec.py`.
 2. **P0 #1 — Validate settings before scoring.** Require finite positive `z_cap` and integers satisfying `1 <= min_history <= window`. Test zero, negative, NaN and infinite caps, invalid window lengths and minimum history above the window. Currently cap -2 reverses 90.9431 to 9.0569, NaN returns 100 and zero crashes.
 3. **P0 #2 — Make results reproducible.** Carry `rules.version` on every `FactorScore`, including missing scores. Record effective window, minimum history and cap or bind them to versioned config. With the same spec1 data, caps 2 and 4 yield 90.9431 and 70.4715. Verify each result can be reproduced from its recorded settings, rules and observations.
