@@ -38,7 +38,11 @@ def run_backtest(
     *,
     cost_bps: float = 30.0,
 ) -> BacktestResult:
-    """Equal weight over tailwind groups each period (cash if none), costs on turnover."""
+    """Equal weight over tailwind groups each period (cash if none).
+
+    cost_bps is round trip: each buy or sell side pays half, on turnover from the drifted
+    pre-trade weights; entry from cash, exit to cash and the final sale each pay one side.
+    """
     if len(dates) < 2 or list(dates) != sorted(set(dates)):
         raise ValueError("dates must be sorted, unique and at least 2")
     if not math.isfinite(cost_bps) or cost_bps < 0:
@@ -61,15 +65,25 @@ def run_backtest(
             for g, c in scores.items()
             if c.total is not None
         }
-        rets = {g: p[nxt] / p[d] - 1 for g, p in group_prices.items() if d in p and nxt in p}
+        # Choose with information at d only; a group priced at d must be priced at nxt.
+        eligible = {g: lab for g, lab in labels.items() if d in group_prices.get(g, {})}
+        if gaps := sorted(g for g in eligible if nxt not in group_prices[g]):
+            raise ValueError(f"missing price at {nxt} for {gaps}")
+        rets = {g: group_prices[g][nxt] / group_prices[g][d] - 1 for g in eligible}
         bench = benchmark[nxt] / benchmark[d] - 1
-        tail = sorted(g for g, lab in labels.items() if lab == "tailwind" and g in rets)
+        tail = sorted(g for g, lab in eligible.items() if lab == "tailwind")
         new = {g: 1 / len(tail) for g in tail}
+        # old = drifted pre-trade weights; each side costs half the round-trip cost_bps
         turnover = sum(abs(new.get(g, 0.0) - old.get(g, 0.0)) for g in new.keys() | old.keys())
-        cost = turnover * cost_bps / 10_000
-        port = sum(w * rets[g] for g, w in new.items()) - cost
-        for g, lab in labels.items():
-            if lab != "neutral" and g in rets:
+        cost = turnover * cost_bps / 2 / 10_000
+        grown = {g: w * (1 + rets[g]) for g, w in new.items()}
+        value = sum(grown.values()) + 1 - sum(new.values())
+        old = {g: v / value for g, v in grown.items()}
+        if nxt == dates[-1]:  # sell what is left at the end
+            cost += sum(old.values()) * cost_bps / 2 / 10_000
+        port = value - 1 - cost
+        for g, lab in eligible.items():
+            if lab != "neutral":
                 calls += 1
                 hits += rets[g] > bench if lab == "tailwind" else rets[g] < bench
         equity *= 1 + port
@@ -85,7 +99,6 @@ def run_backtest(
                 "cost": cost,
             }
         )
-        old = new
     return BacktestResult(
         periods,
         hits / calls if calls else None,
