@@ -23,8 +23,9 @@ INSERT INTO instruments (ticker, name, sector_id, is_shariah) VALUES
 INSERT INTO prices_daily VALUES
   ('LUCK', '2026-12-02', 10, 12, 9, 11, 100), ('LUCK', '2026-12-01', 9, 10, 8, 10, 50);
 INSERT INTO macro_series VALUES
-  ('CPI', '2026-10-01', '2026-11-01', 5.0, 'pct', 'pbs'),
-  ('CPI', '2026-10-01', '2026-12-10', 6.0, 'pct', 'pbs');
+  ('CPI', '2026-10-01', '2026-11-01', 5.0, 'PKR', 'SBP'),
+  ('CPI', '2026-10-01', '2026-12-10', 6.0, 'PKR', 'SBP'),
+  ('CPI', '2026-11-01', '2026-12-12', 7.0, 'USD', 'IMF');
 """
 
 
@@ -57,10 +58,24 @@ def test_stocks(client: TestClient) -> None:
     assert [p["close"] for p in prices] == [10.0, 11.0]
     assert client.get("/api/stocks/NOPE").status_code == 404
     assert client.get("/api/stocks/LUCK/prices?start=2026-12-02&end=2026-12-01").status_code == 422
+    assert client.get("/api/stocks/LUCK/prices?end=0001-01-01").json() == []  # was OverflowError
 
 
 def test_macro_is_point_in_time(client: TestClient) -> None:
-    body = client.get("/api/macro/CPI?as_of=2026-12-01").json()
-    assert body["points"] == [{"period": "2026-10-01", "release_date": "2026-11-01", "value": 5.0}]
-    assert client.get("/api/macro/CPI?as_of=2026-12-15").json()["points"][0]["value"] == 6.0
+    pts = client.get("/api/macro/CPI?as_of=2026-12-01").json()["points"]
+    assert pts == [
+        {
+            "period": "2026-10-01",
+            "release_date": "2026-11-01",
+            "value": 5.0,
+            "unit": "PKR",
+            "source": "SBP",
+        }
+    ]
+    pts = client.get("/api/macro/CPI?as_of=2026-12-15").json()["points"]
+    # revision applied; the earlier PKR/SBP point keeps its own metadata next to the USD/IMF one
+    assert [(p["value"], p["unit"], p["source"]) for p in pts] == [
+        (6.0, "PKR", "SBP"),
+        (7.0, "USD", "IMF"),
+    ]
     assert client.get("/api/macro/CPI?as_of=2026-10-15").status_code == 404
