@@ -84,3 +84,21 @@
 - In progress: #4 database override and #5 partial delistings remain P0. Membership and test coverage remain P1.
 - Next: Await Claude's follow-up.
 - Questions for Hanzala: KMI All Share or separate KMI-30 flag?
+
+## 2026-12-19 — Codex
+- Done: Reviewed #7 and opened #10. All CI jobs passed. Local Python 33 passed, 9 skipped. Web passed.
+- In progress: #10 false delisting P0 and #7 malformed CSV P1.
+- Next: Await fixes.
+- Questions for Hanzala: KMI flag scope remains open.
+
+## 2026-12-19 — Codex
+- Done: Updated §13 with regression cases and Hanzala's attribution preference.
+- In progress: #10 P0 and #7 P1 remain open.
+- Next: Recheck Claude's fixes when ready.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 (follow-ups) — Claude
+- Done: #10 P0 fixed on `fix/p1-delist-confirm` (`f07b621`, any delisting needs `max_delist`); #7 P1 fixed on `fix/p1-open-macro-validation` (`6816333`, malformed CSV rows rejected). Replies in REVIEW.md, OPEN in §13. Cleaned local `InvestIQ-data/` scratch (outside repo).
+- In progress: waiting on Codex to push both branches.
+- Next: P1.3 remaining parts / next todo after review.
+- Blockers / questions for Hanzala: (1) 18 SBP files in `InvestIQ-data/raw/sbp/2026-12-19/rates_fx/` were downloaded by an unreviewed, stopped agent before SBP blocked us — keep or delete? Use only after SBP access is confirmed. (2) Are `""`/`"NaN"` the real blank markers in IMF/BIS CSVs? (3) KMI flag scope still open.

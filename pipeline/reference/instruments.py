@@ -114,17 +114,16 @@ def instrument_rows(
 def _check_omissions(
     session: Session,
     records: list[ListedInstrument],
-    max_delist_ratio: float,
-    max_delist: int | None,
+    max_delist: int,
 ) -> None:
-    """Refuses a load that would delist more listed tickers than allowed (a truncated file)."""
+    """Refuses to delist more tickers than the caller confirmed; a truncated file looks like
+    a delisting, so every omission needs explicit confirmation (PR #10 P0)."""
     listed = set(session.scalars(sa.select(Instrument.ticker).where(Instrument.listed)))
     omitted = listed - {r.ticker for r in records}
-    limit = max_delist if max_delist is not None else int(max_delist_ratio * len(listed))
-    if len(omitted) > limit:
+    if len(omitted) > max_delist:
         raise ValueError(
-            f"refusing to delist {len(omitted)} of {len(listed)} listed tickers (limit {limit});"
-            " snapshot looks incomplete, pass max_delist to confirm a real delisting"
+            f"refusing to delist {len(omitted)} of {len(listed)} listed tickers"
+            f" (confirmed {max_delist}); pass max_delist to confirm a real delisting"
         )
 
 
@@ -169,18 +168,17 @@ def load_instruments(
     shariah_tickers: Iterable[str],
     as_of: dt.date,
     source: str,
-    max_delist_ratio: float = 0.05,
-    max_delist: int | None = None,
+    max_delist: int = 0,
 ) -> list[str]:
     """Idempotent upsert of sectors + instruments; writes one `ingestion_runs` row and commits.
 
     Returns the unknown Shariah tickers (also logged and stored on the run as a warning).
     Fails (nothing written, `failed` run recorded) if the Shariah list is empty or the listing
-    omits more than `max_delist_ratio` of the listed tickers; `max_delist` overrides that limit.
+    omits more listed tickers than `max_delist` (default 0: any delisting must be confirmed).
     """
     try:
         checked, unknown = apply_shariah(validate(records), shariah_tickers)
-        _check_omissions(session, checked, max_delist_ratio, max_delist)
+        _check_omissions(session, checked, max_delist)
         _upsert(session, checked, as_of)
     except Exception as exc:
         session.rollback()
