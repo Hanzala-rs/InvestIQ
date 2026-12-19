@@ -54,3 +54,9 @@ Short ADRs. Claude writes, Hanzala approves.
 - **Reason:** handoff P2.3 requires weights from config and identical output for identical input; one versioned file keeps every stored score traceable.
 - **Limits:** `stock_scores` waits for stock-level factors (valuation, momentum, quality need PSX data). v1 weights (`macro: 1.0`) are a draft for Hanzala's sign-off after the backtest.
 - **Status:** proposed.
+
+## ADR-011 — Backtest method (2026-12-19)
+- **Decision:** `pipeline/backtest/engine.run_backtest` rebalances on given dates (monthly in practice). At each date it calls the same `macro_factor` → `compose` → `signal_label` code as live scoring, so point-in-time filtering (`release_date` ≤ date) is shared. The test portfolio holds tailwind sectors at equal weight (cash if none) until the next date; costs = turnover × `cost_bps` (default 30 bps, round trip). Metrics: hit rate (tailwind beat KSE-100 / headwind lagged it), compounded return vs KSE-100, max drawdown.
+- **Reason:** handoff §5 rule 7 (same code for backtest and live) and P2.5's report fields; equal-weight sectors keep the test simple and free of tuning.
+- **Limits:** runs on fixture prices until licensed PSX history exists (P1.4). The portfolio is a measuring device for the signals, not something shown to users. Cost level and hit-rate definition need Hanzala's sign-off with P2.6.
+- **Status:** proposed.
