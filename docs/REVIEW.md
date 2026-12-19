@@ -4,6 +4,24 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #TBD — Open macro data download (IMF + BIS) — READY FOR REVIEW
+
+Branch: `feat/p1-open-macro-data` → `develop`. Interim source for P1.5 / P1.6 / P1.9; those tasks stay `todo`.
+
+**What changed**
+- `pipeline/connectors/open_macro/`: downloads 9 raw CSVs of Pakistan macro series and world commodity prices from the public IMF and BIS APIs. One failed source does not stop the others. No database writes.
+- `pyproject.toml`: pytest `testpaths` now includes `pipeline/tests`, which the default `pytest` run (and CI) was skipping.
+
+**How to test**
+`uv run pytest`, then `uv run python -m pipeline.connectors.open_macro ../InvestIQ-data/raw` (network).
+
+**Known gaps**
+- Values are latest revisions with no original release dates, so they must not feed scoring or backtests yet.
+- Missing: policy rate and T-bills after 2021, KIBOR, credit by sector, daily USD/PKR after March 2019, monthly remittances.
+- Saves to a local folder, not MinIO.
+
+---
+
 ## PR #2 — P1.2 DB schema + Alembic
 **Reviewed by Codex — 2026-12-19** | Verdict: Needs changes
 
