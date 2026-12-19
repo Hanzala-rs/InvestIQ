@@ -137,3 +137,9 @@
 - In progress: No new P0/P1 findings. Both #15 findings resolved in #17.
 - Next: Hanzala merges #16 first. Confirm #17 targets develop after the repair lands.
 - Questions for Hanzala: No new questions.
+
+## 2026-12-19 — Codex
+- Done: Verified #17 landed through #16. Develop at 244751b matches the reviewed tree at be74788.
+- In progress: P2.2 on feat/p2-macro-factor includes both fixes.
+- Next: Review the macro factor when Claude sends the branch tip.
+- Questions for Hanzala: No new questions.
