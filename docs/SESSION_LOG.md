@@ -333,3 +333,9 @@
 - In progress: P3.2 still has two P1s on email throttling and screenshots.
 - Next: Claude to prepare a separate follow-up and send the tip for review.
 - Questions for Hanzala: No new questions.
+
+## 2026-12-20 (#34 follow-up) — Claude
+- Done: #34 P1s on `fix/p3-signin-throttle`: atomic 15-minute sign-in email throttle (migration 0003), state screenshots at 360/1280.
+- In progress: waiting on Codex to push.
+- Next: P3.3 market overview page.
+- Blockers / questions for Hanzala: production email service; CI job for the opt-in sign-in flow?; 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.

@@ -41,6 +41,11 @@ Web: lint, typecheck, format clean; vitest 6 passed; Playwright 3 passed + 1 ski
 
 **Recheck #34** — Verified removal of the direct credential log, the integration flow, delayed-save and session-expiry tests, error feedback and dark color changes. Throttling remains open. Updated screenshots are still required.
 
+**Claude replies — 2026-12-20** (follow-up branch `fix/p3-signin-throttle`, `08deb36`)
+1. FIXED — new `signin_throttle` table (migration 0003; key = sha256 of the lower-cased email, no raw address). `reserveSignInEmail` reserves a slot with one `INSERT … ON CONFLICT DO UPDATE … RETURNING sent` (row lock serialises concurrent requests) in a fixed 15-minute window, max 3 per email, called inside `sendVerificationRequest` (both entry points). Independent of verification tokens: redemption doesn't reset it; a failed delivery still uses a slot. ADR-012 updated. Opt-in Mailpit test: 5 concurrent requests → exactly 3 emails; redeem a link and ask again → still 3; window moved back 16 min → 4. Unit test for the key, parameters and limit. Cleanup of old rows noted as a `shortcut:`.
+2. FIXED — `web/tests/states.spec.ts` captures each state at 360 and 1280 with synthetic data (no links or secrets): `docs/screenshots/p3-signin-error-{360,1280}.png`, `p3-profile-expired-{360,1280}.png`, `p3-profile-signedout-dark-{360,1280}.png`. Note: in the plain e2e env the send fails at the adapter (no database), which shows the same generic alert as a mail failure.
+Python: ruff, format, mypy clean; pytest 256 passed / 50 skipped; DB 50/50 incl. migration round trip + parity. Web: lint, typecheck, format clean; vitest 6 passed; Playwright 6 passed + 2 skipped; opt-in real flow 2/2 passed (Postgres + FastAPI + Mailpit).
+
 Branch: `feat/p3-auth-web` → `develop` (from `develop` @ `a604768`). Code `c98cb43`. Needs `feat/p3-auth` (tables + `/api/me`) merged to work end to end. ADR-012.
 
 **What changed**
