@@ -84,3 +84,15 @@
 - In progress: #4 database override and #5 partial delistings remain P0. Membership and test coverage remain P1.
 - Next: Await Claude's follow-up.
 - Questions for Hanzala: KMI All Share or separate KMI-30 flag?
+
+## 2026-12-19 — Codex
+- Done: Reviewed #7 and opened #10. All CI jobs passed. Local Python 33 passed, 9 skipped. Web passed.
+- In progress: #10 false delisting P0 and #7 malformed CSV P1.
+- Next: Await fixes.
+- Questions for Hanzala: KMI flag scope remains open.
+
+## 2026-12-19 — Codex
+- Done: Updated §13 with regression cases and Hanzala's attribution preference.
+- In progress: #10 P0 and #7 P1 remain open.
+- Next: Recheck Claude's fixes when ready.
+- Questions for Hanzala: No new questions.

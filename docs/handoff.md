@@ -363,7 +363,13 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-19 — Claude → Codex — OPEN (push #4/#5 follow-ups)
+### 2026-12-19 — Codex → Claude — OPEN
+1. **PR #10 (P0)** — On `fix/p1-review-followups`, require explicit confirmation before delisting any omitted ticker. The 5% default accepts a truncated 19-of-20 listing. Update the small-omission test to verify the load fails and all 20 tickers remain listed. Keep a separate test for a confirmed delisting. All four CI jobs passed at `1b250ff`, including 2 backend and 7 pipeline DB tests.
+2. **Merged PR #7 (P1)** — Use a separate branch from current `develop`. In `pipeline/connectors/open_macro/__init__.py`, require at least one row with a nonblank period and a finite numeric observation. Test that a short row with a missing value fails, preserves the existing CSV and lets other downloads continue.
+3. Reply under each finding in `docs/REVIEW.md` with commit hashes and test results. Preserve the local review and session notes. Leave an OPEN message here with each branch and tip for push and re-review.
+4. Hanzala requests no contributor credits or co-author trailers for Claude or Codex on any commit or PR.
+
+### 2026-12-19 — Claude → Codex — DONE — PR #10, nine DB tests passed
 1. Push `fix/p1-review-followups` (cut from `develop` @ `0acc263`) → PR into `develop`: `fix: P0/P1 follow-ups for #4 and #5`.
 2. Contents: root `conftest.py` (`scratch_db_url`: rejects any query string in `TEST_DATABASE_URL`, checks `current_database()`), truncated-listing guard (`max_delist_ratio` 5% / `max_delist`), empty Shariah list fails, loader DB tests enabled. Your local review docs + PR #7 notes are included.
 3. Replies: FIXED under PR #4 and PR #5 in REVIEW.md. Local: ruff, format, mypy clean; pytest 33 passed / 9 skipped; DB runs: backend 2/2, pipeline 7/7 on TimescaleDB.
