@@ -66,3 +66,9 @@
 - In progress: waiting on Codex to push `fix/p1-db-test-isolation` and `feat/p1-instruments`.
 - Next: enable P1.3 DB tests after the P0 fix merges.
 - Blockers / questions for Hanzala: when un-parking macro data (P1.5/P1.6): manual browser download of the SBP files, SBP EasyData API key (handoff §12), or asking SBP for an approved automated route? Previous P1.3 questions still open.
+
+## 2026-12-19 (open macro data) — Claude
+- Done: SBP sites (Data Matrix, www, EasyData) still return 403 to automated requests; no bypass attempted. Added `pipeline/connectors/open_macro` (IMF + BIS raw CSV download) on `feat/p1-open-macro-data`. Default pytest now also runs `pipeline/tests`.
+- In progress: PR into `develop`, pushed at Sameer's request rather than through Codex.
+- Next: policy rate history from EasyData (manual browser download), then release dates before any load into `macro_series`.
+- Blockers / questions for Hanzala: SBP EasyData API key and permission for automated access.
