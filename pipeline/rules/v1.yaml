@@ -1,0 +1,293 @@
+# DRAFT v1 — weights and directions need Hanzala's review before scores go live.
+#
+# Macro -> sector rules for InvestIQ. Format and versioning: see README.md here.
+# Released versions are never edited in place: copy to v2.yaml and bump `version`.
+version: "v1"
+effective_from: 2026-12-19
+
+signals:
+  policy_rate:
+    series_id: SBP_POLICY_RATE
+    transform: change_3m
+  cpi_inflation:
+    series_id: PBS_CPI_INDEX
+    transform: yoy
+  usd_pkr: # PKR per USD, so a rise means a weaker rupee
+    series_id: SBP_USDPKR
+    transform: change_3m
+  remittances:
+    series_id: SBP_REMITTANCES
+    transform: yoy
+  private_credit:
+    series_id: SBP_PRIVATE_CREDIT
+    transform: yoy
+  fx_reserves:
+    series_id: SBP_FX_RESERVES
+    transform: change_3m
+  brent:
+    series_id: BRENT_USD
+    transform: change_3m
+
+rule_groups:
+  - banks
+  - cement
+  - fertilizer
+  - oil_gas_exploration
+  - oil_marketing
+  - power
+  - autos
+  - textiles
+  - technology
+  - food_consumer
+  - pharma
+  - engineering
+  - chemicals
+
+sector_map:
+  COMMERCIAL BANKS: banks
+  CEMENT: cement
+  FERTILIZER: fertilizer
+  "OIL & GAS EXPLORATION COMPANIES": oil_gas_exploration
+  "OIL & GAS MARKETING COMPANIES": oil_marketing
+  "POWER GENERATION & DISTRIBUTION": power
+  AUTOMOBILE ASSEMBLER: autos
+  "AUTOMOBILE PARTS & ACCESSORIES": autos
+  TEXTILE COMPOSITE: textiles
+  TEXTILE SPINNING: textiles
+  TEXTILE WEAVING: textiles
+  "TECHNOLOGY & COMMUNICATION": technology
+  "FOOD & PERSONAL CARE PRODUCTS": food_consumer
+  PHARMACEUTICALS: pharma
+  ENGINEERING: engineering
+  CHEMICAL: chemicals
+
+rules:
+  # banks
+  - id: banks_policy_rate
+    rule_group: banks
+    signal: policy_rate
+    direction: tailwind
+    weight: 1.0
+    note: "Higher rates tend to widen lending spreads and lift yields on government paper."
+  - id: banks_private_credit
+    rule_group: banks
+    signal: private_credit
+    direction: tailwind
+    weight: 1.0
+    note: "Faster private credit growth means a larger loan book."
+  - id: banks_remittances
+    rule_group: banks
+    signal: remittances
+    direction: tailwind
+    weight: 0.5
+    note: "Remittance inflows add to low-cost deposits."
+
+  # cement
+  - id: cement_policy_rate
+    rule_group: cement
+    signal: policy_rate
+    direction: headwind
+    weight: 1.0
+    note: "Higher rates raise financing costs for construction and for leveraged producers."
+  - id: cement_remittances
+    rule_group: cement
+    signal: remittances
+    direction: tailwind
+    weight: 1.0
+    note: "Remittances are a major source of funding for private construction."
+  - id: cement_usd_pkr
+    rule_group: cement
+    signal: usd_pkr
+    direction: headwind
+    weight: 0.5
+    note: "A weaker rupee raises the cost of imported coal used in kilns."
+
+  # fertilizer
+  - id: fertilizer_usd_pkr
+    rule_group: fertilizer
+    signal: usd_pkr
+    direction: headwind
+    weight: 1.0
+    note: "A weaker rupee raises the cost of imported phosphate and other inputs."
+  - id: fertilizer_policy_rate
+    rule_group: fertilizer
+    signal: policy_rate
+    direction: headwind
+    weight: 0.5
+    note: "Higher rates raise working capital costs for dealers and farmers."
+
+  # oil & gas exploration
+  - id: oil_gas_exploration_brent
+    rule_group: oil_gas_exploration
+    signal: brent
+    direction: tailwind
+    weight: 1.5
+    note: "Wellhead prices for oil and much of the gas are linked to international crude."
+  - id: oil_gas_exploration_usd_pkr
+    rule_group: oil_gas_exploration
+    signal: usd_pkr
+    direction: tailwind
+    weight: 1.0
+    note: "Dollar-linked wellhead prices are worth more in rupees when the rupee weakens."
+
+  # oil marketing
+  - id: oil_marketing_usd_pkr
+    rule_group: oil_marketing
+    signal: usd_pkr
+    direction: headwind
+    weight: 1.0
+    note: "A weaker rupee raises import costs and can cause exchange losses on fuel imports."
+  - id: oil_marketing_policy_rate
+    rule_group: oil_marketing
+    signal: policy_rate
+    direction: headwind
+    weight: 1.0
+    note: "Large working capital needs make finance costs sensitive to rates."
+  - id: oil_marketing_fx_reserves
+    rule_group: oil_marketing
+    signal: fx_reserves
+    direction: tailwind
+    weight: 0.5
+    note: "Stronger reserves ease access to import financing."
+
+  # power
+  - id: power_policy_rate
+    rule_group: power
+    signal: policy_rate
+    direction: headwind
+    weight: 1.0
+    note: "Higher rates raise the cost of carrying overdue receivables and project debt."
+  - id: power_usd_pkr
+    rule_group: power
+    signal: usd_pkr
+    direction: tailwind
+    weight: 0.5
+    note: "Many generation tariffs index returns to the US dollar."
+
+  # autos
+  - id: autos_policy_rate
+    rule_group: autos
+    signal: policy_rate
+    direction: headwind
+    weight: 1.5
+    note: "A large share of car sales is financed, so higher rates weigh on demand."
+  - id: autos_usd_pkr
+    rule_group: autos
+    signal: usd_pkr
+    direction: headwind
+    weight: 1.0
+    note: "A weaker rupee raises the cost of imported kits and parts."
+  - id: autos_fx_reserves
+    rule_group: autos
+    signal: fx_reserves
+    direction: tailwind
+    weight: 0.5
+    note: "Stronger reserves reduce the risk of import restrictions on kits and parts."
+
+  # textiles
+  - id: textiles_usd_pkr
+    rule_group: textiles
+    signal: usd_pkr
+    direction: tailwind
+    weight: 1.0
+    note: "A weaker rupee makes exports more competitive and lifts rupee revenue."
+  - id: textiles_policy_rate
+    rule_group: textiles
+    signal: policy_rate
+    direction: headwind
+    weight: 0.5
+    note: "Higher rates raise working capital costs for mills."
+  - id: textiles_brent
+    rule_group: textiles
+    signal: brent
+    direction: headwind
+    weight: 0.5
+    note: "Higher crude prices tend to raise energy costs for mills."
+
+  # technology
+  - id: technology_usd_pkr
+    rule_group: technology
+    signal: usd_pkr
+    direction: tailwind
+    weight: 1.0
+    note: "Export revenue earned in dollars is worth more in rupees when the rupee weakens."
+  - id: technology_cpi_inflation
+    rule_group: technology
+    signal: cpi_inflation
+    direction: headwind
+    weight: 0.5
+    note: "High inflation pushes up salary costs, the main expense for IT firms."
+
+  # food & personal care
+  - id: food_consumer_remittances
+    rule_group: food_consumer
+    signal: remittances
+    direction: tailwind
+    weight: 1.0
+    note: "Remittances support consumer spending on everyday goods."
+  - id: food_consumer_cpi_inflation
+    rule_group: food_consumer
+    signal: cpi_inflation
+    direction: headwind
+    weight: 1.0
+    note: "High inflation squeezes real incomes and raises input costs."
+  - id: food_consumer_usd_pkr
+    rule_group: food_consumer
+    signal: usd_pkr
+    direction: headwind
+    weight: 0.5
+    note: "A weaker rupee raises the cost of imported raw and packaging materials."
+
+  # pharmaceuticals
+  - id: pharma_usd_pkr
+    rule_group: pharma
+    signal: usd_pkr
+    direction: headwind
+    weight: 1.0
+    note: "Most active ingredients are imported while many retail prices are regulated."
+  - id: pharma_cpi_inflation
+    rule_group: pharma
+    signal: cpi_inflation
+    direction: headwind
+    weight: 0.5
+    note: "Cost inflation is hard to pass on under regulated pricing."
+
+  # engineering (steel)
+  - id: engineering_policy_rate
+    rule_group: engineering
+    signal: policy_rate
+    direction: headwind
+    weight: 1.0
+    note: "Higher rates raise financing costs and slow construction demand for steel."
+  - id: engineering_usd_pkr
+    rule_group: engineering
+    signal: usd_pkr
+    direction: headwind
+    weight: 1.0
+    note: "A weaker rupee raises the cost of imported scrap and billets."
+  - id: engineering_private_credit
+    rule_group: engineering
+    signal: private_credit
+    direction: tailwind
+    weight: 0.5
+    note: "Credit growth signals stronger industrial and construction activity."
+
+  # chemicals
+  - id: chemicals_brent
+    rule_group: chemicals
+    signal: brent
+    direction: headwind
+    weight: 0.5
+    note: "Higher crude prices tend to raise petrochemical feedstock costs."
+  - id: chemicals_policy_rate
+    rule_group: chemicals
+    signal: policy_rate
+    direction: headwind
+    weight: 0.5
+    note: "Higher rates raise financing costs for capital-heavy plants."
+  - id: chemicals_private_credit
+    rule_group: chemicals
+    signal: private_credit
+    direction: tailwind
+    weight: 0.5
+    note: "Credit growth signals stronger industrial demand."

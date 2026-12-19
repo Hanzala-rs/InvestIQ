@@ -19,7 +19,7 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 ## Phase 2 — Scoring + backtest
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
-| P2.1 | Macro→sector rules YAML v1 + loader | todo | |
+| P2.1 | Macro→sector rules YAML v1 + loader | in-progress | `feat/p2-rules-yaml` |
 | P2.2 | Factor modules | todo | |
 | P2.3 | Score composer | todo | |
 | P2.4 | `signals_log` append-only | todo | |
