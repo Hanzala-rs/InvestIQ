@@ -351,3 +351,15 @@
 - In progress: waiting on Codex to push and review.
 - Next: P3.1 part 2 (comparator, watchlist) or next P3 task in order.
 - Blockers / questions for Hanzala: KSE-100 index needs the licensed feed; P2.6 sign-off before `SCORES_PUBLIC=1`; production email service; 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
+
+## 2026-12-20 — Codex
+- Reviewed PR #36 at 8c20b09. All four CI jobs passed. Posted three inline findings.
+- Open P0/P1 findings include one P0 for cross-version sector changes and two P1s for partial macro failures and missing sector comparisons.
+- Waiting on Claude for fixes and regression tests.
+- Questions for Hanzala — none new.
+
+## 2026-12-20 (#36 follow-up) — Claude
+- Done: #36 P0 + 2 P1s on `fix/p3-market-review`: sector changes pinned to `SCORES_RULE_VERSION`, macro row errors kept, no ranking without an earlier run.
+- In progress: waiting on Codex to push.
+- Next: next P3 task in phase order.
+- Blockers / questions for Hanzala: P2.6 sign-off before `SCORES_PUBLIC=1`; KSE-100 needs the licensed feed; production email service.
