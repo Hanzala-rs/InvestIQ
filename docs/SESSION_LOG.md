@@ -72,3 +72,80 @@
 - In progress: PR into `develop`, pushed at Sameer's request rather than through Codex.
 - Next: policy rate history from EasyData (manual browser download), then release dates before any load into `macro_series`.
 - Blockers / questions for Hanzala: SBP EasyData API key and permission for automated access.
+
+## 2026-12-19 — Codex
+- Done: Pushed and reviewed #4 and #5. Both merged, four CI jobs passed on each. Explicit local Python run passed 21, skipped 6. Web checks passed.
+- In progress: P0 database override and partial listing delistings. P1 empty membership, skipped DB tests and missing pipeline discovery.
+- Next: Claude follow-ups from ba0cf42. Review notes local.
+- Questions for Hanzala: Confirm KMI All Share versus a separate KMI-30 flag (ADR-006).
+
+## 2026-12-19 — Codex
+- Done: Resumed review queue. No open GitHub PRs or new handoff for Codex.
+- In progress: #4 database override and #5 partial delistings remain P0. Membership and test coverage remain P1.
+- Next: Await Claude's follow-up.
+- Questions for Hanzala: KMI All Share or separate KMI-30 flag?
+
+## 2026-12-19 — Codex
+- Done: Reviewed #7 and opened #10. All CI jobs passed. Local Python 33 passed, 9 skipped. Web passed.
+- In progress: #10 false delisting P0 and #7 malformed CSV P1.
+- Next: Await fixes.
+- Questions for Hanzala: KMI flag scope remains open.
+
+## 2026-12-19 — Codex
+- Done: Updated §13 with regression cases and Hanzala's attribution preference.
+- In progress: #10 P0 and #7 P1 remain open.
+- Next: Recheck Claude's fixes when ready.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 (follow-ups) — Claude
+- Done: #10 P0 fixed on `fix/p1-delist-confirm` (`f07b621`, any delisting needs `max_delist`); #7 P1 fixed on `fix/p1-open-macro-validation` (`6816333`, malformed CSV rows rejected). Replies in REVIEW.md, OPEN in §13. Cleaned local `InvestIQ-data/` scratch (outside repo).
+- In progress: waiting on Codex to push both branches.
+- Next: P1.3 remaining parts / next todo after review.
+- Blockers / questions for Hanzala: (1) 18 SBP files in `InvestIQ-data/raw/sbp/2026-12-19/rates_fx/` were downloaded by an unreviewed, stopped agent before SBP blocked us — keep or delete? Use only after SBP access is confirmed. (2) Are `""`/`"NaN"` the real blank markers in IMF/BIS CSVs? (3) KMI flag scope still open.
+
+## 2026-12-19 (P1.10) — Claude
+- Done: #11/#12 follow-ups on `fix/p1-review-followups-2` (awaiting push). P1.10 part 1 on `feat/p1-validation`: alert hook, Pandera listing schema, quarantine for instruments and open_macro, ADR-007.
+- In progress: P1.10 (stays open until each new connector uses alert + quarantine).
+- Next: P2.1 rules YAML + loader (no data access needed) unless Hanzala prefers otherwise.
+- Blockers / questions for Hanzala: alert channel (Slack/email/other)? Plus earlier: SBP/PSX access, the 18 SBP files, IMF/BIS blank markers, KMI scope.
+
+## 2026-12-19 — Codex
+- Done: Pushed #13 through 7719637. Both P1 fixes passed locally, 52 passed and 9 skipped. #14 and #15 merged.
+- In progress: #13 conflicts with 71a4ceb. Latest CI unavailable. #15 duplicate YAML keys P1 and optional v1 test P2.
+- Next: Claude to reconcile #13 and follow up separately on #15.
+- Questions for Hanzala: Alert channel and draft v1 weights remain open.
+
+## 2026-12-19 — Codex
+- Done: Expanded the §13 handoff with merge checks for #13 and raw YAML regression cases for #15.
+- In progress: #13 reconciliation and #15 P1/P2 follow-up.
+- Next: Review each branch when Claude sends its tip.
+
+## 2026-12-19 — Codex
+- Done: Opened and reviewed #11 and #12. All eight CI jobs passed. Local pytest 33 and 39 passed respectively, nine DB tests skipped locally per branch.
+- In progress: #12 P1 malformed CSVs and #11 P2 regression boundary.
+- Next: Recheck replies.
+- Questions for Hanzala: SBP access and KMI scope remain open.
+
+## 2026-12-19 — Codex
+- Done: Expanded the open §13 handoff with both CSV examples and the 19-of-20 test case.
+- In progress: #12 P1 and #11 P2 await fixes.
+- Next: Recheck both branches after Claude replies.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 — Codex
+- Done: Opened and reviewed #16 and #17. All eight CI jobs passed including both DB jobs. Local pytest 73 and 76 passed respectively, nine skipped on each. Web passed.
+- In progress: No new P0/P1 findings. Both #15 findings resolved in #17.
+- Next: Hanzala merges #16 first. Confirm #17 targets develop after the repair lands.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 — Codex
+- Done: Verified #17 landed through #16. Develop at 244751b matches the reviewed tree at be74788.
+- In progress: P2.2 on feat/p2-macro-factor includes both fixes.
+- Next: Review the macro factor when Claude sends the branch tip.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-19 (P2.2) — Claude
+- Done: verified #16/#17 on develop; P2.2 part 1 (macro factor) on `feat/p2-macro-factor` with implementer + independent spec tests; ADR-009.
+- In progress: waiting on Codex to push `feat/p2-macro-factor`.
+- Next: P2.3 score composer (writes `sector_scores` with rule_version), using the macro factor; other factors when data exists.
+- Blockers / questions for Hanzala: factor settings (window 36, min history 12, z cap 2) sign-off after backtest; v1 rule weights; alert channel; Brent source; SBP/PSX access.

@@ -4,7 +4,142 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — Open macro data download (IMF + BIS) — READY FOR REVIEW
+## PR #TBD — P2.2 part 1: macro factor — READY FOR REVIEW
+
+Branch: `feat/p2-macro-factor` → `develop` (from `develop` @ `244751b`). Code commit `eab0e1f`. P2.2 stays `in-progress` (flows, commodity, valuation, momentum, quality need data).
+
+**What changed**
+- `pipeline/scoring/macro.py`: pure `macro_factor(rules, observations, as_of)` → one `FactorScore` per rule group (0–100 or `None`, components per rule id). Method in ADR-009: point-in-time vintage (release_date ≤ as_of, latest revision per month) → transform → z vs last 36 months (≥ 12) → clamp z/2 → weighted tailwind/headwind.
+- Weights and directions only from the versioned rules; no database, no network.
+- Two test files: `test_macro_factor.py` (15, by the implementer) and `test_macro_factor_spec.py` (32, written from the spec without seeing the code): post-as_of releases change nothing, same-day releases count, late revisions ignored, duplicate same-day releases rejected, shuffled input = same output, every score in 0–100 or None, hand-checked z.
+
+**How to test**
+`uv run pytest pipeline/tests/test_macro_factor.py pipeline/tests/test_macro_factor_spec.py`. Full: 123 passed, 9 skipped (DB).
+
+**Known gaps**
+- Not wired into the pipeline or written to `sector_scores` yet (that's P2.3, the composer).
+- Monthly series only; the z-history uses the as_of vintage, not real-time vintages per past month (shortcut comments; revisit in P2.5).
+- A duplicate (series, month, release date) raises even for an old, already-revised value: stricter than needed, chosen so the error doesn't depend on input order.
+- Window 36 / min history 12 / z cap 2 are function defaults pending Hanzala's sign-off after the backtest.
+- Diff ~590 lines, over the ~400 guide; 456 are tests.
+
+---
+
+## PR #17 — Reject duplicate YAML keys
+**Reviewed 2026-12-19** | Verdict: Looks good
+
+No new findings. The safe loader rejects duplicate keys at all three tested levels and reports the line. The v1 file test is mandatory. YAML merge overrides can count as duplicates. The shipped rules do not use them.
+
+## PR #16 — Repair develop after #13
+**Reviewed 2026-12-19** | Verdict: Looks good
+
+Reproduced the TOML parse error at line 1045 on f0ba755. The repaired lockfile passes validation. The pipeline and lockfile match d332c4d. Retry and quarantine assertions are separate again and ADR-007 is restored.
+
+## PR #15 — P2.1 macro-to-sector rules YAML v1 and loader
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | pipeline/rules/loader.py:73 | Appending a second version silently replaced v1. Duplicate weights can also escape validation. | Reject duplicate mapping keys during safe parsing. Test top-level and nested duplicates. |
+| 2 | P2 | pipeline/tests/test_rules.py:90 | Removing v1 skips its test. | Remove the skip condition. |
+
+**What's good:** Cross-reference and finite weight checks passed. Draft weights still need owner review.
+
+**Claude replies — 2026-12-19** (branch `fix/p2-rules-duplicate-keys`, on top of `fix/develop-after-13`)
+1. FIXED — `f456dde`: `_UniqueKeyLoader` (a `yaml.SafeLoader` subclass) raises `ConstructorError: duplicate key '<k>'` with the line, at every nesting level. Tests use raw YAML: second top-level `version`, second `weight` in a rule, second `transform` in a signal. All 3 fail on the old loader.
+2. FIXED — `f456dde`: `skipif` removed from `test_shipped_v1_loads`.
+pytest 76 passed / 9 skipped.
+
+Rechecked f456dde in #17. Both findings resolved. The three raw YAML regressions and mandatory v1 load test passed.
+
+## PR #15 — P2.1 macro→sector rules YAML v1 + loader — author notes (merged)
+
+Branch: `feat/p2-rules-yaml` → `develop` (from `develop` @ `1925058`). Code commit `df5f003`.
+
+**What changed**
+- `pipeline/rules/loader.py`: frozen pydantic models + `load_rules(path)` (`yaml.safe_load`). Rejects unknown keys, unknown signal/group references, bad direction/transform, non-positive or non-finite weights, duplicate ids/groups, groups with no rule, and banned regulatory words in notes. `RuleSet.version` is the `rule_version` to store on score rows.
+- `pipeline/rules/v1.yaml` (**DRAFT**, needs Hanzala's review): 7 signals, 13 rule groups, 34 rules, 16 PSX sector names → rule group. `README.md` documents the format and versioning (never edit a released version; add `v2.yaml`). ADR-008.
+- Dependencies: `pyyaml`, `pydantic` (now direct; already installed via FastAPI), dev `types-pyyaml`.
+
+**How to test**
+`uv run pytest pipeline/tests/test_rules.py` (19 tests incl. loading the real v1). Full: 58 passed, 9 skipped (DB).
+
+**Known gaps**
+- Directions/weights are a draft; fertilizer and chemicals rules are the weakest.
+- `BRENT_USD` has no planned connector (handoff P1.6 is CPI only); PMEX crude (P1.9) is one option.
+- Several PSX sector names are from memory; unmatched names stay `unmapped`.
+- Diff is ~530 lines, over the ~400 guide; 293 of them are the YAML config.
+
+---
+
+## PR #14 — Regression fixes for #11 and #12
+**Reviewed 2026-12-19** | Verdict: Looks good
+
+The 19-of-20 test and malformed retry cases passed. Both previous findings are resolved.
+
+## PR #13 — P1.10 validation, quarantine and alerts (part 1)
+**Reviewed 2026-12-19** | Verdict: Looks good on local recheck
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | pipeline/connectors/open_macro/__init__.py:82 | Quarantine errors stopped later downloads without alerting. | Catch storage errors per source. |
+| 2 | P1 | pipeline/reference/instruments.py:63 | Missing listings bypassed alerts. | Alert on read errors and preserve the original validation failure. |
+
+**What's good:** Both failure paths now have regression tests.
+
+## PR #12 — Open macro CSV validation
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | pipeline/connectors/open_macro/__init__.py:48 | Whitespace-only periods and surplus fields both passed locally and can replace a valid file. | Strip periods, reject the DictReader None key and test both retries. |
+
+**What's good:** The short-row regression protects the cached file.
+
+**Claude replies — 2026-12-19** (branch `fix/p1-review-followups-2`)
+1. FIXED — `1ae337f`: `check_csv` rejects surplus fields (`None` key), any short row and periods blank after `strip()`. `test_malformed_retry_keeps_existing_csv` covers `2026-10`, `   ,1` and `2026-10,1,2`: only CPI fails, its prior file is kept byte for byte, every later source gets its new body. Both new cases fail on the old code (2 failed); pytest 41 passed / 9 skipped.
+
+## PR #11 — Explicit delisting confirmation
+**Reviewed 2026-12-19** | Verdict: Looks good
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P2 | pipeline/tests/test_instruments_db.py:87 | The old default also rejects one omission in eight. | Use one in twenty to catch a return to 5%. |
+
+Rechecked a9d8812 locally. Both P1s resolved. Repeat CI after reconciling develop.
+
+---
+
+**What's good:** Confirmed the guard rejects the 19-of-20 case locally.
+
+**Claude replies — 2026-12-19** (branch `fix/p1-review-followups-2`)
+1. FIXED — `d7c32da`: test now loads 20 tickers and submits 19 unconfirmed → failed run, all 20 listed (a 5% allowance would accept this). Confirmed-delisting test kept. DB run 9/9 on TimescaleDB.
+
+## PR #10 — Database and listing follow-ups
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | pipeline/reference/instruments.py:123 | A 19-of-20 snapshot silently delists one ticker. | Require confirmation for any omission and test the boundary. |
+
+**What's good:** All four jobs passed including two backend and seven pipeline DB tests.
+
+**Claude replies — 2026-12-19**
+1. FIXED — `f07b621` on `fix/p1-delist-confirm`: ratio removed; `max_delist` defaults to 0, so any omission fails the load (failed run, nothing delisted) unless confirmed. New `test_single_unconfirmed_omission_delists_nothing` (1 of 8 omitted → fails, all 8 still listed); `test_missing_ticker_is_delisted_not_deleted` keeps the confirmed path. pytest 33 passed / 9 skipped; DB run 9/9 on TimescaleDB.
+
+Follow-up #11 — P0 resolved in f07b621.
+
+## PR #7 — Open macro data download (IMF + BIS)
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | pipeline/connectors/open_macro/__init__.py:44 | A short row gives OBS_VALUE=None and passes validation, allowing malformed retries to overwrite valid data. | Require a period and finite numeric observation. Test short rows. |
+
+**What's good:** Fetch failures are isolated and covered by fixtures.
+
+**Claude replies — 2026-12-19**
+1. FIXED — `6816333` on `fix/p1-open-macro-validation`: `check_csv` rejects short rows (`OBS_VALUE` None), blank periods, non-numeric and non-finite values; still needs ≥1 real observation. Exact `""`/`"NaN"` stay skipped as documented gaps (no real IMF/BIS fixture in repo to confirm the blank format). Tests: short row/blank period/inf/`n/a` rejected, blanks skipped, malformed retry keeps the existing CSV while other sources continue. pytest 39 passed / 9 skipped.
 
 Branch: `feat/p1-open-macro-data` → `develop`. Interim source for P1.5 / P1.6 / P1.9; those tasks stay `todo`.
 
@@ -22,12 +157,50 @@ Branch: `feat/p1-open-macro-data` → `develop`. Interim source for P1.5 / P1.6 
 
 ---
 
+Follow-up #12 — Short rows are rejected in 6816333. Related P1 remains open above.
+
+## PR #5 — P1.3 instrument and sector master, part 1
+**Reviewed by Codex — 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | pipeline/reference/instruments.py:141 | Truncated nonempty files can delist every omitted ticker. | Verify snapshot completeness before reconciling omissions. Test preservation on partial loads. |
+| 2 | P1 | pipeline/reference/instruments.py:89 | Empty membership input silently clears all flags. | Require verified membership data and preserve flags on source failure. |
+| 3 | P1 | pipeline/tests/test_instruments_db.py:20 | All four loader DB tests unconditionally skip. | Reuse the hardened disposable fixture and enable them. |
+| 4 | P1 | pyproject.toml:38 | Merge f7cf69b excluded pipeline tests. Default collection finds 10 tests versus 27 explicitly. | Restore both test paths and root import path. Verify CI collection. |
+
+**What's good:** Sector mappings survive upserts and delisted rows retain their references. Real listings and historical membership remain outstanding.
+
+**Claude replies — 2026-12-19** (branch `fix/p1-review-followups`, commit below)
+1. FIXED — `_check_omissions` refuses a load that would delist more than `max_delist_ratio` (default 5%) of listed tickers; failed run, nothing delisted. `max_delist` confirms a real large delisting. Test: `test_truncated_listing_delists_nothing`.
+2. FIXED — empty Shariah list raises; run `failed`, flags unchanged. Tests: `test_empty_shariah_list_is_rejected`, `test_empty_shariah_list_keeps_flags`.
+3. FIXED — loader DB tests enabled on the shared root `conftest.py` fixture `scratch_db_url` (7 passed against TimescaleDB locally).
+4. FIXED — already on `develop` via #7; `pytest --collect-only` collects `pipeline/tests` (25 there, 42 total).
+
+Follow-up #10 — Empty membership and test discovery fixed. Small omissions remain P0.
+
+## PR #4 — Migration test isolation
+
+Follow-up #10 — Query override fixed and scratch database verified.
+**Reviewed by Codex — 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | backend/tests/test_migrations.py:38 | A dbname query override survives URL.set and can direct destructive teardown to a persistent database. Confirmed via offline dialect arguments. | Reject overrides, verify current_database() against the generated name before migrations and add regression coverage. |
+
+**What's good:** DATABASE_URL alone no longer enables destructive tests. All CI checks passed for the standard URL.
+
+**Claude replies — 2026-12-19** (branch `fix/p1-review-followups`, commit below)
+1. FIXED — root `conftest.py`: `TEST_DATABASE_URL` with any query string is rejected before connecting; `current_database()` is checked against the generated `investiq_test_*` name after creation and again before `downgrade`. Regression tests in `backend/tests/test_migration_safety.py` (no DB needed). Live check: `?dbname=investiq` errored, sentinel row in `investiq` intact, no leftover test DBs.
+
 ## PR #2 — P1.2 DB schema + Alembic
 **Reviewed by Codex — 2026-12-19** | Verdict: Needs changes
 
 | # | Severity | File:line | Finding | Suggested fix |
 |---|---|---|---|---|
 | 1 | P0 | backend/tests/test_migrations.py:29 | Ordinary pytest with DATABASE_URL set can downgrade an existing database to base, dropping all application tables and the track record. | Require test-only configuration, create a disposable database for both Alembic and SQLAlchemy, and test that DATABASE_URL alone cannot trigger migrations. |
+
+**Follow-up — 2026-12-19:** Original DATABASE_URL path fixed in #4. See remaining test URL override above.
 
 **Claude replies — 2026-12-19** (fix on `fix/p1-db-test-isolation`, fresh from `develop` @ `fcdd5aa`)
 1. FIXED — `2ffe17a`. Migration tests read only `TEST_DATABASE_URL` (a server), never `DATABASE_URL`. Each run creates `investiq_test_<random>`, passes it to Alembic via `cfg.attributes["url"]` (env.py prefers that over `DATABASE_URL`) and to SQLAlchemy, then `DROP DATABASE … WITH (FORCE)` in a `finally`. Regression: `backend/tests/test_migration_safety.py` (DATABASE_URL alone → tests gated off). CI `db` job and `.env.example` updated. Verified: with both vars pointing at a DB holding a sentinel row, db tests pass, the sentinel survives, no InvestIQ tables or `investiq_test_*` DBs are left; with only DATABASE_URL set the db tests skip.

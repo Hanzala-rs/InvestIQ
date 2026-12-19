@@ -1,8 +1,6 @@
-"""Loader tests against a throwaway database on the TEST_DATABASE_URL server."""
+"""Loader tests against a fresh migrated database (`scratch_db_url` from the root conftest)."""
 
 import datetime as dt
-import os
-import uuid
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -15,40 +13,23 @@ from sqlalchemy.orm import Session
 from pipeline.reference.instruments import ListedInstrument, load_instruments
 from pipeline.tests.sample_instruments import LISTING, SHARIAH
 
-pytestmark = [
-    pytest.mark.db,
-    pytest.mark.skip(
-        reason="backend/alembic/env.py does not read cfg.attributes['url'] yet (P0 fix pending)"
-    ),
-    pytest.mark.skipif(not os.environ.get("TEST_DATABASE_URL"), reason="TEST_DATABASE_URL not set"),
-]
+pytestmark = pytest.mark.db
 
 ALEMBIC_INI = Path(__file__).resolve().parents[2] / "backend" / "alembic.ini"
 D1, D2, D3 = dt.date(2026, 12, 1), dt.date(2026, 12, 2), dt.date(2026, 12, 3)
 
 
 @pytest.fixture
-def session() -> Iterator[Session]:
-    server = sa.make_url(
-        os.environ["TEST_DATABASE_URL"].replace("postgresql://", "postgresql+psycopg://", 1)
-    )
-    name = f"test_p13_{uuid.uuid4().hex[:12]}"
-    admin = sa.create_engine(server, isolation_level="AUTOCOMMIT")
-    with admin.connect() as conn:
-        conn.execute(sa.text(f'CREATE DATABASE "{name}"'))
-    url = server.set(database=name)
-    engine = sa.create_engine(url)
+def session(scratch_db_url: str) -> Iterator[Session]:
+    cfg = Config(str(ALEMBIC_INI))
+    cfg.attributes["url"] = scratch_db_url
+    command.upgrade(cfg, "head")
+    engine = sa.create_engine(scratch_db_url)
     try:
-        cfg = Config(str(ALEMBIC_INI))
-        cfg.attributes["url"] = url.render_as_string(hide_password=False)
-        command.upgrade(cfg, "head")
         with Session(engine) as s:
             yield s
     finally:
         engine.dispose()
-        with admin.connect() as conn:
-            conn.execute(sa.text(f'DROP DATABASE "{name}" WITH (FORCE)'))
-        admin.dispose()
 
 
 def snapshot(s: Session) -> list[tuple[object, ...]]:
@@ -79,8 +60,9 @@ def test_load_is_idempotent(session: Session) -> None:
 def test_missing_ticker_is_delisted_not_deleted(session: Session) -> None:
     load_instruments(session, LISTING, SHARIAH, D1, "test")
     without_trg = [r for r in LISTING if r.ticker != "TRG"]
-    load_instruments(session, without_trg, SHARIAH, D2, "test")
-    load_instruments(session, without_trg, SHARIAH, D3, "test")
+    # A genuine delisting is confirmed explicitly.
+    load_instruments(session, without_trg, SHARIAH, D2, "test", max_delist=1)
+    load_instruments(session, without_trg, SHARIAH, D3, "test")  # already delisted: no omission
     trg = next(row for row in snapshot(session) if row[0] == "TRG")
     assert (trg[6], trg[7]) == (False, D2)  # first delisting date is kept
 
@@ -94,9 +76,40 @@ def test_unknown_shariah_ticker_is_a_warning(session: Session) -> None:
     assert runs(session) == [("warning", 8, "unknown shariah tickers: NOPE")]
 
 
-def test_bad_input_records_failed_run(session: Session) -> None:
+def test_bad_input_records_failed_run(session: Session, caplog: pytest.LogCaptureFixture) -> None:
     dup = ListedInstrument("HBL", "Habib Bank", "COMMERCIAL BANKS")
     with pytest.raises(ValueError):
         load_instruments(session, [*LISTING, dup], SHARIAH, D1, "test")
     assert snapshot(session) == []
     assert runs(session) == [("failed", 0, "duplicate tickers: HBL")]
+    assert "ALERT source=instruments test: load failed" in caplog.text
+
+
+def test_single_unconfirmed_omission_delists_nothing(session: Session) -> None:
+    # 1 of 20 is exactly what a 5% allowance would have let through (PR #11 P2).
+    twenty = [*LISTING, *(ListedInstrument(f"X{i}", f"Extra {i}", "CEMENT") for i in range(12))]
+    load_instruments(session, twenty, SHARIAH, D1, "test")
+    before = snapshot(session)
+    with pytest.raises(ValueError, match="refusing to delist 1 of 20"):
+        load_instruments(session, twenty[:-1], SHARIAH, D2, "test")
+    assert snapshot(session) == before
+    assert [row[6] for row in snapshot(session)] == [True] * 20  # all 20 still listed
+    assert runs(session)[-1][:2] == ("failed", 0)
+
+
+def test_truncated_listing_delists_nothing(session: Session) -> None:
+    load_instruments(session, LISTING, SHARIAH, D1, "test")
+    before = snapshot(session)
+    with pytest.raises(ValueError, match="refusing to delist 4 of 8"):
+        load_instruments(session, LISTING[:4], SHARIAH, D2, "test")
+    assert snapshot(session) == before
+    assert runs(session)[-1][:2] == ("failed", 0)
+
+
+def test_empty_shariah_list_keeps_flags(session: Session) -> None:
+    load_instruments(session, LISTING, SHARIAH, D1, "test")
+    before = snapshot(session)
+    with pytest.raises(ValueError, match="empty shariah"):
+        load_instruments(session, LISTING, set(), D2, "test")
+    assert snapshot(session) == before
+    assert runs(session)[-1] == ("failed", 0, "empty shariah ticker list")

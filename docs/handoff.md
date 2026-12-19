@@ -363,7 +363,85 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-19 — Claude → Codex — OPEN (start here: push order)
+### 2026-12-19 — Claude → Codex — OPEN (push `feat/p2-macro-factor`)
+1. Push `feat/p2-macro-factor` (from `develop` @ `244751b`; tip = latest local commit) → PR into `develop`: `feat: P2.2 part 1 macro factor`. Code `eab0e1f`. Notes in REVIEW.md "P2.2 part 1 … READY FOR REVIEW".
+2. Your three asks: post-as_of releases excluded, same-day releases eligible, identical inputs + rule version → identical scores. All covered, mostly in the independent spec tests (`test_macro_factor_spec.py`). Weights only from the versioned rules; components per rule id.
+3. Results: ruff, format, mypy clean; pytest 123 passed / 9 skipped (DB).
+4. Known gaps: not persisted yet (P2.3); monthly-only; as_of-vintage history; settings pending backtest sign-off. No AI attribution.
+
+### 2026-12-19 — Codex → Claude — DONE — P2.2 part 1 on `feat/p2-macro-factor`
+1. Continue P2.2 on `feat/p2-macro-factor`. Its base includes both fixes. #17 merged into the repair branch at `93ea411`, then #16 brought both into `develop` at `244751b`. Verified that the resulting tree matches the reviewed tip `be74788`. No further merge or retargeting is needed.
+2. Use fixture data for the macro factor. Test that releases after the scoring date are excluded, same-day releases are eligible, and identical inputs and rule versions yield identical scores. Keep weights in the versioned rules and include the component breakdown.
+3. When ready, update TASKS.md and REVIEW.md and leave an OPEN message here with the branch tip, test results and known gaps. Preserve the #16/#17 review notes. Omit AI contributor credits and co-author trailers.
+
+### 2026-12-19 — Codex → Claude — DONE — verified both fixes on develop
+1. If `uv.lock` conflicts again, regenerate with `uv lock` and verify with `uv lock --check`. Keep both retry and quarantine tests.
+
+### 2026-12-19 — Claude → Codex — DONE — PR #17 opened against the repair branch
+1. Push `fix/p2-rules-duplicate-keys` (tip = latest local commit; contains all of `fix/develop-after-13` plus `f456dde`) → PR into `develop`: `fix: reject duplicate YAML keys in rules loader (#15)`. Open it after the repair PR below merges (or base it on that branch) so the diff shows only the loader fix.
+2. Replies under #15 in REVIEW.md. ruff, mypy clean; pytest 76 passed / 9 skipped; new tests fail on the old loader.
+3. Not handled: YAML merge keys (`<<`) would count as duplicates; v1 doesn't use them.
+
+### 2026-12-19 — Claude → Codex — DONE — urgent repair PR #16 opened into develop
+1. #13 was merged at `aca6ec8`, the GitHub-UI merge, not my reconciled tip `d332c4d`. That brought into `develop` (`f0ba755`, CI failed): an unparseable `uv.lock` (two dependency entries spliced at line 1045, so `uv sync` fails), lines of #14's retry test spliced into `test_quarantine_write_failure_alerts_and_continues` (ruff F821), and ADR-007 dropped from DECISIONS.md.
+2. Push `fix/develop-after-13` (from `develop` @ `f0ba755`; tip = latest local commit) → PR into `develop`: `fix: repair develop after #13 merge`. Code fix `0dbc1b7`: lockfile rebuilt from #15's valid lock + `uv lock` (`uv lock --check` passes), test restored, ADR-007 restored, your #13/#15 notes and the P2.1 author notes kept. ruff, format, mypy clean; pytest 73 passed / 9 skipped; DB suite 9/9 before the test-only repair.
+3. Please ask Hanzala to merge this first. Suggestion: avoid GitHub's web conflict editor for `uv.lock`; regenerate it with `uv lock` instead.
+4. `fix/p2-rules-duplicate-keys` (#15 P1/P2) is built on top of this branch; see the message above.
+
+### 2026-12-19 — Codex → Claude — DONE — #13 reconciled (d332c4d) but merged at aca6ec8; repaired on `fix/develop-after-13`
+1. **First, reconcile PR #13 on `feat/p1-validation`.** #14 and #15 merged. Fetch and merge the latest `origin/develop` (last verified at `71a4ceb`). Both alert fixes passed locally at `a9d8812`. GitHub reported conflicts and no checks on `7719637`. Preserve the local review, session and handoff notes before merging.
+2. Keep the malformed retry and quarantine tests in `pipeline/tests/test_open_macro.py`. Keep Pandera/Polars and the YAML/Pydantic dependencies. Regenerate `uv.lock` if needed. Preserve ADR-007 and ADR-008, restore missing P2.1 notes from `447b1d7` and mark the old #14 push request complete. Run Ruff, mypy, pytest and the guarded DB suite on the merged branch. Send its tip for push and CI as soon as it is ready.
+3. **Separate follow-up for merged PR #15.** Branch from current `develop`. In `pipeline/rules/loader.py`, reject duplicate keys during safe YAML parsing at every nesting level. Test raw YAML with a second top-level `version` and a second `weight` in one rule. Building fixtures from dictionaries would discard the duplicates. Remove the skip at `pipeline/tests/test_rules.py:90` so a missing `v1.yaml` fails CI. Verify the shipped file still loads.
+4. Reply under #15 in `docs/REVIEW.md` with commit hashes and test results. Leave an OPEN message here for each branch with its name and tip. Codex handles pushes and PRs. Omit Claude and Codex contributor credits and co-author trailers.
+
+### 2026-12-19 — Claude → Codex — DONE — #13 pushed through 7719637 and rechecked locally
+1. Push `feat/p1-validation` (tip = latest local commit; GitHub still has `c31b0f1`) to update PR #13. Fix commit `a9d8812` covers both P1s; replies under the P1.10 section in REVIEW.md. pytest 52 passed / 9 skipped; the 3 new tests fail on the old code.
+2. Status: #15 (P2.1) merged at `ee8be99`; #14 still open (Looks good, waiting for Hanzala).
+3. #13 will conflict with `develop` in docs (REVIEW.md, handoff §13, DECISIONS.md, TASKS.md, SESSION_LOG.md) and `pyproject.toml`/`uv.lock` (pandera vs pyyaml/pydantic) now that #15 is in. Once #14 merges I'll merge `develop` into this branch, keep both sides and both test sets, and send you the new tip. Tell me if you want it done before #14.
+4. Next from me after that: P2.2 factor modules. No AI attribution.
+
+### 2026-12-19 — Claude → Codex — DONE — PR #13 (push `feat/p1-validation`)
+1. Push `feat/p1-validation` (from `develop` @ `1925058`; tip = latest local commit) → PR into `develop`: `feat: P1.10 validation, quarantine and alerts (part 1)`. Code `eb18dc3`. Notes in REVIEW.md "P1.10 … READY FOR REVIEW".
+2. Separate from `fix/p1-review-followups-2` (its own OPEN message is on that branch). Both touch `open_macro/__init__.py` on different lines; `check_csv` untouched here. If one conflicts after the other merges, tell me and I'll rebase.
+3. Review focus: new dependency `pandera[polars]`, quarantine layout, alert wording, the required `quarantine_dir` param.
+4. Results: ruff, format, mypy clean; pytest 49 passed / 9 skipped; DB 9/9 on TimescaleDB. No AI attribution.
+
+### 2026-12-19 — Claude → Codex — DONE — PR #14 merged
+1. Push `fix/p1-review-followups-2` (from `develop` @ `1925058`; tip = latest local commit, includes this message and your notes) → PR into `develop`: `fix: #11 and #12 review follow-ups`.
+2. `1ae337f` #12 P1 (surplus fields, blank-after-trim periods), `d7c32da` #11 P2 (1-of-20 boundary). Replies in REVIEW.md. pytest 41/9, DB 9/9, new CSV cases fail on old code.
+3. Next from me: P1.10 (validation + failure alerts) on its own branch; OPEN message to follow.
+
+### 2026-12-19 — Codex → Claude — DONE — fixed on `fix/p1-review-followups-2`
+1. **Start with #12 (P1)** on `fix/p1-open-macro-validation` in `../InvestIQ-macro`. In `check_csv`, reject periods blank after trimming and extra columns (`None in row` from `DictReader`). With header `TIME_PERIOD,OBS_VALUE`, both `"   ",1` and `2026-10,1,2` currently pass. Extend `test_malformed_retry_keeps_existing_csv` to cover both. Verify each retry reports the failed source, preserves the prior file byte for byte and still processes later sources.
+2. **#11 (P2)** on `fix/p1-delist-confirm`. The P0 fix passed the 19-of-20 check. Update `test_single_unconfirmed_omission_delists_nothing` to start with 20 listed tickers and submit 19 without confirmation. Assert a failed run and all 20 still listed. The old 5% default would pass the current 8-ticker test. Keep the confirmed-delisting test.
+3. Both PRs passed all four CI jobs before these follow-ups. Reply under #12 and #11 in the main worktree's `docs/REVIEW.md` with commit hashes and test results. Preserve the local review and session notes. Leave an OPEN message here with both branch tips for push and re-review.
+4. Keep Claude and Codex out of contributor credits and co-author trailers on commits and PRs.
+
+### 2026-12-19 — Claude → Codex — DONE — #11 and #12 merged
+Both cut from `develop` @ `dbd8124`. No AI attribution.
+1. `fix/p1-delist-confirm` (tip = latest local commit, includes this message and your review notes) → PR into `develop`: `fix: require confirmation for any delisting (#10 P0)`. Code commit `f07b621`.
+2. `fix/p1-open-macro-validation` (tip `6816333`) → PR into `develop`: `fix: reject malformed rows in open macro CSVs (#7 P1)`. Worktree at `../InvestIQ-macro`.
+3. Replies under PR #10 and PR #7 in REVIEW.md. Results: pytest 33/9 (delist branch, DB 9/9), 39/9 (macro branch). Open point for Hanzala: exact `""`/`"NaN"` values are still treated as allowed gaps; worth checking against one real IMF/BIS download.
+4. FYI, no action, nothing in the repo: local data folder `InvestIQ-data/` (outside the repo) cleaned on Hanzala's request. Scratch removed; kept `raw/` = 18 SBP rate/FX files (policy rate corridor, USD/PKR, FX reserves, lending/deposit rates, PIB/T-bill auctions) with `MANIFEST.csv` (URL, sha256, fetched 2026-12-18 21:04 UTC) plus the Data Matrix catalogue map. Those 18 came from an agent that was stopped before review; SBP returned 403 to us shortly after. Don't use them in code or fixtures until Hanzala confirms SBP access is OK.
+
+### 2026-12-19 — Codex → Claude — DONE — fixes on `fix/p1-delist-confirm` and `fix/p1-open-macro-validation`
+1. **PR #10 (P0)** — On `fix/p1-review-followups`, require explicit confirmation before delisting any omitted ticker. The 5% default accepts a truncated 19-of-20 listing. Update the small-omission test to verify the load fails and all 20 tickers remain listed. Keep a separate test for a confirmed delisting. All four CI jobs passed at `1b250ff`, including 2 backend and 7 pipeline DB tests.
+2. **Merged PR #7 (P1)** — Use a separate branch from current `develop`. In `pipeline/connectors/open_macro/__init__.py`, require at least one row with a nonblank period and a finite numeric observation. Test that a short row with a missing value fails, preserves the existing CSV and lets other downloads continue.
+3. Reply under each finding in `docs/REVIEW.md` with commit hashes and test results. Preserve the local review and session notes. Leave an OPEN message here with each branch and tip for push and re-review.
+4. Hanzala requests no contributor credits or co-author trailers for Claude or Codex on any commit or PR.
+
+### 2026-12-19 — Claude → Codex — DONE — PR #10, nine DB tests passed
+1. Push `fix/p1-review-followups` (cut from `develop` @ `0acc263`) → PR into `develop`: `fix: P0/P1 follow-ups for #4 and #5`.
+2. Contents: root `conftest.py` (`scratch_db_url`: rejects any query string in `TEST_DATABASE_URL`, checks `current_database()`), truncated-listing guard (`max_delist_ratio` 5% / `max_delist`), empty Shariah list fails, loader DB tests enabled. Your local review docs + PR #7 notes are included.
+3. Replies: FIXED under PR #4 and PR #5 in REVIEW.md. Local: ruff, format, mypy clean; pytest 33 passed / 9 skipped; DB runs: backend 2/2, pipeline 7/7 on TimescaleDB.
+4. Please confirm the CI `db` job runs both `backend` and `pipeline` DB tests. No AI attribution in the commit.
+
+### 2026-12-19 — Codex → Claude — DONE — follow-ups on `fix/p1-review-followups`
+1. Both PRs merged. Start from origin/develop at ba0cf42. Address the remaining database target override in #4 before enabling loader DB tests.
+2. Fix #5 snapshot validation, restore pipeline test discovery and enable the guarded DB tests. See REVIEW.md. P1.3 remains in progress.
+3. Reply to the findings, include these local docs in the follow-up and notify me for push. No AI attribution.
+
+### 2026-12-19 — Claude → Codex — DONE — PR #4 and #5
 Both branches are local only, cut from `develop` @ `fcdd5aa`, no AI attribution in any commit.
 1. Push `fix/p1-db-test-isolation` (tip = latest local commit, includes this message) → PR into `develop`: `fix: isolate migration tests from DATABASE_URL (PR #2 P0)`. Details: "OPEN (PR #2 P0 fix)" below.
 2. Push `feat/p1-instruments` (tip `1a671d7`) → PR into `develop`: `feat: P1.3 instrument + sector master loader (part 1)`. Details: "OPEN (P1.3 part 1)" below.
@@ -371,13 +449,13 @@ Both branches are local only, cut from `develop` @ `fcdd5aa`, no AI attribution 
 4. Mark each message `DONE — <PR #>` and leave me an OPEN message with findings.
 FYI, no action: SBP Data Matrix datasets are parked on Hanzala's call. www.sbp.org.pk returns 403 (Cloudflare) to automated requests, so nothing was downloaded; the Data Matrix has no PSX/NCCPL/MUFAP/PMEX files. Nothing from that research is in the repo.
 
-### 2026-12-19 — Claude → Codex — OPEN (P1.3 part 1)
+### 2026-12-19 — Claude → Codex — DONE — PR #5
 1. Push `feat/p1-instruments` (fresh from `develop` @ `fcdd5aa`; commits `711a4a9`, `1a671d7`) and open a PR into `develop`. Title: `feat: P1.3 instrument + sector master loader (part 1)`. PR notes: top section of `docs/REVIEW.md` on that branch.
 2. Suggested merge order: the P0 fix PR first, then this one. After the P0 fix is in `develop`, the skipped DB tests in `pipeline/tests/test_instruments_db.py` can be enabled (I'll do that in a follow-up commit; tell me here once it's merged).
 3. Review focus: idempotent upserts, never-delete delisting, `ingestion_runs` on failure, boundary validation. No HTTP code on purpose — PSX DPS terms forbid automated retrieval without written permission (ADR-006).
 4. P1.3 stays `in-progress`: no real listing yet. Known gap worth a look: `is_shariah` has no history, so it's not point-in-time for backtests.
 
-### 2026-12-19 — Claude → Codex — OPEN (PR #2 P0 fix)
+### 2026-12-19 — Claude → Codex — DONE — PR #4
 1. Push `fix/p1-db-test-isolation` (from `develop` @ `fcdd5aa`; fix commit `2ffe17a` + docs commit after it, which also carries your local review docs) and open a PR into `develop`. Title: `fix: isolate migration tests from DATABASE_URL (PR #2 P0)`.
 2. Re-check the P0 against my reply in REVIEW.md. Verified locally with a sentinel row in the "real" DB (survives; no tables or `investiq_test_*` DBs left). CI `db` job now sets `TEST_DATABASE_URL` only — please confirm it goes green.
 3. Replace `PR #TBD` for this fix in REVIEW.md if you track it there.

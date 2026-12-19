@@ -6,7 +6,6 @@ The Shariah list is the KMI All Share (KMIALLSHR) constituents, passed in separa
 source can change without touching the listing.
 """
 
-import csv
 import datetime as dt
 import html
 import logging
@@ -17,11 +16,14 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+import polars as pl
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.models import IngestionRun, Instrument, Sector
+from pipeline.alerts import alert
+from pipeline.validation.instruments import LISTING_SCHEMA
 
 log = logging.getLogger(__name__)
 
@@ -50,23 +52,43 @@ class ListedInstrument:
         _check_text("sector", self.sector, 128, self.ticker)
 
 
-def read_listing_csv(path: Path) -> list[ListedInstrument]:
+def read_listing_csv(path: Path, quarantine_dir: Path) -> list[ListedInstrument]:
     """Reads a `symbol,name,sector,is_shariah` CSV. Text is HTML-unescaped and trimmed
-    (sources encode & as &amp;); PSX's uppercase sector names are kept as-is."""
+    (sources encode & as &amp;); PSX's uppercase sector names are kept as-is.
 
-    def clean(value: str) -> str:
-        return html.unescape(value).strip()
-
-    with path.open(newline="", encoding="utf-8") as f:
+    The file must pass `LISTING_SCHEMA` as a whole. On any failure the raw file is copied
+    unchanged to `quarantine_dir/instruments/`, an alert is sent, and the error is re-raised,
+    so nothing from a bad file reaches `load_instruments`.
+    """
+    try:
+        raw = path.read_bytes()
+    except OSError as exc:
+        alert("instruments", f"{path.name}: cannot read listing: {exc}")
+        raise
+    try:
+        frame = pl.read_csv(raw, infer_schema=False).with_columns(
+            pl.all().map_elements(lambda v: html.unescape(v).strip(), return_dtype=pl.String)
+        )
         return [
             ListedInstrument(
-                ticker=clean(row["symbol"]),
-                name=clean(row["name"]),
-                sector=clean(row["sector"]),
-                is_shariah=clean(row["is_shariah"]).lower() in {"1", "true", "yes", "y"},
+                ticker=row["symbol"],
+                name=row["name"],
+                sector=row["sector"],
+                is_shariah=(row["is_shariah"] or "").lower() in {"1", "true", "yes", "y"},
             )
-            for row in csv.DictReader(f)
+            for row in LISTING_SCHEMA.validate(frame, lazy=True).iter_rows(named=True)
         ]
+    except Exception as exc:
+        stamp = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%S%fZ")
+        dest = quarantine_dir / "instruments" / f"{stamp}_{path.name}"
+        try:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(raw)
+            where = f"quarantined to {dest}"
+        except OSError as qerr:  # still alert, and keep the validation error as the one raised
+            where = f"quarantine failed ({qerr})"
+        alert("instruments", f"{path.name} failed validation, {where}: {exc}")
+        raise exc from None
 
 
 def validate(records: Iterable[ListedInstrument]) -> list[ListedInstrument]:
@@ -87,6 +109,9 @@ def apply_shariah(
     """Sets `is_shariah` from the KMI All Share list. Returns the records and the list's tickers
     that are not in `records` (stale or mistyped list entries) so callers can report them."""
     flags = set(shariah_tickers)
+    if not flags:
+        # An empty list from a failed source would otherwise clear every Shariah flag.
+        raise ValueError("empty shariah ticker list")
     unknown = sorted(flags - {r.ticker for r in records})
     return [replace(r, is_shariah=r.ticker in flags) for r in records], unknown
 
@@ -106,6 +131,22 @@ def instrument_rows(
         }
         for r in records
     ]
+
+
+def _check_omissions(
+    session: Session,
+    records: list[ListedInstrument],
+    max_delist: int,
+) -> None:
+    """Refuses to delist more tickers than the caller confirmed; a truncated file looks like
+    a delisting, so every omission needs explicit confirmation (PR #10 P0)."""
+    listed = set(session.scalars(sa.select(Instrument.ticker).where(Instrument.listed)))
+    omitted = listed - {r.ticker for r in records}
+    if len(omitted) > max_delist:
+        raise ValueError(
+            f"refusing to delist {len(omitted)} of {len(listed)} listed tickers"
+            f" (confirmed {max_delist}); pass max_delist to confirm a real delisting"
+        )
 
 
 def _upsert(session: Session, records: list[ListedInstrument], as_of: dt.date) -> None:
@@ -149,18 +190,23 @@ def load_instruments(
     shariah_tickers: Iterable[str],
     as_of: dt.date,
     source: str,
+    max_delist: int = 0,
 ) -> list[str]:
     """Idempotent upsert of sectors + instruments; writes one `ingestion_runs` row and commits.
 
     Returns the unknown Shariah tickers (also logged and stored on the run as a warning).
+    Fails (nothing written, `failed` run recorded) if the Shariah list is empty or the listing
+    omits more listed tickers than `max_delist` (default 0: any delisting must be confirmed).
     """
     try:
         checked, unknown = apply_shariah(validate(records), shariah_tickers)
+        _check_omissions(session, checked, max_delist)
         _upsert(session, checked, as_of)
     except Exception as exc:
         session.rollback()
         session.add(IngestionRun(source=source, status="failed", rows=0, error=str(exc)))
         session.commit()
+        alert("instruments", f"{source}: load failed, nothing written: {exc}")
         raise
     error = f"unknown shariah tickers: {', '.join(unknown)}" if unknown else None
     if error:

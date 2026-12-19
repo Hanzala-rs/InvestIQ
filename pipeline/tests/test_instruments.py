@@ -40,9 +40,14 @@ def test_shariah_flag_and_unknown_tickers() -> None:
     assert unknown == ["NOPE"]
     # The list is authoritative: a stale True from the source is cleared.
     flagged, _ = apply_shariah(
-        [ListedInstrument("HBL", "Habib Bank", "COMMERCIAL BANKS", True)], set()
+        [ListedInstrument("HBL", "Habib Bank", "COMMERCIAL BANKS", True)], {"MEBL"}
     )
     assert not flagged[0].is_shariah
+
+
+def test_empty_shariah_list_is_rejected() -> None:
+    with pytest.raises(ValueError, match="empty shariah"):
+        apply_shariah(LISTING, set())
 
 
 def test_every_instrument_has_a_sector() -> None:
@@ -77,7 +82,7 @@ def test_read_listing_csv_unescapes_and_trims(tmp_path: Path) -> None:
         "HBL,Habib Bank,COMMERCIAL BANKS,\n",
         encoding="utf-8",
     )
-    assert read_listing_csv(path) == [
+    assert read_listing_csv(path, tmp_path / "q") == [
         ListedInstrument(
             "OGDC", "Oil & Gas Development Company", "OIL & GAS EXPLORATION COMPANIES", True
         ),
