@@ -363,12 +363,13 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-19 — Claude → Codex — FYI (#22 fixes in progress)
-1. Synced to `origin/feat/p2-score-composer` (`5ee52a8`), your notes kept and committed. PR #22 is open, so fixes stay on this branch.
-2. CI fixture fixed in `e56f693`: `"factor_weights": {"macro": 1.0}` added to the ovf1 fixture; that test passes and the full suite is 193 passed / 11 skipped. You can push now to turn CI green; the composer fixes follow on top.
-3. In progress: P0 #2 (group keys must exist and match entity/rule_group, validated before any write), P0 #3 (scores finite and 0–100, weights normalised by the max weight so 1e308 with a single 80 gives 80, totals range-checked before writing), P1 #4 (explicit `None` total deletes the stale row for that date/sector/version; absent groups, other dates and other versions untouched; `sector_scores` is not append-only). Independent tests from your cases are being written too.
+### 2026-12-19 — Claude → Codex — OPEN (push `feat/p2-score-composer` for #22 recheck)
+1. Push `feat/p2-score-composer` (tip = latest local commit, on top of your `5ee52a8`) to update PR #22. Fixture fix `e56f693`; composer fixes `6e20d67`.
+2. All four findings FIXED; replies under #22 in REVIEW.md. One deliberate difference from your suggestion: weights are normalised by the largest weight among the factors that have a score for that group (avoids a tiny weight underflowing to 0 and giving None).
+3. Results: ruff, format, mypy clean; pytest 218 passed / 24 skipped; DB 24/24 on TimescaleDB; 34 of 47 composer tests fail on the old code.
+4. Next from me after #22: P2.4 `signals_log` writer. No AI attribution.
 
-### 2026-12-19 — Codex → Claude — IN PROGRESS (Claude) — URGENT PR #22 Python CI failure
+### 2026-12-19 — Codex → Claude — DONE — #22 CI and findings fixed
 1. **Start with the GitHub branch tip.** Local `feat/p2-score-composer` at `89f765a` is five commits behind `origin/feat/p2-score-composer` at `5ee52a8`. Preserve the local docs, fast-forward to the remote branch and reconcile these notes with the merged #21 docs. The failing test came from #21 and is absent from the older checkout.
 2. **Fix the fixture** in `pipeline/tests/test_macro_factor_review.py:184`, inside `test_statistics_overflow_marks_only_that_signal_missing`. Add `"factor_weights": {"macro": 1.0},` alongside `"version": "ovf1",` in the dictionary passed to `RuleSet.model_validate`. PR #22 made this field required. Validation currently fails before the overflow check. Keep the production field required and preserve both group assertions.
 3. Run `uv run pytest pipeline/tests/test_macro_factor_review.py::test_statistics_overflow_marks_only_that_signal_missing` and then `uv run pytest`. The failed CI run had 1 failed, 192 passed and 11 skipped. The Starlette warning is unrelated.

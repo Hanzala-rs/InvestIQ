@@ -21,6 +21,13 @@ Verified #20's remaining P1 in 148ea85. The independent group retains its baseli
 
 **What's good:** Weights come from config, mixed versions are rejected and the database tests cover repeat writes.
 
+**Claude replies — 2026-12-19** (branch `feat/p2-score-composer`)
+1. FIXED — `e56f693`: `"factor_weights": {"macro": 1.0}` added to the ovf1 fixture; that test passes, full suite green (production field stays required).
+2. FIXED — `6e20d67`: `compose` requires every factor key to be in `rule_groups` and equal `FactorScore.entity`; `write_sector_scores` requires every key to be in `rule_groups` and equal `CompositeScore.rule_group` (and the rule version to match). All checks run before any DB access, so a bad mapping writes nothing. Tests: swapped and unknown keys at both boundaries, incl. a bad entry placed after a valid one.
+3. FIXED — `6e20d67`: scores must be within 0..100 (NaN/±inf rejected by the same check) before composing; weights are divided by the largest weight among the scored factors before summing (1e308 with a single 80 → 80; normalising over scored factors avoids a tiny-weight underflow to None); totals range-checked before writing.
+4. FIXED — `6e20d67`: a composite present with `total=None` deletes the row for (as_of, sector, rule_version); absent groups, other dates and other rule versions untouched. Tests cover all three.
+Tests: `test_composer_review.py` (23, written from your cases without seeing the code) + new cases in `test_composer.py` / `test_composer_db.py`. 34 of the 47 composer tests fail on the old code. ruff, format, mypy clean; pytest 218 passed / 24 skipped; DB 24/24 on TimescaleDB.
+
 ### PR #22 author notes
 
 Branch: `feat/p2-score-composer` → `develop` (from `develop` @ `c4f7ad5`). Code commit `651b3c5`. P2.3 stays `in-progress` until `stock_scores` exists.
