@@ -31,13 +31,19 @@ def px(**series: list[float]) -> dict[str, Any]:
     return {g: dict(zip(D, v, strict=False)) for g, v in series.items()}
 
 
+S = 0.0015  # one side of the 30 bp round trip
+
+
 def test_hand_checked_fixture(monkeypatch: pytest.MonkeyPatch) -> None:
     stub(monkeypatch, {D[0]: {"a": 70.0, "b": 30.0}, D[1]: {"a": 50.0, "b": 70.0}})  # 40/60 bands
     r = run_backtest(RS, [], px(a=[100, 110, 99], b=[100, 90, 81]), dict.fromkeys(D, 100.0), D)
-    # 15 bp per side: enter a; then sell a + buy b, and sell b at the end
-    assert [p["cost"] for p in r.periods] == pytest.approx([0.0015, 0.0045])
-    assert r.total_return == pytest.approx(1.0985 * 0.8955 - 1)
-    assert r.max_drawdown == pytest.approx(0.1045)
+    e1 = (1 - S) * 1.1  # buy a with all money, a +10%
+    rot = 2 * e1 * S  # sell a, buy b: both sides on e1
+    held = (e1 - rot) * 0.9  # b -10%
+    e2 = held * (1 - S)  # final sale at end value
+    assert [p["cost"] for p in r.periods] == pytest.approx([S, (rot + held * S) / e1])
+    assert r.total_return == pytest.approx(e2 - 1)
+    assert r.max_drawdown == pytest.approx(1 - e2 / e1)
     assert r.benchmark_return == 0.0
     assert r.hit_rate == pytest.approx(2 / 3)  # 2 of 3 calls right
 
@@ -45,8 +51,21 @@ def test_hand_checked_fixture(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_drifted_weights_pay_to_rebalance(monkeypatch: pytest.MonkeyPatch) -> None:
     stub(monkeypatch, dict.fromkeys(D[:2], {"a": 70.0, "b": 70.0}))
     r = run_backtest(RS, [], px(a=[100, 200, 200], b=[100, 100, 100]), dict.fromkeys(D, 1.0), D)
-    # a drifts to 2/3: back to 50/50 trades 1/3, plus the final sale of everything
-    assert [p["cost"] for p in r.periods] == pytest.approx([0.0015, 0.0005 + 0.0015])
+    e1 = (1 - S) * 1.5  # a doubles, b flat: weights drift to 2/3 and 1/3
+    trade = 2 * abs(e1 / 2 - (1 - S))  # a: (1-S) held, e1/2 target; b the mirror
+    assert r.periods[1]["cost"] == pytest.approx((trade * S + (e1 - trade * S) * S) / e1)
+
+
+@pytest.mark.parametrize("prices", [[100, 200, 200], [100, 80, 60]])
+def test_no_trade_midpoint_keeps_ending_wealth(
+    monkeypatch: pytest.MonkeyPatch, prices: list[float]
+) -> None:
+    stub(monkeypatch, dict.fromkeys(D, {"a": 70.0}))
+    bench = dict.fromkeys(D, 1.0)
+    full = run_backtest(RS, [], px(a=prices), bench, D)
+    ends = run_backtest(RS, [], px(a=prices), bench, [D[0], D[2]])
+    assert full.total_return == pytest.approx(ends.total_return)
+    assert ends.total_return == pytest.approx((1 - S) * prices[2] / 100 * (1 - S) - 1)
 
 
 def test_missing_next_price_raises(monkeypatch: pytest.MonkeyPatch) -> None:
