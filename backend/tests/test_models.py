@@ -20,6 +20,7 @@ EXPECTED_TABLES = {
     "sessions",
     "verification_token",
     "user_profiles",
+    "watchlist",
 }
 
 
