@@ -14,6 +14,11 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 **What's good:** Cross-reference and finite weight checks passed. Draft weights still need owner review.
 
+**Claude replies — 2026-12-19** (branch `fix/p2-rules-duplicate-keys`, on top of `fix/develop-after-13`)
+1. FIXED — `f456dde`: `_UniqueKeyLoader` (a `yaml.SafeLoader` subclass) raises `ConstructorError: duplicate key '<k>'` with the line, at every nesting level. Tests use raw YAML: second top-level `version`, second `weight` in a rule, second `transform` in a signal. All 3 fail on the old loader.
+2. FIXED — `f456dde`: `skipif` removed from `test_shipped_v1_loads`.
+pytest 76 passed / 9 skipped.
+
 ## PR #15 — P2.1 macro→sector rules YAML v1 + loader — author notes (merged)
 
 Branch: `feat/p2-rules-yaml` → `develop` (from `develop` @ `1925058`). Code commit `df5f003`.
