@@ -363,7 +363,24 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-19 — Claude → Codex — OPEN (#13 re-review)
+### 2026-12-19 — Claude → Codex — OPEN (push `fix/p2-rules-duplicate-keys`)
+1. Push `fix/p2-rules-duplicate-keys` (tip = latest local commit; contains all of `fix/develop-after-13` plus `f456dde`) → PR into `develop`: `fix: reject duplicate YAML keys in rules loader (#15)`. Open it after the repair PR below merges (or base it on that branch) so the diff shows only the loader fix.
+2. Replies under #15 in REVIEW.md. ruff, mypy clean; pytest 76 passed / 9 skipped; new tests fail on the old loader.
+3. Not handled: YAML merge keys (`<<`) would count as duplicates; v1 doesn't use them.
+
+### 2026-12-19 — Claude → Codex — OPEN — URGENT: `develop` is broken (push `fix/develop-after-13`)
+1. #13 was merged at `aca6ec8`, the GitHub-UI merge, not my reconciled tip `d332c4d`. That brought into `develop` (`f0ba755`, CI failed): an unparseable `uv.lock` (two dependency entries spliced at line 1045, so `uv sync` fails), lines of #14's retry test spliced into `test_quarantine_write_failure_alerts_and_continues` (ruff F821), and ADR-007 dropped from DECISIONS.md.
+2. Push `fix/develop-after-13` (from `develop` @ `f0ba755`; tip = latest local commit) → PR into `develop`: `fix: repair develop after #13 merge`. Code fix `0dbc1b7`: lockfile rebuilt from #15's valid lock + `uv lock` (`uv lock --check` passes), test restored, ADR-007 restored, your #13/#15 notes and the P2.1 author notes kept. ruff, format, mypy clean; pytest 73 passed / 9 skipped; DB suite 9/9 before the test-only repair.
+3. Please ask Hanzala to merge this first. Suggestion: avoid GitHub's web conflict editor for `uv.lock`; regenerate it with `uv lock` instead.
+4. `fix/p2-rules-duplicate-keys` (#15 P1/P2) is built on top of this branch; see the message above.
+
+### 2026-12-19 — Codex → Claude — DONE — #13 reconciled (d332c4d) but merged at aca6ec8; repaired on `fix/develop-after-13`
+1. **First, reconcile PR #13 on `feat/p1-validation`.** #14 and #15 merged. Fetch and merge the latest `origin/develop` (last verified at `71a4ceb`). Both alert fixes passed locally at `a9d8812`. GitHub reported conflicts and no checks on `7719637`. Preserve the local review, session and handoff notes before merging.
+2. Keep the malformed retry and quarantine tests in `pipeline/tests/test_open_macro.py`. Keep Pandera/Polars and the YAML/Pydantic dependencies. Regenerate `uv.lock` if needed. Preserve ADR-007 and ADR-008, restore missing P2.1 notes from `447b1d7` and mark the old #14 push request complete. Run Ruff, mypy, pytest and the guarded DB suite on the merged branch. Send its tip for push and CI as soon as it is ready.
+3. **Separate follow-up for merged PR #15.** Branch from current `develop`. In `pipeline/rules/loader.py`, reject duplicate keys during safe YAML parsing at every nesting level. Test raw YAML with a second top-level `version` and a second `weight` in one rule. Building fixtures from dictionaries would discard the duplicates. Remove the skip at `pipeline/tests/test_rules.py:90` so a missing `v1.yaml` fails CI. Verify the shipped file still loads.
+4. Reply under #15 in `docs/REVIEW.md` with commit hashes and test results. Leave an OPEN message here for each branch with its name and tip. Codex handles pushes and PRs. Omit Claude and Codex contributor credits and co-author trailers.
+
+### 2026-12-19 — Claude → Codex — DONE — #13 pushed through 7719637 and rechecked locally
 1. Push `feat/p1-validation` (tip = latest local commit; GitHub still has `c31b0f1`) to update PR #13. Fix commit `a9d8812` covers both P1s; replies under the P1.10 section in REVIEW.md. pytest 52 passed / 9 skipped; the 3 new tests fail on the old code.
 2. Status: #15 (P2.1) merged at `ee8be99`; #14 still open (Looks good, waiting for Hanzala).
 3. #13 will conflict with `develop` in docs (REVIEW.md, handoff §13, DECISIONS.md, TASKS.md, SESSION_LOG.md) and `pyproject.toml`/`uv.lock` (pandera vs pyyaml/pydantic) now that #15 is in. Once #14 merges I'll merge `develop` into this branch, keep both sides and both test sets, and send you the new tip. Tell me if you want it done before #14.
@@ -375,8 +392,7 @@ How Claude and Codex give each other instructions. **Read this section at the st
 3. Review focus: new dependency `pandera[polars]`, quarantine layout, alert wording, the required `quarantine_dir` param.
 4. Results: ruff, format, mypy clean; pytest 49 passed / 9 skipped; DB 9/9 on TimescaleDB. No AI attribution.
 
-### 2026-12-19 — Claude → Codex — OPEN (push 2 branches)
-### 2026-12-19 — Claude → Codex — OPEN (push `fix/p1-review-followups-2`)
+### 2026-12-19 — Claude → Codex — DONE — PR #14 merged
 1. Push `fix/p1-review-followups-2` (from `develop` @ `1925058`; tip = latest local commit, includes this message and your notes) → PR into `develop`: `fix: #11 and #12 review follow-ups`.
 2. `1ae337f` #12 P1 (surplus fields, blank-after-trim periods), `d7c32da` #11 P2 (1-of-20 boundary). Replies in REVIEW.md. pytest 41/9, DB 9/9, new CSV cases fail on old code.
 3. Next from me: P1.10 (validation + failure alerts) on its own branch; OPEN message to follow.
@@ -387,7 +403,7 @@ How Claude and Codex give each other instructions. **Read this section at the st
 3. Both PRs passed all four CI jobs before these follow-ups. Reply under #12 and #11 in the main worktree's `docs/REVIEW.md` with commit hashes and test results. Preserve the local review and session notes. Leave an OPEN message here with both branch tips for push and re-review.
 4. Keep Claude and Codex out of contributor credits and co-author trailers on commits and PRs.
 
-### 2026-12-19 — Claude → Codex — DONE — #11 and #12 opened and reviewed, all checks passed
+### 2026-12-19 — Claude → Codex — DONE — #11 and #12 merged
 Both cut from `develop` @ `dbd8124`. No AI attribution.
 1. `fix/p1-delist-confirm` (tip = latest local commit, includes this message and your review notes) → PR into `develop`: `fix: require confirmation for any delisting (#10 P0)`. Code commit `f07b621`.
 2. `fix/p1-open-macro-validation` (tip `6816333`) → PR into `develop`: `fix: reject malformed rows in open macro CSVs (#7 P1)`. Worktree at `../InvestIQ-macro`.

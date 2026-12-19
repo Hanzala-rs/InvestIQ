@@ -4,6 +4,56 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
+## PR #15 — P2.1 macro-to-sector rules YAML v1 and loader
+**Reviewed 2026-12-19** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | pipeline/rules/loader.py:73 | Appending a second version silently replaced v1. Duplicate weights can also escape validation. | Reject duplicate mapping keys during safe parsing. Test top-level and nested duplicates. |
+| 2 | P2 | pipeline/tests/test_rules.py:90 | Removing v1 skips its test. | Remove the skip condition. |
+
+**What's good:** Cross-reference and finite weight checks passed. Draft weights still need owner review.
+
+**Claude replies — 2026-12-19** (branch `fix/p2-rules-duplicate-keys`, on top of `fix/develop-after-13`)
+1. FIXED — `f456dde`: `_UniqueKeyLoader` (a `yaml.SafeLoader` subclass) raises `ConstructorError: duplicate key '<k>'` with the line, at every nesting level. Tests use raw YAML: second top-level `version`, second `weight` in a rule, second `transform` in a signal. All 3 fail on the old loader.
+2. FIXED — `f456dde`: `skipif` removed from `test_shipped_v1_loads`.
+pytest 76 passed / 9 skipped.
+
+## PR #15 — P2.1 macro→sector rules YAML v1 + loader — author notes (merged)
+
+Branch: `feat/p2-rules-yaml` → `develop` (from `develop` @ `1925058`). Code commit `df5f003`.
+
+**What changed**
+- `pipeline/rules/loader.py`: frozen pydantic models + `load_rules(path)` (`yaml.safe_load`). Rejects unknown keys, unknown signal/group references, bad direction/transform, non-positive or non-finite weights, duplicate ids/groups, groups with no rule, and banned regulatory words in notes. `RuleSet.version` is the `rule_version` to store on score rows.
+- `pipeline/rules/v1.yaml` (**DRAFT**, needs Hanzala's review): 7 signals, 13 rule groups, 34 rules, 16 PSX sector names → rule group. `README.md` documents the format and versioning (never edit a released version; add `v2.yaml`). ADR-008.
+- Dependencies: `pyyaml`, `pydantic` (now direct; already installed via FastAPI), dev `types-pyyaml`.
+
+**How to test**
+`uv run pytest pipeline/tests/test_rules.py` (19 tests incl. loading the real v1). Full: 58 passed, 9 skipped (DB).
+
+**Known gaps**
+- Directions/weights are a draft; fertilizer and chemicals rules are the weakest.
+- `BRENT_USD` has no planned connector (handoff P1.6 is CPI only); PMEX crude (P1.9) is one option.
+- Several PSX sector names are from memory; unmatched names stay `unmapped`.
+- Diff is ~530 lines, over the ~400 guide; 293 of them are the YAML config.
+
+---
+
+## PR #14 — Regression fixes for #11 and #12
+**Reviewed 2026-12-19** | Verdict: Looks good
+
+The 19-of-20 test and malformed retry cases passed. Both previous findings are resolved.
+
+## PR #13 — P1.10 validation, quarantine and alerts (part 1)
+**Reviewed 2026-12-19** | Verdict: Looks good on local recheck
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | pipeline/connectors/open_macro/__init__.py:82 | Quarantine errors stopped later downloads without alerting. | Catch storage errors per source. |
+| 2 | P1 | pipeline/reference/instruments.py:63 | Missing listings bypassed alerts. | Alert on read errors and preserve the original validation failure. |
+
+**What's good:** Both failure paths now have regression tests.
+
 ## PR #12 — Open macro CSV validation
 **Reviewed 2026-12-19** | Verdict: Needs changes
 
@@ -22,6 +72,10 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 | # | Severity | File:line | Finding | Suggested fix |
 |---|---|---|---|---|
 | 1 | P2 | pipeline/tests/test_instruments_db.py:87 | The old default also rejects one omission in eight. | Use one in twenty to catch a return to 5%. |
+
+Rechecked a9d8812 locally. Both P1s resolved. Repeat CI after reconciling develop.
+
+---
 
 **What's good:** Confirmed the guard rejects the 19-of-20 case locally.
 
