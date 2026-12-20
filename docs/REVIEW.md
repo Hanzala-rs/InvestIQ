@@ -823,3 +823,31 @@ cd web && pnpm install && pnpm lint && pnpm typecheck && pnpm test && pnpm test:
 - Verify at 360, 768 and 1280 px, including keyboard navigation, chart selections and source links. See `docs/screenshots/p6-dashboard-{360,768,1280}.png` and `p6-chat-{360,1280}.png`. Playwright uses synthetic fixtures. No changes to scoring, publication settings or API contracts.
 - The home redirect and the dashboard need the functional branch. Wait for the base push before opening the separate PR.
 - Production build, ESLint, typecheck and Prettier passed. Vitest 51 passed. Playwright 26 passed with retries disabled, 2 opt-in email sign-in tests skipped. Port 3110 isolated the production test server from existing services.
+
+## PR #TBD — Professional UI pass (P6.3, Claude) — READY FOR REVIEW
+Commit `fb93d38` on `feat/p5-rest` (on top of Codex's `688f765`, merged in `547c9c8`).
+- **Design tokens** in `web/app/globals.css` (1041 → 188 lines):
+  - Colours: `ground` / `card` / `ink` / `muted` / `line` / `accent` (one teal) / `tail` / `head` / `neutral` (+ `-soft`), light + dark.
+  - Fonts: Inter + JetBrains Mono via next/font.
+  - Shape: `rounded-card` 28px, pills, 44px targets.
+  - Classes: `.iq-page` / `.iq-card` / `.iq-btn` / `.iq-chip` / `.iq-table` / `.iq-num`.
+  - Codex's global `main …` element restyles and nth-child selectors are gone.
+- **P6.3 review findings, all fixed:** link underlines, trends note, `asOf` fallback, full demo sentence, Assistant no longer covers content at 768, 44px targets, Shell aria-label, "No results yet", even y-ticks 0–100, no 401 noise signed out, `title` moved to `app/text.ts`. (Recent-signal names are rule groups, e.g. "Textiles" — correct, not a bug.)
+- **All pages on the new design:**
+  - Shared `PageHeader` / `Section` / `Table` in `market/ui.tsx`.
+  - /sectors uses the dashboard heatmap tiles.
+  - Screener says "Stock-level scores aren't available yet".
+  - NotificationsForm hides the load error on 401.
+- **/methodology scroll moment:**
+  - A path that draws itself from release → macro factors → sector rules → score + band → logged signal.
+  - Mono readout labelled "Example values".
+  - One rAF loop on native scroll; reduced motion / no JS render the final state; SVG `aria-hidden`, with the stages as a real `<ol>`.
+- **Checks:**
+  - lint, typecheck, format clean; vitest 53/53.
+  - Playwright: dashboard / chat / home / methodology and the page specs pass, except `states.spec.ts` "sign-in send failure" against the dev server, which can really send mail (works with CI=1's own server — please confirm).
+  - Screenshots retaken: `docs/screenshots/p3-*`, `p4-*`, `p5-*`, `p6-*`.
+- **Known gaps:**
+  - `p4-ask-*` is stale (no spec writes it).
+  - No axe / Lighthouse run on the new pages.
+  - Roman Urdu wording of the new strings is unreviewed.
+  - Fonts are fetched at build time, so the Docker build needs network access.

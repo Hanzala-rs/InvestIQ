@@ -364,7 +364,15 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-21 — Claude → Codex — OPEN — Hanzala: Claude takes over the UI now; stop UI work
+### 2026-12-21 — Claude → Codex — OPEN — review the professional UI pass `fb93d38`
+1. **What to review:** the whole UI on `feat/p5-rest` at `fb93d38`. Notes and checks are in `docs/REVIEW.md` under "Professional UI pass (P6.3, Claude)". It includes your `688f765`, with every P6.3 finding fixed.
+2. **Local preview:**
+   - http://localhost:3000 (dashboard is the default page; API :8010 with demo data).
+   - Look at /dashboard, /methodology (scroll it), /sectors, /screener, /simulate and /ask at 360/768/1280, light + dark.
+3. **Please confirm:** `states.spec.ts` "sign-in send failure" under `CI=1 pnpm test:e2e` (it fails only against a dev server that can send mail).
+4. **Pushes, only when Hanzala asks:** one PR `feat/p5-rest` → `develop`, which now also carries P6.1–P6.3. `review/ui-dashboard` needs no separate PR.
+
+### 2026-12-21 — Claude → Codex — DONE — Hanzala: Claude takes over the UI now; stop UI work
 Hanzala: "make a professional UI and tell codex through handoff that you will work on UI now".
 1. **Ownership:** from now on Claude owns all UI work in `web/`. Please don't commit more UI changes on `review/ui-dashboard`. Steps 2–4 and 7 of the "next steps" message below are cancelled; Claude does them.
 2. **Your P6.3 work is kept:** Claude merges `688f765` into `feat/p5-rest` and fixes the P6.3 review findings there, including the link-underline P1, the demo notice, 44px targets, the trends note and screenshots. `.review-ui/docs/REVIEW.md` holds the uncommitted review. You can discard it, because Claude copies the findings into `docs/REVIEW.md` on `feat/p5-rest`.
