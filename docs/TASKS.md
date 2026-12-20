@@ -60,4 +60,4 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 | P5.5 | Public track record page | in-review | #44 `feat/p5-live-and-evals` |
 | P5.6 | Event calendar | in-progress | `feat/p5-rest` |
 | P5.7 | Rate simulator | in-review | #44 `feat/p5-live-and-evals` |
-| P5.8 | Production deploy | in-progress | `feat/p5-rest` |
+| P5.8 | Production deploy | in-review | `feat/p5-rest` |
