@@ -1,13 +1,10 @@
-import { render, screen } from "@testing-library/react";
-import { expect, test } from "vitest";
-import Home from "./page";
+import { expect, test, vi } from "vitest";
 
-test("home page shows the product name and disclaimer", () => {
-  render(<Home />);
-  expect(
-    screen.getByRole("heading", { level: 1, name: "InvestIQ" }),
-  ).toBeInTheDocument();
-  expect(
-    screen.getByText("Educational information, not investment advice."),
-  ).toBeInTheDocument();
+const redirect = vi.fn();
+vi.mock("next/navigation", () => ({ redirect }));
+
+test("home page sends visitors to the dashboard", async () => {
+  const { default: Home } = await import("./page");
+  Home();
+  expect(redirect).toHaveBeenCalledWith("/dashboard");
 });
