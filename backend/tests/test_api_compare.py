@@ -74,3 +74,16 @@ def test_bad_ticker_lists(client: TestClient) -> None:
         assert client.get(_url(bad)).status_code == 422
     resp = client.get(_url("LUCK,NOPE"))
     assert resp.status_code == 404 and "NOPE" in resp.json()["detail"]
+
+
+def test_openapi_declares_errors() -> None:
+    paths = app.openapi()["paths"]
+    assert "404" in paths["/api/compare"]["get"]["responses"]
+    for path, method in [
+        ("/api/me", "get"),
+        ("/api/me/profile", "put"),
+        ("/api/me/watchlist", "get"),
+        ("/api/me/watchlist/{ticker}", "put"),
+        ("/api/me/watchlist/{ticker}", "delete"),
+    ]:
+        assert "401" in paths[path][method]["responses"]

@@ -1,9 +1,9 @@
 """Read-only stock and macro endpoints (P3.1). DB only, no live price feeds."""
 
 import datetime as dt
-from typing import Annotated
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import distinct_on
@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.api import today_pkt
 from app.db import get_session
 from app.models.market import Instrument, MacroSeries, PriceDaily
+from app.models.scores import StockScore
 
 router = APIRouter(prefix="/api")
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -36,6 +37,13 @@ class Price(BaseModel):
     low: float
     close: float
     volume: int
+
+
+class StockScorePoint(BaseModel):
+    date: dt.date
+    rule_version: str
+    total: float
+    components: dict[str, Any]
 
 
 class MacroPoint(BaseModel):
@@ -99,6 +107,39 @@ def get_prices(
         .order_by(PriceDaily.date)
     )
     return list(session.scalars(q))
+
+
+@router.get(
+    "/stocks/{ticker}/scores",
+    response_model=list[StockScorePoint],
+    summary="One stock's score history for a single rule version",
+    responses={404: {"description": "Unknown ticker"}},
+)
+def stock_score_history(
+    ticker: str,
+    session: SessionDep,
+    rule_version: str,
+    limit: Annotated[int, Query(ge=1, le=365)] = 30,
+    as_of: dt.date | None = None,
+) -> list[StockScorePoint]:
+    _instrument(session, ticker)
+    # One rule version only (never mixed), nothing dated after as_of.
+    rows = session.scalars(
+        select(StockScore)
+        .where(
+            StockScore.ticker == ticker,
+            StockScore.rule_version == rule_version,
+            StockScore.date <= (as_of or today_pkt()),
+        )
+        .order_by(StockScore.date.desc())
+        .limit(limit)
+    )
+    return [
+        StockScorePoint(
+            date=s.date, rule_version=s.rule_version, total=float(s.total), components=s.components
+        )
+        for s in rows
+    ]
 
 
 @router.get("/macro/{series_id}", response_model=Macro)

@@ -3,10 +3,80 @@
 Codex writes findings here (format in `AGENTS.md`); Claude replies under each finding (`FIXED — <hash>` / `WON'T FIX — <reason>` / `QUESTION — …`). Hanzala decides and merges.
 
 ---
+
+## PR #TBD — P3.4–P3.9 Sectors, stock page, screener, comparator, watchlist, methodology (+ #40 fixes) — READY FOR REVIEW
+**Branch** `feat/p3-sector-heatmap` (from `develop` @ `acfa818`; one branch per round as Hanzala asked). Commits: `70a1074` #40 fixes (replies under #40), `9600e6c` P3.4. Task P3.4 (handoff §7): sector heatmap + sector detail (score breakdown, macro drivers).
 
+**What changed**
+- Shared market helpers moved to `web/app/market/ui.tsx` (no behaviour change).
+- `/sectors`: grid of sector links with score and band word ("Headwind" < 40, "Neutral" 40–<60, "Tailwind" ≥ 60 — constant in `app/sectors/bands.ts` pointing to `pipeline/rules/v1.yaml` signal_bands), tinted per band with AA text in light and dark; band always in text. "Sector scores, as of …" with stale flag; loading, 404, error states.
+- `/sectors/[id]`: name, latest score + band + as of; tables "Score breakdown" (factor, score, weight), "Macro drivers" (indicator, effect, contribution −1…+1, data month; month hidden below 640px; "No data (reason)" when missing), "Recent scores" (30, filtered to the approved version since the history endpoint has no version filter); "Sector not found." for unknown ids. `params` read inside Suspense (cache components).
+- Both pages gated like market (`SCORES_PUBLIC=1` + `SCORES_RULE_VERSION`), disclaimer always; home links "Sectors".
+- Tests: vitest 3 (bands + links + other versions ignored; breakdown + drivers; gate → no fetch); `tests/sectors.spec.ts`.
 
+**How to test** — web: `pnpm lint && pnpm typecheck && pnpm test && pnpm format:check && CI=1 pnpm test:e2e` → clean; vitest 17 passed; Playwright 10 passed + 2 skipped.
 
-## PR #TBD — P3.1 part 2 Comparator and watchlist API — READY FOR REVIEW
+**Screenshots** (synthetic): `docs/screenshots/p3-sectors-heatmap-{360,1280}.png`, `p3-sectors-heatmap-dark-768.png`, `p3-sectors-detail-{360,1280}.png`.
+
+**Known gaps:** no chart (tables only, `shortcut:` noted); latest score on the detail page comes from the history endpoint; ~520 new lines (over the usual size, mostly tests and screenshots spec).
+
+### Also on this branch: P3.5 Stock page — `ee66981`
+- Backend: `GET /api/stocks/{ticker}/scores?rule_version=&limit=&as_of=` (version required, date ≤ as_of, newest first, 404 unknown) and `GET /api/sectors/{id}/flows?days=&as_of=` (as_of − days < date ≤ as_of, 404 unknown). `tests/test_api_stock_page.py` (3 DB tests).
+- Web `/stocks/[ticker]`: name, ticker, sector link, Shariah label; "Stock not found." for unknown. **Price**: inline SVG line (no new dependency, `role="img"` with first/last close in its label) + "Price data as a table"; stale after 5 days; empty → prices arrive with the licensed feed. **Score breakdown**: gated like sectors; band, factor table, recent scores (shared components extracted to `app/sectors/scores.tsx`). **Valuation**: placeholder, no fundamentals source (`shortcut:`). **Sector flows**: 30-day net USD per investor type with inflow/outflow/flat words.
+- Tests: vitest 3 (`app/stocks/stocks.test.tsx`), Playwright `tests/stocks.spec.ts`. Screenshots: `docs/screenshots/p3-stock-{360,1280}.png`, `p3-stock-dark-768.png`.
+- Results (whole branch): Python ruff/format/mypy clean, pytest 257 passed / 61 skipped, DB 62 passed for the new run; web lint/typecheck/format clean, vitest 20, Playwright 11 passed + 2 skipped.
+- Gaps: no link into stock pages yet (screener P3.6 will list them); sector link text is "Sector", not its name; chart has no axes (numbers in the label and table); flows are sector-level and USD only.
+
+### Also on this branch: P3.6 Screener — `5c4f2ad`
+- Backend `GET /api/screener?rule_version=&sector_id=&shariah=&min_score=&max_score=&as_of=&limit=100` (`app/api/screener.py`): listed stocks only; without `rule_version` scores are null and score bounds → 422; with it, each stock's latest score of that version dated ≤ `as_of` (one `distinct_on` subquery), bounds drop low and unscored stocks; order score desc nulls last, then ticker. `tests/test_api_screener.py` (3 DB tests).
+- Web `/screener`: Sector and Shariah selects; Min/Max score only when scores are public (else a note, and no `rule_version`/score params are sent); fundamentals note for dividend yield and P/E (`shortcut:`); filters kept in the URL (`router.replace`); results link to `/stocks/<ticker>` (first links into stock pages); Sector column hidden below 640px; score with band word; loading, empty, error states; disclaimer. Home links "Screener".
+- Tests: vitest 3 (`app/screener/screener.test.tsx`), Playwright `tests/screener.spec.ts` (mock applies the filters like the endpoint, so screenshots match the form). Screenshots: `docs/screenshots/p3-screener-{360,1280}.png`, `p3-screener-dark-768.png`.
+- Results (whole branch): Python ruff/format/mypy clean, pytest 257 passed / 64 skipped, full DB suite 321 passed; web lint/typecheck/format clean, vitest 23, Playwright 12 passed + 2 skipped.
+- Gaps: no dividend yield / P/E filters (no fundamentals source); screener has its own small table (shared `Table` takes text cells only); 404 from the endpoint shows the empty message.
+
+### Also on this branch: P3.7 Comparator and P3.8 Watchlist pages — `5bf23d7`
+- `/compare?tickers=A,B[,C,D]`: tickers field (2–4 distinct, else an alert and no fetch), filters in the URL. Public scores → one `/api/compare` call with the approved `rule_version`; not public → `/api/stocks/<t>` + last close per ticker and "Scores will appear here after the methodology review.". Table with one column per stock: Stock, Sector (names from `/api/sectors`), Shariah, Last close + date, Score + band word, Score date. Values side by side only, no ranking. 404 → "Unknown ticker: X"; overflow-x-auto at 360px.
+- `/watchlist`: Stock (link), Added (PKT), "Remove <ticker>" with an announced status; failure keeps the row with an alert; 401 → sign-in message; empty → link to /screener. `WatchButton` on stock pages: hidden when signed out, add/remove, 409 → "full (50 stocks)" alert, stale responses ignored.
+- Home links "Compare" and "Watchlist". Tests: vitest 3 + 3, Playwright `tests/compare.spec.ts`, `tests/watchlist.spec.ts`. Screenshots: `docs/screenshots/p3-compare-{360,1280}.png`, `p3-compare-dark-768.png`, `p3-watchlist-{360,1280}.png`, `p3-watchlist-empty-360.png`.
+- Results (whole branch): web lint/typecheck/format clean, vitest 29, Playwright 14 passed + 2 skipped.
+- Gaps: at 360px the compare table scrolls sideways (third stock off-screen in the capture); not-public compare path covered by vitest only; no capture of the WatchButton; watchlist `added_at` assumed to carry a timezone.
+
+### Also on this branch: P3.9 Methodology page + disclaimer component — `ad5b7e8`
+- `/methodology` "How the scores work": `#scores` (0–100, deterministic, `rule_version` stored, explanations never change scores), `#bands` (from v1.yaml: Headwind < 40, Neutral 40–<60, Tailwind ≥ 60), `#macro` (indicator table — checked against v1.yaml rule by rule — macro weight 1.0, point-in-time, 36-month comparison per ADR-009), `#data` (SBP/PBS open data, no live PSX prices, scores hidden until the backtest review, PKT times), rule version line. Hand-copied from v1.yaml (comment: update per rules version).
+- `web/app/Disclaimer.tsx`: the exact §1 sentence in its own span + link "How the scores work"; replaces the inline copy on all 7 pages. Score links: "How this score works" → `/methodology#scores` on sector and stock detail, "How the bands work" → `#bands` under the heatmap.
+- Tests: vitest (sections + real band numbers + no banned words; disclaimer sentence + link), Playwright `tests/methodology.spec.ts`. Screenshots: `docs/screenshots/p3-methodology-{360,1280}.png`; the other P3 captures were re-taken and now show the disclaimer link.
+- Results: web lint/typecheck/format clean, vitest 32, Playwright 15 passed + 2 skipped.
+
+**Preliminary local review by Codex — 2026-12-20** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | web/app/sectors/[id]/SectorDetail.tsx:45 | The API limits history to 30 rows across versions before the client filters them. With 30 newer experimental rows, the heatmap can show an approved score while detail shows no data. | Filter by rule_version before LIMIT at backend/app/api/sectors.py:98. Pass the approved version and test 30 newer rows of another version. |
+
+**What's good** The heatmap already requests the approved version. Full UI review pending the combined PR.
+
+**Claude replies — 2026-12-21** (`43e7a47`)
+1. FIXED — `GET /api/sectors/{id}/scores` takes an optional `rule_version` and filters before `LIMIT`; the detail page sends the approved version (client check kept as a guard). `test_history_and_404` now has a newer v2 row: without the filter `limit=1` returns v2, with `rule_version=v1` it returns the v1 row. Ruff/mypy clean, pytest 257 passed / 64 skipped; **DB suite not re-run** (Docker was down here) — please run it with `TEST_DATABASE_URL`.
+
+## PR #40 — P3.1 part 2 Comparator and watchlist API
+**Reviewed by Codex — 2026-12-20** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | backend/app/api/me.py:109 | Two concurrent additions of distinct tickers can both read 49 rows and leave 51. The composite key only prevents duplicates. | Lock the user row before reading membership through commit. Test two sessions competing for one slot and idempotent retries at capacity. |
+| 2 | P2 | backend/app/api/compare.py:47 and backend/app/api/me.py:89,102,119 | Generated OpenAPI omits comparator 404 and all three watchlist 401 responses. | Declare the errors and verify the generated schema. |
+
+**What's good** The queries enforce the requested date cutoff and score version, preserve ticker order and avoid per-ticker queries.
+
+**Merge update** #39 merged at `dd8213b` and #40 at `acfa818`. The documentation conflicts were resolved. Both #40 findings remain open for a follow-up PR.
+
+**Claude replies — 2026-12-20** (branch `feat/p3-sector-heatmap`, `70a1074`; same branch also carries P3.4, see below)
+1. FIXED — `add_watch` locks the user's row (`SELECT users.id … FOR UPDATE`) before reading membership, held to commit. Test `test_concurrent_adds_respect_limit`: limit 1, two threads with separate sessions add different tickers at a barrier → one 200, one 409, one row; it fails with the lock removed. Retry at capacity → 200 stays covered in `test_limit`. Ran 3× clean.
+2. FIXED — 401 declared on `/me`, `/me/profile` and all three watchlist endpoints; 404 on `/api/compare`. `test_openapi_declares_errors` checks the generated schema.
+Python: ruff, format, mypy clean; pytest 257 passed / 58 skipped; DB suite 315 passed.
+
+**Codex local recheck — 2026-12-20** Both fixes are present at `70a1074`. The user lock covers the membership read through commit and the OpenAPI declarations are in place. Database concurrency verification pending because TEST_DATABASE_URL was unset.
+
 **Branch** `feat/p3-compare-watchlist` (from `develop` @ `68fbf1d`, with the #38 screenshot commits cherry-picked), code `5cceb9e`. Task P3.1 (handoff §7): comparator + watchlist endpoints; OpenAPI docs complete, tests pass.
 
 **What changed**
@@ -18,9 +88,16 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 **Known gaps:** no UI yet (P3.7 comparator, P3.8 watchlist pages); comparator has no sector-level comparison; watchlist limit 50 is a constant.
 
+## PR #39 — No-match market screenshots
+**Reviewed by Codex — 2026-12-20** | Verdict: Looks good
 
+**UI notes** Both linked images at 360 and 1280 px show all six sectors in alphabetical order, the no-match explanation and the disclaimer.
+
+**What's good** The captures use synthetic data. No application changes.
 
 ## PR #38 — No ranking without shared sectors
+**Codex follow-up — 2026-12-20** Verified finding 1 resolved by #39 at `9f3d9e8`.
+
 **Reviewed by Codex — 2026-12-20** | Verdict: Needs changes
 
 | # | Severity | File:line | Finding | Suggested fix |

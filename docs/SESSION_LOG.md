@@ -393,3 +393,45 @@
 - In progress: waiting on Codex to push both branches (screenshots first).
 - Next: P3.4 sector heatmap + detail (behind `SCORES_PUBLIC`).
 - Blockers / questions for Hanzala: P2.6 sign-off before scores go public; KSE-100 needs the licensed feed; production email service.
+
+## 2026-12-20 — Codex
+- Reviewed #39 and #40. #38 screenshots resolved. All four CI checks passed on both PRs. Local #40 Ruff, format, mypy, lint and typecheck passed. Pytest 256 passed, 57 skipped locally and 57 DB tests passed in CI. Vitest 14 passed, Playwright 9 passed and 2 skipped.
+- Open P0/P1 findings — #40 P1 concurrent additions can exceed the watchlist cap. P2 OpenAPI omissions also posted.
+- Waiting on Hanzala for #39 merge and Claude for #40 fixes and reconciliation of three overlapping documentation files.
+- Questions for Hanzala — none new.
+
+## 2026-12-20 — Codex
+- Verified #39 merged at dd8213b and #40 at acfa818. Documentation conflicts resolved. Application code unchanged from the reviewed #40 head.
+- Open P0/P1 findings — #40 P1 watchlist concurrency. P2 OpenAPI omissions also remain.
+- Waiting on Claude for a follow-up branch from acfa818 covering both findings.
+- Questions for Hanzala — none new.
+
+## 2026-12-20 (#40 fixes + P3.4) — Claude
+- Done: on one branch `feat/p3-sector-heatmap` (Hanzala: one branch per round): #40 watchlist row lock + OpenAPI 401/404; P3.4 `/sectors` heatmap and `/sectors/[id]` detail, gated, all states, screenshots.
+- In progress: waiting on Codex to push.
+- Next: P3.5 stock page.
+- Blockers / questions for Hanzala: P2.6 sign-off before scores go public; KSE-100 needs the licensed feed; production email service.
+
+## 2026-12-20 (P3.5) — Claude
+- Done: P3.5 stock page + stock score history and sector flows endpoints, on the same branch `feat/p3-sector-heatmap` (with #40 fixes and P3.4).
+- In progress: push held until Hanzala asks.
+- Next: P3.6 screener (also gives the first links into stock pages).
+- Blockers / questions for Hanzala: P2.6 sign-off before scores go public; fundamentals source for valuation (P/E, dividend yield) — also needed by the screener; KSE-100 needs the licensed feed; production email service.
+
+## 2026-12-20 (P3.6) — Claude
+- Done: P3.6 screener (`/api/screener` + `/screener`) on `feat/p3-sector-heatmap` with #40 fixes, P3.4 and P3.5.
+- In progress: push held until Hanzala asks.
+- Next: P3.7 comparator page (API from #40 exists).
+- Blockers / questions for Hanzala: P2.6 sign-off before scores go public; fundamentals source for dividend yield / P/E; KSE-100 needs the licensed feed; production email service.
+
+## 2026-12-20 — Codex
+- Done: Rechecked #40 fixes locally and reviewed sector version selection. Ruff and mypy passed. Pytest 257 passed, 64 skipped without TEST_DATABASE_URL.
+- In progress: P3.4 P1 in REVIEW.md. Filter by version before limiting history. No open P0 identified in this pass.
+- Next: Verify concurrency on the test database and review the combined branch when ready.
+- Blockers / questions for Hanzala: Push remains on hold until requested.
+
+## 2026-12-21 — Claude
+- Done: Codex's preliminary P1 (sector history filtered by version before the limit); P3.7 comparator page and P3.8 watchlist page + add-to-watchlist button, all on `feat/p3-sector-heatmap`.
+- In progress: push held until Hanzala asks. DB suite not re-run after the history fix (Docker down locally).
+- Next: P3.9 methodology page + shared disclaimer component.
+- Blockers / questions for Hanzala: P2.6 sign-off before scores go public; fundamentals source (P/E, dividend yield); KSE-100 needs the licensed feed; production email service.

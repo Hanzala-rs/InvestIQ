@@ -29,16 +29,16 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 ## Phase 3 — Web MVP
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
-| P3.1 | FastAPI endpoints | in-review | Part 1 merged (#29, #30). Part 2 (comparator + watchlist) on `feat/p3-compare-watchlist`. |
+| P3.1 | FastAPI endpoints | in-review | #29, #30, #40 merged; #40 fixes on `feat/p3-sector-heatmap` |
 | P3.2 | Auth + user profile | done | #31, #32, #34, #35 merged. |
-| P3.3 | Market overview page | in-review | #36–#38 merged; screenshots on `fix/p3-market-nomatch-shots` |
-| P3.4 | Sector heatmap + detail | todo | |
-| P3.5 | Stock page | todo | |
-| P3.6 | Screener | todo | |
-| P3.7 | Comparator | todo | |
-| P3.8 | Watchlist | todo | |
-| P3.9 | Methodology page + disclaimer component | todo | |
-| P3.10 | English / Roman Urdu toggle | todo | |
+| P3.3 | Market overview page | done | #36–#39 merged. No-match screenshots verified. |
+| P3.4 | Sector heatmap + detail | in-review | `feat/p3-sector-heatmap` |
+| P3.5 | Stock page | in-review | `feat/p3-sector-heatmap` |
+| P3.6 | Screener | in-review | `feat/p3-sector-heatmap` |
+| P3.7 | Comparator | in-review | `feat/p3-sector-heatmap` |
+| P3.8 | Watchlist | in-review | `feat/p3-sector-heatmap` |
+| P3.9 | Methodology page + disclaimer component | in-review | `feat/p3-sector-heatmap` |
+| P3.10 | English / Roman Urdu toggle | in-progress | `feat/p3-sector-heatmap` |
 
 ## Phase 4 — AI layer
 | ID | Task | Status | Branch / PR |
