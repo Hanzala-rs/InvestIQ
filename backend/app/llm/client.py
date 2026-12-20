@@ -104,7 +104,13 @@ def complete(
         data, attempts = _post(
             f"{base}/chat/completions",
             {"Authorization": f"Bearer {key}"},
-            body | {"model": deployment},
+            # gpt-oss reasoning tokens count against max_tokens; keep effort low and out of content.
+            body
+            | {
+                "model": deployment,
+                "reasoning_effort": _env("GROQ_REASONING_EFFORT", "low"),
+                "include_reasoning": False,
+            },
             {},
             "Groq",
             deployment,
@@ -114,12 +120,16 @@ def complete(
         )
     else:
         raise LLMError(f"unknown LLM_PROVIDER {provider!r} (use 'azure', 'groq' or 'fake')")
+    text = data["choices"][0]["message"].get("content") or ""
+    if not text.strip():
+        _log(prompt_id, prompt_version, deployment, "empty", attempts=attempts)
+        raise LLMError(f"{provider} returned an empty response")
     usage = data.get("usage", {})
     in_tok = int(usage.get("prompt_tokens", 0))
     out_tok = int(usage.get("completion_tokens", 0))
     latency_ms = int((time.monotonic() - start) * 1000)
     result = LLMResult(
-        text=data["choices"][0]["message"]["content"] or "",
+        text=text,
         model=str(data.get("model", deployment)),
         prompt_id=prompt_id,
         prompt_version=prompt_version,
