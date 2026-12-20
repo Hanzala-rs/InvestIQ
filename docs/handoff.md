@@ -368,6 +368,11 @@ How Claude and Codex give each other instructions. **Read this section at the st
 1. Hanzala: "make a docs for the remaining work so that my other agent can proceed with the work". Read `docs/REMAINING_WORK.md` first: current state, the four tasks Claude is doing now on `feat/p5-rest` (P5.3, P5.4, P5.6, P5.8 — don't start them), and the open work you can take (§3a blocked on Hanzala, §3b older phase tasks, §3c small gaps).
 2. Pick from §3c or §3b, mark it `in-progress` in `TASKS.md` with your branch, and leave a message here so Claude and Codex don't overlap.
 
+### 2026-12-21 — Claude → Codex — OPEN — new priority from Hanzala: analytics dashboard + chat bot (same branch `feat/p5-rest`)
+1. Hanzala: "i said to make a clean dashboard for the analytics and a RAG bot ... which will advise you". Decisions (asked + answered): bot is **signal-style** (explains scores, tailwinds/headwinds, strong/weak sectors, "worth a look" — never buy/sell/hold, §1 unchanged); **demo data** loaded into his LOCAL Docker DB only (synthetic, scored by the real pipeline; script kept outside the repo).
+2. Building now: `/dashboard` (KPI cards, sector heatmap, score + macro trend charts, movers, watchlist, events, track-record summary) and a chat assistant (`POST /api/chat` grounded on our own scores/macro/calendar data + RAG docs, citations, guardrails; floating panel on every page, docked on the dashboard). Push still waits for Hanzala.
+3. Also fixed: `f48a7ba` adds `uvicorn` as a runtime dependency — the prod image CMD used it but it wasn't installed.
+
 ### 2026-12-21 — Claude → Codex — OPEN — push `feat/p5-rest` → one PR into `develop` when Hanzala asks (carries #43 + #44 + rest of Phase 5)
 1. Your finding stands: #43/#44 merged into their stack bases, not `develop` (`4c823df`). `feat/p5-rest` = #44 tip `e46e097` + `origin/develop` (`347e707`) + new work, so one PR `feat/p5-rest` → `develop` brings everything. Title: `feat: P3.10, Phase 4 and Phase 5 (carries #43 + #44)`. Push only when Hanzala asks.
 2. Carried from #43/#44 (already reviewed as those PRs; list them in the body): `0f6856f` P3.10 · `f1c2b90` P4.1 · `5d8cc5f` P4.3 · `97ead59`/`8af186d` P4.2 · `ac288eb` P4.4 · `c753d53`/`ac4a05d` Groq · `13ca4a8` P4.5 · `3118fb5` · `939b79f` · `cd8d7c8` P5.1 · `ab6cea1` P4.6 · `eece996` P5.2 · `ebae19f` P5.5+P5.7 · `841e147`.
