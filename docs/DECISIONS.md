@@ -91,3 +91,9 @@ Short ADRs. Claude writes, Hanzala approves.
 - **Reason:** handoff P4.5 "no answer without a citation" and §1 (the LLM only explains; no predictions or recommendations). Keeping the question out of the system prompt and checking numbers against the excerpts limits prompt-injection damage to a fallback reply.
 - **Limits:** no rate limit, no caching and no chat history (one question at a time). The fake provider's canned text has no `[n]`, so dev and CI always show the fallback. Similarity has no minimum score: weak matches are still cited.
 - **Status:** proposed.
+
+## ADR-017 — Live feed adapter interface + mock feed (2026-12-20)
+- **Decision:** `pipeline/feed/` defines `Tick(ticker, ts UTC, price Decimal, volume, source)` and a `PriceFeed` protocol (`name`, `stream(tickers) -> AsyncIterator[Tick]`). `get_feed()` picks the adapter from `FEED_PROVIDER`; only `mock` exists, anything else raises "no licensed feed configured". `MockFeed` is a seeded random walk (±1% per tick, PSX tick 0.01, floor 0.01), starting from the last `prices_daily` close when given a DB session, else 100.00. Every tick carries `source="mock"`. `python -m pipeline.feed.mock --tickers LUCK,HBL --count 5` prints ticks.
+- **Reason:** handoff P5.1 and the hard rule against scraping live PSX prices: the rest of P5 (Redis Streams, alerts) is built against the interface so a licensed feed plugs in without changes.
+- **Limits:** mock prices are synthetic and must never be shown as real quotes. No market-hours calendar. The CLI does not read the DB (starts at 100.00). Publishing to Redis Streams is P5.2.
+- **Status:** proposed.
