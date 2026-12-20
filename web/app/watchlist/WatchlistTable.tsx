@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { fmtDate } from "../market/ui";
 import { LINK } from "../sectors/bands";
@@ -13,9 +14,10 @@ const pktDate = (iso: string) =>
       new Date(iso),
     ),
   );
-const cell = "border-b border-neutral-200 px-2 py-2 dark:border-neutral-700";
 
 export default function WatchlistTable() {
+  const t = useTranslations("Watchlist");
+  const c = useTranslations("Common");
   const [items, setItems] = useState<
     Item[] | "loading" | "signedOut" | "error"
   >("loading");
@@ -38,29 +40,36 @@ export default function WatchlistTable() {
     const res = await fetch(`/api/me/watchlist/${encodeURIComponent(ticker)}`, {
       method: "DELETE",
     }).catch(() => null);
-    if (res?.status === 401)
-      return setAlert("Your session has ended. Please sign in again.");
-    if (!res?.ok) return setAlert(`Couldn't remove ${ticker}. Try again.`);
+    if (res?.status === 401) return setAlert(c("sessionEnded"));
+    if (!res?.ok) return setAlert(t("removeError", { ticker }));
     setItems((cur) =>
       Array.isArray(cur) ? cur.filter((i) => i.ticker !== ticker) : cur,
     );
-    setStatus(`Removed ${ticker}.`);
+    setStatus(t("removed", { ticker }));
   }
 
-  if (items === "loading") return <p role="status">Loading your watchlist…</p>;
+  if (items === "loading")
+    return (
+      <p role="status" className="text-sm text-muted">
+        {t("loading")}
+      </p>
+    );
   if (items === "signedOut")
     return (
-      <p>
-        Please sign in to see your watchlist.{" "}
+      <p className="iq-card text-muted">
+        {t("signedOut")}{" "}
         <Link href="/signin" className={LINK}>
-          Sign in
+          {c("signIn")}
         </Link>
       </p>
     );
   if (items === "error")
     return (
-      <p role="alert">
-        Couldn&apos;t load your watchlist. Refresh to try again.
+      <p
+        role="alert"
+        className="rounded-xl bg-head-soft px-4 py-3 text-sm text-head"
+      >
+        {t("error")}
       </p>
     );
 
@@ -69,55 +78,66 @@ export default function WatchlistTable() {
       <p aria-live="polite" className="text-sm font-medium">
         {status}
       </p>
-      {alert && <p role="alert">{alert}</p>}
+      {alert && (
+        <p
+          role="alert"
+          className="rounded-xl bg-head-soft px-4 py-3 text-sm text-head"
+        >
+          {alert}
+        </p>
+      )}
       {items.length === 0 ? (
-        <p>
-          Your watchlist is empty. Add stocks from their pages or the{" "}
-          <Link href="/screener" className={LINK}>
-            screener
-          </Link>
-          .
+        <p className="iq-card text-muted">
+          {t.rich("empty", {
+            link: (chunks) => (
+              <Link href="/screener" className={LINK}>
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       ) : (
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr>
-              {["Stock", "Added", ""].map((h, i) => (
-                <th key={i} scope="col" className={`${cell} font-semibold`}>
-                  {h || <span className="sr-only">Actions</span>}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((i) => (
-              <tr key={i.ticker}>
-                <td className={cell}>
-                  <Link
-                    href={`/stocks/${encodeURIComponent(i.ticker)}`}
-                    className={LINK}
-                  >
-                    {i.name}
-                  </Link>{" "}
-                  <span className="text-neutral-600 dark:text-neutral-400">
-                    {i.ticker}
-                  </span>
-                </td>
-                <td className={cell}>{pktDate(i.added_at)}</td>
-                <td className={`${cell} text-right`}>
-                  <button
-                    type="button"
-                    onClick={() => remove(i.ticker)}
-                    aria-label={`Remove ${i.ticker}`}
-                    className="rounded-md border border-neutral-400 px-3 py-1.5 font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-blue-300"
-                  >
-                    Remove
-                  </button>
-                </td>
+        <div className="iq-card overflow-x-auto">
+          <table className="iq-table max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
+            <thead>
+              <tr>
+                {[c("stock"), t("added"), ""].map((h, i) => (
+                  <th key={i} scope="col">
+                    {h || <span className="sr-only">{t("actions")}</span>}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {items.map((i) => (
+                <tr key={i.ticker}>
+                  <td>
+                    <Link
+                      href={`/stocks/${encodeURIComponent(i.ticker)}`}
+                      className={LINK}
+                    >
+                      {i.name}
+                    </Link>{" "}
+                    <span className="font-mono text-xs text-muted">
+                      {i.ticker}
+                    </span>
+                  </td>
+                  <td className="iq-num">{pktDate(i.added_at)}</td>
+                  <td className="text-right">
+                    <button
+                      type="button"
+                      onClick={() => remove(i.ticker)}
+                      aria-label={t("removeLabel", { ticker: i.ticker })}
+                      className="iq-btn"
+                    >
+                      {t("remove")}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );

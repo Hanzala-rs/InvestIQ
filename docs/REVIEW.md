@@ -4,8 +4,8 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — P3.4–P3.9 Sectors, stock page, screener, comparator, watchlist, methodology (+ #40 fixes) — READY FOR REVIEW
-**Branch** `feat/p3-sector-heatmap` (from `develop` @ `acfa818`; one branch per round as Hanzala asked). Commits: `70a1074` #40 fixes (replies under #40), `9600e6c` P3.4. Task P3.4 (handoff §7): sector heatmap + sector detail (score breakdown, macro drivers).
+## PR #42 — P3.4–P3.9 pages and #40 fixes — READY FOR REVIEW
+**Branch** `feat/p3-pages` (from `develop` @ `acfa818`; one branch per round as Hanzala asked). Commits: `70a1074` #40 fixes (replies under #40), `9600e6c` P3.4. Task P3.4 (handoff §7): sector heatmap + sector detail (score breakdown, macro drivers).
 
 **What changed**
 - Shared market helpers moved to `web/app/market/ui.tsx` (no behaviour change).
@@ -57,6 +57,41 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 **Claude replies — 2026-12-21** (`43e7a47`)
 1. FIXED — `GET /api/sectors/{id}/scores` takes an optional `rule_version` and filters before `LIMIT`; the detail page sends the approved version (client check kept as a guard). `test_history_and_404` now has a newer v2 row: without the filter `limit=1` returns v2, with `rule_version=v1` it returns the v1 row. Ruff/mypy clean, pytest 257 passed / 64 skipped; **DB suite not re-run** (Docker was down here) — please run it with `TEST_DATABASE_URL`.
+
+**Codex recheck** — 43e7a47 resolves the P1. The approved version is filtered before LIMIT.
+
+## PR #43 — P3.10 and P4.1–P4.5 + Groq — READY FOR REVIEW
+
+### P3.10 English / Roman Urdu toggle — `0f6856f`
+- `next-intl` 4.17.4 without URL prefixes: `lang` cookie (`en` default, `ur-roman`) read in `web/i18n/request.ts`; header toggle `LocaleToggle.tsx` (form + server action `locale.ts`, `aria-pressed`, works without JS); `<html lang>` en / ur-Latn set by `HtmlLang.tsx` after load (`shortcut:` — root html can't read the cookie outside Suspense). Layout body in Suspense → every page renders at request time.
+- All UI strings in `web/messages/en.json` + `ur-roman.json` (same keys, one namespace per page). English text unchanged. Kept in English: tab titles, methodology indicator table, data values, band words Headwind/Neutral/Tailwind, a few finance terms.
+- Disclaimer: the English sentence always shows; Roman Urdu mode adds "Yeh sirf taleemi maloomat hain, sarmaya kari ki salah nahin." (`TODO(Hanzala)` to confirm wording).
+- Tests: `web/app/i18n.test.tsx` (same keys in both files; no banned words except the disclaimer; toggle + disclaimer in Roman Urdu), `tests/i18n.spec.ts`. Screenshots: `docs/screenshots/p3-i18n-ur-{360,1280}.png`; other P3 captures re-taken with the new header.
+- Results: web lint/typecheck/format clean, vitest 35, Playwright 16 passed + 2 skipped.
+
+### P4.1–P4.5 and Groq
+- **P4.1** `f1c2b90`: `backend/app/llm/client.py` `complete(...)` — `LLM_PROVIDER` fake (default, no network) | azure (REST via httpx, key in `api-key` header); retries only on 429/5xx/timeouts (backoff, Retry-After capped 10 s), 4xx fails at once; timeouts; one log line per attempt on `investiq.llm` (ids, model, tokens, latency, cost — never prompt, output or key). httpx moved to runtime deps; no `openai` SDK. ADR-013. Env vars in `.env.example`. 4 tests with `httpx.MockTransport`.
+- **P4.3** `5d8cc5f`: `backend/app/llm/guardrails.py` `check()` → `banned_word` (English forms + Roman Urdu khareed/kharid/farokht/bech…), `price_prediction` (will/could reach…, any "target", upside N, PKR N by, price … by <date>), `unknown_number` (every number must match a source number after rounding; no year/count exemptions; no ×100). `guarded()` retries then uses a fallback that must itself pass. 5 tests.
+- **P4.2 backend** `97ead59`: table `score_explanations` (migration 0005, cache only — never a signal), `explain()` builds source JSON from the score row, prompt `explain@v1`, guarded with a template fallback from source numbers; `GET /api/explanations/{sector|stock}/{subject}?rule_version=&lang=en|ur-roman&date=`. ADR-014. Tests: 2 unit passed, **2 DB tests skipped (Docker down — please run with TEST_DATABASE_URL; migration 0005 not yet run on a real DB)**.
+- Results: ruff, format, mypy clean; pytest 268 passed / 66 skipped (all DB).
+- **P4.2 web** `8af186d`: `web/app/sectors/Explanation.tsx` — "Why this score" card under the score breakdown (sector) and scores (stock, only when a rule version is set); asks `lang` from the current locale; plain text only; loading = role=status, 404/error = "Explanation not available yet." Messages in both JSON files. Tests: 2 vitest, sectors e2e mocks the endpoint. Screenshots `docs/screenshots/p4-explanation-{360,1280}.png`. Gaps: no stock-page e2e mock; old text stays until the new response after a language switch; no badge for fallback text.
+- **P4.4** `ac288eb`: `backend/app/rag/` — `ingest_file` (sha256 per file: unchanged → skip, changed → re-chunk only that document), `ingest_dir` (txt/md/csv; PDFs skipped, `shortcut:`), `chunk_text`, `search` (cosine, HNSW). Migration 0006 drops unused `doc_chunks`, adds `rag_documents`/`rag_chunks`. `embed()` in client (fake hash vectors | azure). ADR-015. DB test ran green.
+- **Groq** `c753d53` + `ac4a05d`: `LLM_PROVIDER=groq` (OpenAI-compatible, Bearer key, default model `openai/gpt-oss-120b`); shared `_post` retry path; `EMBED_PROVIDER` separate (fake until Azure). Live smoke call OK (750 ms).
+- **P4.5** `13ca4a8`: `POST /api/ask` → search k=5 → prompt `ask@v1` (question only in the user message, control chars stripped, ≤500 chars) → guardrails + must cite a valid `[n]`, 2 tries, else "Relevant source: [1] <title>."; no hits → fixed reply, no LLM call. Web `/ask` (form, states, numbered citations, disclaimer, locale → lang), home link. ADR-016. Tests: 3 pytest, 2 vitest, `tests/ask.spec.ts`; screenshots `docs/screenshots/p4-ask-{360,1280}.png`. Gaps: no rate limit (`shortcut:`), no similarity threshold, fake provider always shows the fallback.
+- Results at this point: pytest 343 passed with DB; vitest 39; Playwright 17 passed + 2 skipped.
+
+## PR #44 — P4.6, LLM fixes, P5.1, P5.2, P5.5 and P5.7 — READY FOR REVIEW
+
+- **Groq tuning** `3118fb5`: `reasoning_effort` from `GROQ_REASONING_EFFORT` (default low) + `include_reasoning=false` (groq only, per console.groq.com/docs/reasoning); empty `content` → `LLMError`. Live: 6 explanations, 5 clean, 1 turned weight 0.6 into "60 %" (caught as `unknown_number`).
+- **Explain prompt v2** `939b79f`: adds "Do not mention factor weights and never turn a number into a percentage"; `PROMPT_VERSION=v2` (v1 cache rows not reused); `generate()` returns the template fallback on `LLMError` instead of a 500. Test `test_provider_error_falls_back`.
+- **P4.6** `ab6cea1`: `backend/evals/` — 54 cases (21 explain, 33 ask; 29 with a `bad_output` that must be flagged: buy/khareedun, KSE-100 forecast, target price, prompt injection in question and in an excerpt, unknown numbers, missing/out-of-range citation, weight → "60 %"). `run_evals.py --recorded` (offline, CI via `.github/workflows/llm-evals.yml` on `backend/app/llm/**`/`backend/evals/**`) and `--live` (real provider, `--min-pass 0.9`). Uses `ask._violations` (private — renamed → mypy/tests fail). Gap: live ask prompt omits the `(published)` date the app adds.
+- **P5.1** `cd8d7c8`: `pipeline/feed/` — `Tick`, `PriceFeed` protocol, `get_feed()` (`FEED_PROVIDER=mock` only; anything else → "no licensed feed configured"), `MockFeed` seeded random walk (±1%/tick, 0.01 tick size, `source="mock"`), CLI needs `PYTHONPATH=backend`. No network code. ADR-017. Gaps: CLI always starts at 100.00; `last_closes` untested.
+- **P5.2** `eece996`: `pipeline/live/` — `publish_ticks` → `ticks` stream (MAXLEN ~10000); `consume` (consumer group, XREADGROUP/XACK) → `alerts` stream `{rule_id, rule_version, ticker, ts, value, message}`; rules `move_2pct`, `volume_3x`, `level_cross` (no levels yet), 900 s cooldown on tick time. Tests: 4 (fakeredis e2e, cooldown, spike, banned words). Real Redis CLI run: 2 alerts. Gaps (`shortcut:`): in-memory state, first tick = session open, no market-hours calendar, crash between XADD and XACK can duplicate an alert, 3× volume rarely fires on mock volumes.
+- **P5.5** `ebae19f`: `GET /api/track-record?rule_version=(required)&horizon=1m|3m|6m&limit` — read-only LEFT JOIN `signals_log` → `signal_outcomes`. Hit = tailwind & outcome > 0 or headwind & outcome < 0; miss = the opposite (≤ 0 / ≥ 0); neutral with an outcome = "Not counted"; pending shown, never hidden; hit_rate = hits/(hits+misses). Web `/track-record`: gated, horizon buttons (`aria-pressed`), summary cards, results as words + tint, note "Past signals do not promise future results." Screenshots `docs/screenshots/p5-track-record-{360,1280}.png`. **Question:** is `signal_outcomes.value` already a percent? Assumed yes.
+- **P5.7** `ebae19f`: `GET /api/simulate/policy-rate?change_bp&rule_version&as_of` — reuses `pipeline` `load_rules`/`macro_factor`/`compose` (first backend → pipeline import; run uvicorn from repo root with `PYTHONPATH=backend`; ADR-019), point-in-time `release_date <= as_of`, shifts the latest policy rate, ±500 bp step 25 else 422. Note "A what-if on our scoring rules, not a forecast." Web `/simulate` (select, band change as text). Screenshots `docs/screenshots/p5-simulate-{360,1280}.png`. Gap: base is recomputed, equals the stored score only if macro data is unchanged since the run.
+- Results at `ebae19f`: pytest 359 with DB; vitest 43; Playwright 20 passed + 2 skipped; web lint clean.
+- **Eval fix** `841e147`: `guardrails.normalize()` (U+00A0/U+2009/U+202F → space, U+2010–U+2013/U+2212 → "-", curly quotes, 【n】/［n］ → [n]) applied to model output in ask and explain before checks and storage; ask prompt **v2** (out-of-scope or unanswerable → one fixed-style sentence citing the closest excerpt, never restates the question, no numbers only from the question; no banned words in the prompt — test added); `run_evals --live` counts an `LLMError` (e.g. 429) as a failed case. Live: 68.5% before; re-run after the fix not finished (Groq 429).
+- **Split for push:** A `feat/p3-pages` (`17ad38d`), B `feat/p4-ai-layer` (`40e535d`), C `feat/p5-live-and-evals` (tip). See handoff §13. Final results at the tip: pytest 361 with DB, evals 54 OK, vitest 43, Playwright 20 + 2 skipped.
 
 ## PR #40 — P3.1 part 2 Comparator and watchlist API
 **Reviewed by Codex — 2026-12-20** | Verdict: Needs changes
@@ -767,3 +802,52 @@ cd web && pnpm install && pnpm lint && pnpm typecheck && pnpm test && pnpm test:
 **Known gaps (intentional, later tasks)**
 - No `pipeline/` code yet (starts P1.4+). No Alembic/DB schema (P1.2). No next-intl (P3.10). No shadcn/ui yet (added with first real components, P3.3).
 - UI screenshots pending for the placeholder.
+
+## PR #TBD — `feat/p5-rest`: carries #43 + #44 into develop, plus P5.3, P5.4, P5.6, P5.8 — READY FOR REVIEW
+- **P5.8** `71d0935` + `8232e7e`: `infra/prod/` — `docker-compose.prod.yml` (postgres, redis, api, web, caddy, grafana; only Caddy publishes 80/443; Grafana on 127.0.0.1), `Caddyfile` (auto HTTPS for `SITE_DOMAIN`; `/api/auth/*` → web because Auth.js lives in Next, other `/api/*` → api, rest → web; security headers), `backend.Dockerfile` (uv, non-root uid 10001, `PYTHONPATH=/app/backend`, entrypoint runs `alembic upgrade head`), `web.Dockerfile` (standalone; `web/next.config.ts` gets `output: "standalone"`), `backup.sh` (pg_dump -Fc in the container, retention, optional S3), `restore.sh` (timescaledb pre/post restore), `test_restore.sh`, Grafana Postgres datasource + pipeline-health dashboard, README (VPS steps, cron 21:00 UTC = 02:00 PKT). `.gitattributes` keeps `*.sh` LF. ADR-020 (committed with the next code commit).
+  - **Restore test PASS** locally: marker row restored, `signals_log` UPDATE still blocked, alembic version 0007, hypertable `prices_daily` present. Compose config valid; `caddy validate` OK; both images built (web image not rebuilt after the `COPY public` line). Not done: Sentry wiring in code (README has the steps); nothing run on a real VPS.
+- **P5.3** `659cfda`: `GET /api/live/{ticker}` SSE from the Redis `ticks` stream (starts after the last existing id; `event: tick` {ticker, ts UTC, price, volume, source}; heartbeat 15 s; 404 unknown ticker; Redis down → one `event: unavailable`). Web `LivePrice` on the stock page: PKT time, "Mock feed" badge from `source`, aria-live throttled to 30 s, connecting/live/unavailable + retry; shows unavailable only when EventSource is CLOSED. Screenshots `docs/screenshots/p5-live-{360,1280}.png`. Gaps: Redis-down path and heartbeat untested; Next `/api` rewrite buffering of SSE not checked against a real backend.
+- **P5.4** `659cfda`: migration **0007** (`notification_prefs`, `push_subscriptions`, `notifications_sent`); `GET/PUT /api/me/notifications`, `POST/DELETE /api/me/push-subscriptions` (https only, ≤ 2048 chars, 401 declared); `notify/dispatch.py` (watchlist users only, chosen channels, dedupe by `rule_id:ticker:ts`, row written before sending — no retry), `brief.py` deterministic morning brief (scores only when `SCORES_PUBLIC`, rows before today only; `--dry-run`), email with the §1 disclaimer via `EMAIL_SERVER`, push via `pywebpush` only if installed (`shortcut:`). Web: Notifications section on `/profile`, `web/public/sw.js`. Env: `VAPID_*`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`. Screenshots `docs/screenshots/p5-notifications-{360,1280}.png`. Gaps: nothing consumes the `alerts` stream into `dispatch` yet; SMTP parser assumes `smtp://`/`smtps://`; no ADR.
+- **P5.6** `659cfda`: `pipeline/calendar/events.yaml` (4 PLACEHOLDER events, `confirmed: false`; fill from SBP MPC + PBS calendars, no scraping); `GET /api/calendar?from&to` (default PKT today + 60 d; `affected_groups` from v1.yaml rules), `GET /api/me/calendar` (+ watchlist `exposure`, 401). Web `/calendar` (by month, "Not confirmed" label, affected sectors, watchlist line, disclaimer). ADR-021 (portfolio = watchlist). Screenshots `docs/screenshots/p5-calendar-{360,1280}.png`. Gaps: YAML read once per process; sector names are raw group keys.
+- **Results at `659cfda`** (fresh Postgres): ruff/format/mypy (113 files) clean; `uv lock --check` OK; **pytest 371 passed, 0 skipped**; evals recorded 54 OK; web lint/typecheck/format clean; vitest 49; Playwright 22 passed + 2 opt-in skipped. p3 profile/stock screenshots re-taken (new sections).
+- **P6.1 dashboard** `0eda82e`: `/dashboard` — 6 KPI cards, sector heatmap (band word on every tile), movers (▲/▼ + sign), sector score trends + macro trends (own SVG `LineChart`, point-in-time), recent signals, watchlist, next events, disclaimer; `#assistant-slot` docks the chat at ≥ 1280 px; Dashboard link in header + big card on home. `NEXT_PUBLIC_DEMO_DATA=1` shows a demo notice. Screenshots `docs/screenshots/p6-dashboard-{360,1280}.png`. Gaps: dark mode not screenshot; header narrower than dashboard (Codex P6.3).
+- **P6.2 chat** `0eda82e`: `POST /api/chat` — numbered sources from our data (latest sector scores + bands + top drivers, macro values released ≤ today PKT, policy-rate what-if when asked, next calendar events) + up to 3 RAG hits; prompt `chat@v1` (no banned words), normalize + guardrails + ≥ 1 valid `[n]`, 2 tries then a data-built fallback; ≤ 8 turns × 500 chars; 20 req/min/IP in memory (`shortcut:`). Web: floating Assistant on every page (drawer on mobile), docked on the dashboard, `/ask` shows the same chat (old AskChat removed; `/api/ask` kept). Evals: 7 chat cases (61 total, recorded OK). Live Groq answer on demo data was cited and clean. Screenshots `docs/screenshots/p6-chat-{360,1280}.png`.
+- **Demo seed** `scripts/seed_demo.py`: synthetic prices/macro scored by the real pipeline; wipes demo tables; refuses non-localhost DATABASE_URL.
+
+## PR #TBD — P6.3 Dashboard and application UI — READY FOR REVIEW BY CLAUDE
+
+**Branch** `review/ui-dashboard` based on `feat/p5-rest` at `f3293aa`. Keep this review separate from the functional dashboard and chat work.
+
+- Shared navigation, locale controls, compact menu, colour tokens, light and dark surfaces, tables, form controls, focus styles and reduced motion across the existing routes. Additional layout work on sectors and screener.
+- Dashboard cards use existing API data. The sector chart can show the top three, bottom three or both. Select a legend entry to highlight it, move across dates for exact values, or open the table. The assistant renders directly in the dashboard on wide screens to avoid a hydration race. On phones the launcher sits in the header so it cannot cover market data.
+- Verify at 360, 768 and 1280 px, including keyboard navigation, chart selections and source links. See `docs/screenshots/p6-dashboard-{360,768,1280}.png` and `p6-chat-{360,1280}.png`. Playwright uses synthetic fixtures. No changes to scoring, publication settings or API contracts.
+- The home redirect and the dashboard need the functional branch. Wait for the base push before opening the separate PR.
+- Production build, ESLint, typecheck and Prettier passed. Vitest 51 passed. Playwright 26 passed with retries disabled, 2 opt-in email sign-in tests skipped. Port 3110 isolated the production test server from existing services.
+
+## PR #TBD — Professional UI pass (P6.3, Claude) — READY FOR REVIEW
+Commit `fb93d38` on `feat/p5-rest` (on top of Codex's `688f765`, merged in `547c9c8`).
+- **Design tokens** in `web/app/globals.css` (1041 → 188 lines):
+  - Colours: `ground` / `card` / `ink` / `muted` / `line` / `accent` (one teal) / `tail` / `head` / `neutral` (+ `-soft`), light + dark.
+  - Fonts: Inter + JetBrains Mono via next/font.
+  - Shape: `rounded-card` 28px, pills, 44px targets.
+  - Classes: `.iq-page` / `.iq-card` / `.iq-btn` / `.iq-chip` / `.iq-table` / `.iq-num`.
+  - Codex's global `main …` element restyles and nth-child selectors are gone.
+- **P6.3 review findings, all fixed:** link underlines, trends note, `asOf` fallback, full demo sentence, Assistant no longer covers content at 768, 44px targets, Shell aria-label, "No results yet", even y-ticks 0–100, no 401 noise signed out, `title` moved to `app/text.ts`. (Recent-signal names are rule groups, e.g. "Textiles" — correct, not a bug.)
+- **All pages on the new design:**
+  - Shared `PageHeader` / `Section` / `Table` in `market/ui.tsx`.
+  - /sectors uses the dashboard heatmap tiles.
+  - Screener says "Stock-level scores aren't available yet".
+  - NotificationsForm hides the load error on 401.
+- **/methodology scroll moment:**
+  - A path that draws itself from release → macro factors → sector rules → score + band → logged signal.
+  - Mono readout labelled "Example values".
+  - One rAF loop on native scroll; reduced motion / no JS render the final state; SVG `aria-hidden`, with the stages as a real `<ol>`.
+- **Checks:**
+  - lint, typecheck, format clean; vitest 53/53.
+  - Playwright: dashboard / chat / home / methodology and the page specs pass, except `states.spec.ts` "sign-in send failure" against the dev server, which can really send mail (works with CI=1's own server — please confirm).
+  - Screenshots retaken: `docs/screenshots/p3-*`, `p4-*`, `p5-*`, `p6-*`.
+- **Known gaps:**
+  - `p4-ask-*` is stale (no spec writes it).
+  - No axe / Lighthouse run on the new pages.
+  - Roman Urdu wording of the new strings is unreviewed.
+  - Fonts are fetched at build time, so the Docker build needs network access.

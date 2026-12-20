@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 // Shared by the market and sector pages.
 const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 export const DAY = 86_400_000;
-export const STALE = " (may be out of date)";
 
 export const todayPkt = () =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(
@@ -24,6 +23,28 @@ export async function getJson<T>(url: string): Promise<T | null> {
   return (await res.json()) as T;
 }
 
+// Page header shared by every page: mono eyebrow, h1, one-line intro.
+export function PageHeader({
+  eyebrow,
+  title,
+  intro,
+  children,
+}: {
+  eyebrow: string;
+  title: string;
+  intro?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <header className="flex flex-col gap-2">
+      <p className="iq-eyebrow">{eyebrow}</p>
+      <h1 className="iq-h1">{title}</h1>
+      {intro && <p className="text-muted">{intro}</p>}
+      {children}
+    </header>
+  );
+}
+
 export function Section({
   id,
   title,
@@ -34,8 +55,8 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h2 id={id} className="text-xl font-semibold">
+    <section aria-labelledby={id} className="iq-card flex flex-col gap-3">
+      <h2 id={id} className="text-lg font-semibold">
         {title}
       </h2>
       {children}
@@ -56,21 +77,16 @@ export function Table({
 }) {
   const hide = (i: number) =>
     i === mobileHidden ? " hidden sm:table-cell" : "";
-  const cell = "border-b border-neutral-200 px-2 py-2 dark:border-neutral-700";
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
-        <caption className="mb-2 text-left text-neutral-700 dark:text-neutral-300">
+      <table className="iq-table max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
+        <caption className="mb-2 text-left text-sm text-muted">
           {caption}
         </caption>
         <thead>
           <tr>
             {head.map((h, i) => (
-              <th
-                key={h}
-                scope="col"
-                className={`${cell} font-semibold${hide(i)}`}
-              >
+              <th key={h} scope="col" className={hide(i).trim() || undefined}>
                 {h}
               </th>
             ))}
@@ -79,11 +95,11 @@ export function Table({
         <tbody>
           {rows.map(([first, ...rest]) => (
             <tr key={first}>
-              <th scope="row" className={`${cell} font-medium`}>
+              <th scope="row" className="font-medium">
                 {first}
               </th>
               {rest.map((v, i) => (
-                <td key={i} className={`${cell}${hide(i + 1)}`}>
+                <td key={i} className={`iq-num${hide(i + 1)}`}>
                   {v}
                 </td>
               ))}

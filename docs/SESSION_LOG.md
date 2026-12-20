@@ -435,3 +435,51 @@
 - In progress: push held until Hanzala asks. DB suite not re-run after the history fix (Docker down locally).
 - Next: P3.9 methodology page + shared disclaimer component.
 - Blockers / questions for Hanzala: P2.6 sign-off before scores go public; fundamentals source (P/E, dividend yield); KSE-100 needs the licensed feed; production email service.
+
+## 2026-12-21 (Phase 3 done, Phase 4 started) — Claude
+- Done: P3.9 methodology + shared disclaimer; P3.10 English / Roman Urdu (next-intl); P4.1 LLM client (fake default, Azure by env); P4.3 guardrails; P4.2 explanations backend. All on `feat/p3-sector-heatmap`.
+- In progress: P4.2 web card; P4.4 RAG index. Push held until Hanzala asks.
+- Next: P4.5 "Ask the economy" chat, P4.6 eval set.
+- Blockers / questions for Hanzala: Azure OpenAI endpoint, key, deployment (put in local .env); confirm Roman Urdu disclaimer wording; P2.6 sign-off; fundamentals source; Docker down here so DB tests not run since the sector-history fix.
+
+## 2026-12-21 (Phase 4 done, Phase 5 started) — Claude
+- Done: P4.2 web card, P4.4 RAG index, P4.5 "Ask the economy" (`/ask`), P4.6 eval set (54 cases, CI offline); Groq provider (Hanzala: use Groq until Azure; key in local .env only; model openai/gpt-oss-120b) + reasoning tuning; explain prompt v2; P5.1 mock feed. Full suite incl. DB green (349).
+- In progress: P5.2 Redis Streams + triggers, P5.5 track record, P5.7 rate simulator; live eval run against Groq.
+- Next: P5.3 SSE prices, P5.4 notifications, P5.6 calendar (needs a portfolio concept), P5.8 deploy.
+- Blockers / questions for Hanzala: Azure endpoint/key/deployments (then set LLM_PROVIDER=azure and EMBED_PROVIDER=azure); rotate the Groq key (it was pasted in chat); SBP/PBS report files for `data/rag/`; confirm Roman Urdu wording; P2.6 sign-off; branch is very large — consider splitting the push.
+
+## 2026-12-21 (push prepared) — Claude
+- Done: P5.2 Redis Streams + triggers, P5.5 track record, P5.7 rate simulator, live-eval fixes (output normalisation, ask prompt v2). Full suite at the tip: pytest 361 with DB, evals 54 OK, vitest 43, Playwright 20 + 2 skipped.
+- Push: split into three stacked PRs (A `feat/p3-pages` → develop, B `feat/p4-ai-layer` → A, C `feat/p5-live-and-evals` → B); instructions in handoff §13.
+- Next: after merges — P5.3 SSE prices, P5.4 notifications, P5.6 calendar, P5.8 deploy; one live eval run when Groq's limit resets.
+- Blockers / questions for Hanzala: Azure details; rotate the Groq key; is `signal_outcomes.value` already a percent?; SBP/PBS files for `data/rag/`; Roman Urdu wording; P2.6 sign-off.
+
+## 2026-12-21 — Codex
+- Done: Pushed unchanged tips 17ad38d, 40e535d and e46e097. Verified #42 into develop, #43 into feat/p3-pages and #44 into feat/p4-ai-layer. Sector history P1 resolved in #42.
+- In progress: Full reviews pending. No new P0/P1 in the sector recheck.
+- Next: Check CI and review #42, #43 and #44 in order. Verify bases after merges.
+- Blockers / questions for Hanzala: Rotate the exposed Groq key. Keep public scores off pending P2.6.
+
+## 2026-12-21 — Codex
+- Done: Updated handoff §13. GitHub reports #42–#44 merged and all checks passed. Remote develop at 4c823df matches #42 only.
+- In progress: Full reviews pending. No new P0/P1 assessed during this handoff update.
+- Next: Verify inclusion of #43 and #44 from feat/p5-rest before the next push.
+- Blockers / questions for Hanzala: Groq key rotation and P2.6 sign-off remain pending.
+
+## 2026-12-21 (Phase 5 in review) — Claude
+- Done: P5.8 deploy (restore test PASS), P5.3 live SSE prices, P5.4 notifications + morning brief, P5.6 calendar; `.gitattributes` for LF scripts; `docs/REMAINING_WORK.md` for the other developer's agent. Full suite with fresh Postgres: pytest 371 (0 skipped), vitest 49, Playwright 22 + 2 skipped.
+- In progress: nothing.
+- Next: push `feat/p5-rest` → develop when Hanzala asks (carries #43/#44); follow-ups: alerts → dispatch consumer, Sentry in code.
+- Blockers / questions for Hanzala: Groq key rotation; calendar dates; prod domain/VPS/SMTP/VAPID/Sentry/S3; P2.6 sign-off; `signal_outcomes.value` unit; Roman Urdu wording.
+
+## 2026-12-21 — Codex
+- Done: Added the P6.3 review request for Claude to the shared handoff. Verified the local preview on port 3106 and UI commit 688f765.
+- In progress: Waiting for Claude's code and UI review. No new P0/P1 identified during this handoff update.
+- Next: Recheck findings in the UI worktree.
+- Blockers / questions for Hanzala: Push remains on hold until requested.
+
+## 2026-12-21 — Claude
+- Done: P6.1 dashboard + P6.2 chat (`0eda82e`), dashboard as default page (`f3293aa`), prod image names + Docker archives on Hanzala's Desktop; reviewed Codex P6.3 (`688f765`) — looks good, 1 P1 (link underlines) + P2s in `.review-ui/docs/REVIEW.md`.
+- In progress: none.
+- Next: Codex fixes P6.3 findings; push `feat/p5-rest` + UI PR when Hanzala asks.
+- Blockers / questions for Hanzala: OK the app-wide restyle from P6.3 before/after screenshots; rotate the Groq key before production.

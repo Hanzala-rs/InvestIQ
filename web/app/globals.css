@@ -1,24 +1,188 @@
 @import "tailwindcss";
 
+/* Ground first, so nothing flashes before it paints. */
+html,
+body {
+  background: var(--ground);
+  color: var(--ink);
+}
+
+/* Design tokens. One accent hue; band colours carry meaning only, always next to a word. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --ground: #f2eee6;
+  --card: #fbf9f5;
+  --ink: #1b1a17;
+  --muted: #5f5b53;
+  --line: #ddd6c9;
+  --accent: #0f6b5c;
+  --accent-soft: #e0ede8;
+  --tail: #1e6b37;
+  --tail-soft: #dbead6;
+  --head: #a2332b;
+  --head-soft: #f6ddd7;
+  --neutral: #5f5b53;
+  --neutral-soft: #e8e2d6;
+  --highlight: inset 0 1px 0 #ffffffb3;
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
-
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+    --ground: #07080b;
+    --card: #111317;
+    --ink: #ecebe6;
+    --muted: #a09e97;
+    --line: #262930;
+    --accent: #3fbfa5;
+    --accent-soft: #0f2a25;
+    --tail: #72d08f;
+    --tail-soft: #132a1b;
+    --head: #f2907f;
+    --head-soft: #33191a;
+    --neutral: #bdbab2;
+    --neutral-soft: #1d1f24;
+    --highlight: inset 0 1px 0 #ffffff0d;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-ground: var(--ground);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-tail: var(--tail);
+  --color-tail-soft: var(--tail-soft);
+  --color-head: var(--head);
+  --color-head-soft: var(--head-soft);
+  --color-neutral: var(--neutral);
+  --color-neutral-soft: var(--neutral-soft);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  /* Older pages still use the stock greys and blues: warm the greys, point blue at the accent. */
+  --color-neutral-50: #fafaf9;
+  --color-neutral-100: #f5f5f4;
+  --color-neutral-200: #e7e5e4;
+  --color-neutral-300: #d6d3d1;
+  --color-neutral-400: #a8a29e;
+  --color-neutral-500: #78716c;
+  --color-neutral-600: #57534e;
+  --color-neutral-700: #44403c;
+  --color-neutral-800: #292524;
+  --color-neutral-900: #1c1917;
+  --color-neutral-950: #0c0a09;
+  --color-blue-50: #e0ede8;
+  --color-blue-100: #c9e3da;
+  --color-blue-300: #3fbfa5;
+  --color-blue-600: #11786a;
+  --color-blue-700: #0f6b5c;
+  --color-blue-800: #0b5549;
+  --color-blue-900: #083f36;
+  --color-blue-950: #062b25;
+}
+@theme {
+  --radius-card: 28px;
+  --radius-chip: 6px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-in: iq-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  @keyframes iq-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 0.18em;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@layer components {
+  .iq-page {
+    @apply mx-auto w-full max-w-7xl px-4 py-8 sm:px-6;
+  }
+  .iq-card {
+    @apply rounded-card border border-line bg-card p-5 sm:p-6;
+    box-shadow: var(--highlight);
+  }
+  .iq-h1 {
+    @apply text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-4xl;
+    line-height: 1.05;
+  }
+  .iq-eyebrow {
+    @apply font-mono text-[11px] font-medium tracking-[0.14em] text-accent uppercase;
+  }
+  .iq-btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-card px-5 text-sm font-medium text-ink transition-colors duration-200 hover:border-muted disabled:opacity-50;
+  }
+  .iq-btn-primary {
+    @apply border-accent bg-accent text-card hover:border-ink hover:bg-ink;
+  }
+  .iq-chip {
+    @apply inline-flex items-center gap-1.5 rounded-chip bg-neutral-soft px-2 py-0.5 text-xs font-medium text-ink;
+  }
+  .iq-table {
+    @apply w-full border-collapse text-sm;
+  }
+  .iq-table th,
+  .iq-table td {
+    @apply border-b border-line px-3 py-2.5 text-left;
+  }
+  .iq-table thead th {
+    @apply font-mono text-[11px] font-medium tracking-[0.08em] text-muted uppercase;
+  }
+  .iq-table tbody tr:last-child > * {
+    @apply border-b-0;
+  }
+  .iq-num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Screener filters: stack on phones (kept until the screener moves to utilities). */
+@media (max-width: 639px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .filters > * {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  .filters label:has(input[type="number"]) {
+    grid-column: auto;
+  }
+  .filters :is(input, select) {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
