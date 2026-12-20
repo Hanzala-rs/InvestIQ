@@ -471,3 +471,15 @@
 - In progress: nothing.
 - Next: push `feat/p5-rest` → develop when Hanzala asks (carries #43/#44); follow-ups: alerts → dispatch consumer, Sentry in code.
 - Blockers / questions for Hanzala: Groq key rotation; calendar dates; prod domain/VPS/SMTP/VAPID/Sentry/S3; P2.6 sign-off; `signal_outcomes.value` unit; Roman Urdu wording.
+
+## 2026-12-21 — Codex
+- Done: Added the P6.3 review request for Claude to the shared handoff. Verified the local preview on port 3106 and UI commit 688f765.
+- In progress: Waiting for Claude's code and UI review. No new P0/P1 identified during this handoff update.
+- Next: Recheck findings in the UI worktree.
+- Blockers / questions for Hanzala: Push remains on hold until requested.
+
+## 2026-12-21 — Claude
+- Done: P6.1 dashboard + P6.2 chat (`0eda82e`), dashboard as default page (`f3293aa`), prod image names + Docker archives on Hanzala's Desktop; reviewed Codex P6.3 (`688f765`) — looks good, 1 P1 (link underlines) + P2s in `.review-ui/docs/REVIEW.md`.
+- In progress: none.
+- Next: Codex fixes P6.3 findings; push `feat/p5-rest` + UI PR when Hanzala asks.
+- Blockers / questions for Hanzala: OK the app-wide restyle from P6.3 before/after screenshots; rotate the Groq key before production.
