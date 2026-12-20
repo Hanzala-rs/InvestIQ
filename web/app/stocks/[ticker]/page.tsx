@@ -18,8 +18,14 @@ async function Detail({ params }: Params) {
 export default function StockPage({ params }: Params) {
   const t = useTranslations("Stock");
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6">
-      <Suspense fallback={<p role="status">{t("loading")}</p>}>
+    <main className="iq-page flex max-w-4xl flex-1 flex-col gap-6">
+      <Suspense
+        fallback={
+          <p role="status" className="text-sm text-muted">
+            {t("loading")}
+          </p>
+        }
+      >
         <Detail params={params} />
       </Suspense>
       <Disclaimer />

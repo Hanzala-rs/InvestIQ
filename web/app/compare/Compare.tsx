@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { DAY, fmtDate, todayPkt } from "../market/ui";
 import { BAND_CLASS, LINK, band } from "../sectors/bands";
+import { title } from "../text";
 
 type Item = {
   ticker: string;
@@ -20,7 +21,6 @@ type State = "idle" | "loading" | { error: string } | Result;
 
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300";
-const cell = "border-b border-neutral-200 px-2 py-2 dark:border-neutral-700";
 
 const parse = (s: string) =>
   s
@@ -103,7 +103,7 @@ export default function Compare({
     fetch("/api/sectors")
       .then((r) => (r.ok ? r.json() : []))
       .then((s: { id: number; name: string }[]) =>
-        setSectors(Object.fromEntries(s.map((x) => [x.id, x.name]))),
+        setSectors(Object.fromEntries(s.map((x) => [x.id, title(x.name)]))),
       )
       .catch(() => {});
   }, [applied, ruleVersion, t]);
@@ -119,11 +119,11 @@ export default function Compare({
 
   const row = (label: string, cells: (s: Item) => ReactNode) => (
     <tr>
-      <th scope="row" className={`${cell} font-semibold`}>
+      <th scope="row" className="font-medium">
         {label}
       </th>
       {(state as Result).items.map((s) => (
-        <td key={s.ticker} className={cell}>
+        <td key={s.ticker} className="iq-num">
           {cells(s)}
         </td>
       ))}
@@ -132,51 +132,56 @@ export default function Compare({
 
   return (
     <>
-      <form onSubmit={onSubmit} className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1 text-sm font-medium">
+      <form
+        onSubmit={onSubmit}
+        className="iq-card flex flex-col gap-3 sm:flex-row sm:items-end"
+      >
+        <label className="flex flex-1 flex-col gap-1 text-sm font-medium text-muted">
           {t("label")}
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="HBL, MEBL"
-            className={`rounded-md border border-neutral-400 bg-white px-2 py-2 dark:border-neutral-500 dark:bg-neutral-900 ${focus}`}
+            className={`min-h-11 rounded-lg border border-line bg-card px-3 py-2 text-ink ${focus}`}
           />
         </label>
-        <button
-          type="submit"
-          className={`self-start rounded-md bg-blue-700 px-5 py-2.5 font-medium text-white hover:bg-blue-800 ${focus}`}
-        >
+        <button type="submit" className="iq-btn iq-btn-primary self-start">
           {t("submit")}
         </button>
       </form>
-      {!ruleVersion && (
-        <p className="text-sm text-neutral-700 dark:text-neutral-300">
-          {t("review")}
-        </p>
-      )}
+      {!ruleVersion && <p className="text-sm text-muted">{t("review")}</p>}
       {state === "idle" ? (
-        <p>{t("idle")}</p>
+        <p className="iq-card text-muted">{t("idle")}</p>
       ) : state === "loading" ? (
-        <p role="status">{t("loading")}</p>
+        <p role="status" className="text-sm text-muted">
+          {t("loading")}
+        </p>
       ) : "error" in state ? (
-        <p role="alert">{state.error}</p>
+        <p
+          role="alert"
+          className="rounded-xl bg-head-soft px-4 py-3 text-sm text-head"
+        >
+          {state.error}
+        </p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <caption className="mb-2 text-left text-neutral-700 dark:text-neutral-300">
+        <div className="iq-card overflow-x-auto max-sm:px-3">
+          <table className="iq-table max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
+            <caption className="mb-2 text-left text-sm text-muted">
               {t("caption", { date: fmtDate(state.as_of) })}
             </caption>
             <thead>
               <tr>
-                <th scope="col" className={`${cell} font-semibold`}>
-                  {c("stock")}
-                </th>
+                <th scope="col">{c("stock")}</th>
                 {state.items.map((s) => (
-                  <th key={s.ticker} scope="col" className={cell}>
+                  <th
+                    key={s.ticker}
+                    scope="col"
+                    className="font-sans text-sm tracking-normal normal-case"
+                  >
                     <Link href={`/stocks/${s.ticker}`} className={LINK}>
                       {s.ticker}
                     </Link>
-                    <span className="block font-normal text-neutral-700 dark:text-neutral-300">
+                    <span className="block font-normal text-muted">
                       {s.name}
                     </span>
                   </th>
@@ -194,7 +199,7 @@ export default function Compare({
                 s.close ? (
                   <>
                     {s.close.close.toFixed(2)}{" "}
-                    <span className="block text-neutral-700 dark:text-neutral-300">
+                    <span className="block text-xs text-muted">
                       {fmtDate(s.close.date)}
                     </span>
                   </>
@@ -207,7 +212,7 @@ export default function Compare({
                   {row(c("score"), (s) =>
                     s.score ? (
                       <span
-                        className={`rounded px-2 py-1 whitespace-nowrap ${BAND_CLASS[band(s.score.total)]}`}
+                        className={`iq-chip whitespace-nowrap ${BAND_CLASS[band(s.score.total)]}`}
                       >
                         {s.score.total.toFixed(1)} · {band(s.score.total)}
                       </span>

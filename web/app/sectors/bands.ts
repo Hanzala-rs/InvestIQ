@@ -6,12 +6,11 @@ export function band(score: number) {
   return score >= BANDS.tailwindFrom ? "Tailwind" : "Neutral";
 }
 
-// Tinted backgrounds, each with AA text in light and dark; the band word is always shown too.
+// Band tints from the design tokens; the band word is always shown too.
 export const BAND_CLASS = {
-  Headwind: "bg-red-100 text-red-950 dark:bg-red-950 dark:text-red-50",
-  Neutral:
-    "bg-neutral-100 text-neutral-950 dark:bg-neutral-800 dark:text-neutral-50",
-  Tailwind: "bg-green-100 text-green-950 dark:bg-green-950 dark:text-green-50",
+  Headwind: "bg-head-soft text-head",
+  Neutral: "bg-neutral-soft text-neutral",
+  Tailwind: "bg-tail-soft text-tail",
 };
 
 export type SectorScores = {

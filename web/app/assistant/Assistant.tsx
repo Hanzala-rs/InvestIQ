@@ -43,8 +43,15 @@ export default function Assistant({
   if (path === "/ask" || (!dashboard && path === "/dashboard")) return null;
   if (dashboard && wide)
     return (
-      <aside id="assistant-slot" aria-label={t("title")}>
-        <ChatPanel docked />
+      <aside
+        id="assistant-slot"
+        aria-label={t("title")}
+        className="sticky top-24 w-[340px] shrink-0"
+      >
+        <ChatPanel
+          docked
+          className="h-[calc(100dvh-8rem)] max-h-[860px] min-h-[460px]"
+        />
       </aside>
     );
 
@@ -54,7 +61,7 @@ export default function Assistant({
         <div
           role="dialog"
           aria-label={t("title")}
-          className="fixed inset-x-0 bottom-0 z-50 flex h-[85dvh] sm:inset-x-auto sm:right-6 sm:bottom-24 sm:h-[min(40rem,calc(100dvh-8rem))] sm:w-[26rem]"
+          className="fixed inset-x-0 bottom-0 z-50 flex h-[85dvh] motion-safe:animate-in sm:inset-x-auto sm:right-6 sm:bottom-24 sm:h-[min(40rem,calc(100dvh-8rem))] sm:w-[26rem]"
         >
           <ChatPanel
             inputRef={input}
@@ -62,7 +69,7 @@ export default function Assistant({
               setOpen(false);
               button.current?.focus();
             }}
-            className="w-full rounded-b-none sm:rounded-b-xl"
+            className="w-full rounded-b-none shadow-[0_24px_64px_-16px_rgb(0_0_0/0.3)] sm:rounded-b-card"
           />
         </div>
       )}
@@ -71,7 +78,7 @@ export default function Assistant({
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className={`chat-launch fixed right-4 bottom-4 z-40 items-center gap-2 rounded-full bg-blue-700 px-3 sm:px-5 py-3 font-medium text-white shadow-lg hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 sm:right-6 sm:bottom-6 dark:focus-visible:outline-blue-300 ${open ? "hidden sm:flex" : "flex"}`}
+        className={`fixed right-4 bottom-4 z-40 min-h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-medium text-card shadow-[0_12px_32px_-8px_rgb(0_0_0/0.35)] transition-colors hover:bg-accent sm:right-6 sm:bottom-6 sm:px-5 ${open ? "hidden sm:flex" : "flex"}`}
       >
         <svg aria-hidden viewBox="0 0 20 20" className="size-5" fill="none">
           <path

@@ -32,9 +32,6 @@ const RESULT_CLASS: Record<Result, string> = {
   neutral: BAND_CLASS.Neutral,
   pending: BAND_CLASS.Neutral,
 };
-const focus =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300";
-const cell = "border-b border-neutral-200 px-2 py-2 dark:border-neutral-700";
 const pkt = (iso: string) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(
     new Date(iso),
@@ -56,28 +53,43 @@ function Body({ ruleVersion }: { ruleVersion: string }) {
   const s = typeof state === "object" ? state.summary : null;
   return (
     <div className="flex flex-col gap-6">
-      <div role="group" aria-label={t("horizon")} className="flex gap-2">
+      <div
+        role="group"
+        aria-label={t("horizon")}
+        className="flex self-start rounded-full border border-line p-0.5"
+      >
         {HORIZONS.map((h) => (
           <button
             key={h}
             type="button"
             aria-pressed={h === horizon}
+            className="min-h-11 rounded-full px-4 text-sm font-medium text-muted transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:text-card"
             onClick={() => {
               setState("loading");
               setHorizon(h);
             }}
-            className={`rounded-md border border-neutral-400 px-3 py-2 aria-pressed:bg-neutral-900 aria-pressed:text-white dark:border-neutral-500 dark:aria-pressed:bg-neutral-100 dark:aria-pressed:text-neutral-950 ${focus}`}
           >
             {t(`h${h}`)}
           </button>
         ))}
       </div>
-      {state === "loading" && <p role="status">{t("loading")}</p>}
-      {state === "error" && <p role="alert">{t("error")}</p>}
-      {s && s.count === 0 && <p>{t("empty")}</p>}
+      {state === "loading" && (
+        <p role="status" className="text-sm text-muted">
+          {t("loading")}
+        </p>
+      )}
+      {state === "error" && (
+        <p
+          role="alert"
+          className="rounded-xl bg-head-soft px-4 py-3 text-sm text-head"
+        >
+          {t("error")}
+        </p>
+      )}
+      {s && s.count === 0 && <p className="iq-card text-muted">{t("empty")}</p>}
       {s && s.count > 0 && typeof state === "object" && (
         <>
-          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {[
               [
                 t("hitRate"),
@@ -91,24 +103,19 @@ function Body({ ruleVersion }: { ruleVersion: string }) {
                 t("signals", { count: s.count }),
               ],
             ].map(([k, v, note]) => (
-              <div
-                key={k}
-                className="rounded-md border border-neutral-200 p-3 dark:border-neutral-700"
-              >
-                <dt className="text-sm text-neutral-700 dark:text-neutral-300">
-                  {k}
-                </dt>
-                <dd className="text-2xl font-semibold">{v}</dd>
-                <dd className="text-sm text-neutral-700 dark:text-neutral-300">
-                  {note}
+              <div key={k} className="iq-card flex flex-col gap-1">
+                <dt className="iq-eyebrow">{k}</dt>
+                <dd className="iq-num text-3xl font-semibold tracking-tight">
+                  {v}
                 </dd>
+                <dd className="text-sm text-muted">{note}</dd>
               </div>
             ))}
           </dl>
-          <p className="text-sm">{t("definition")}</p>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <caption className="mb-2 text-left text-neutral-700 dark:text-neutral-300">
+          <p className="text-sm text-muted">{t("definition")}</p>
+          <div className="iq-card overflow-x-auto max-sm:px-3">
+            <table className="iq-table max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
+              <caption className="mb-2 text-left text-sm text-muted">
                 {t("caption", { horizon: t(`h${horizon}`) })}
               </caption>
               <thead>
@@ -123,7 +130,7 @@ function Body({ ruleVersion }: { ruleVersion: string }) {
                     <th
                       key={h}
                       scope="col"
-                      className={`${cell} font-semibold${i === 0 ? " hidden sm:table-cell" : ""}`}
+                      className={i === 0 ? "hidden sm:table-cell" : undefined}
                     >
                       {h}
                     </th>
@@ -133,21 +140,21 @@ function Body({ ruleVersion }: { ruleVersion: string }) {
               <tbody>
                 {state.items.map((i, n) => (
                   <tr key={n}>
-                    <td className={`${cell} hidden sm:table-cell`}>
+                    <td className="iq-num hidden sm:table-cell">
                       {fmtDate(pkt(i.created_at))}
                     </td>
-                    <th scope="row" className={`${cell} font-medium`}>
-                      {i.entity}
+                    <th scope="row" className="font-medium">
+                      {i.entity.replace(/_/g, " ")}
                     </th>
-                    <td className={cell}>
+                    <td className="iq-num">
                       {t(i.signal)} ({i.score.toFixed(1)})
                     </td>
-                    <td className={cell}>
+                    <td className="iq-num">
                       {i.outcome === null ? "—" : pct(i.outcome)}
                     </td>
-                    <td className={cell}>
+                    <td>
                       <span
-                        className={`rounded px-2 py-0.5 font-medium ${RESULT_CLASS[i.result]}`}
+                        className={`iq-chip font-medium ${RESULT_CLASS[i.result]}`}
                       >
                         {t(`r_${i.result}`)}
                       </span>
@@ -168,6 +175,6 @@ export default function TrackRecord({ ruleVersion }: { ruleVersion?: string }) {
   return ruleVersion ? (
     <Body ruleVersion={ruleVersion} />
   ) : (
-    <p>{t("review")}</p>
+    <p className="iq-card text-muted">{t("review")}</p>
   );
 }

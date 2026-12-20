@@ -42,7 +42,7 @@ test("heatmap tiles show band words, link to the sector, ignore other rule versi
   render(<SectorHeatmap ruleVersion="v1" />);
   const banks = await screen.findByRole("link", { name: /Banks/ });
   expect(banks).toHaveAttribute("href", "/sectors/1");
-  expect(banks).toHaveTextContent("72.3 · Tailwind");
+  expect(banks).toHaveTextContent(/72\.3\s*Tailwind/);
   expect(screen.getByRole("link", { name: /Cement/ })).toHaveTextContent(
     "Neutral",
   );

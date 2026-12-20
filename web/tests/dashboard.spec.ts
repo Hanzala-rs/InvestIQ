@@ -161,8 +161,8 @@ test("keyboard navigation from compact dashboard opens the methodology", async (
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
   await mock(page);
   await page.goto("/");
-  await expect(page.locator("dl.kpis")).toBeVisible();
-  const toggle = page.locator(".iq-bar summary");
+  await expect(page.getByLabel("Key numbers")).toBeVisible();
+  const toggle = page.locator("header summary");
   await toggle.press("Enter");
   const link = page.getByRole("link", { name: "Methodology", exact: true });
   await expect(link).toBeVisible();

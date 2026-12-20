@@ -27,18 +27,18 @@ export default function Explanation({
       .catch(() => setOut(null));
   }, [kind, subject, ruleVersion, lang]);
   return (
-    <div className="flex flex-col gap-1 rounded-md border border-neutral-300 p-3 dark:border-neutral-700">
+    <div className="flex flex-col gap-1 rounded-lg border border-line p-3">
       <h3 className="font-semibold">{t("title")}</h3>
       {out === "loading" ? (
-        <p role="status">{t("loading")}</p>
-      ) : !out ? (
-        <p className="text-sm text-neutral-700 dark:text-neutral-300">
-          {t("unavailable")}
+        <p role="status" className="text-sm text-muted">
+          {t("loading")}
         </p>
+      ) : !out ? (
+        <p className="text-sm text-muted">{t("unavailable")}</p>
       ) : (
         <>
           <p>{out.text}</p>
-          <p className="text-sm text-neutral-700 dark:text-neutral-300">
+          <p className="text-sm text-muted">
             {t("footer", { date: fmtDate(out.date) })}
           </p>
         </>

@@ -34,6 +34,18 @@
     "sectorScoresError": "Couldn't load sector scores. Refresh to try again.",
     "sectorReview": "Sector scores will appear here after the methodology review."
   },
+  "PageHead": {
+    "markets": "Markets",
+    "research": "Research",
+    "tools": "Tools",
+    "account": "Account",
+    "marketIntro": "Macro releases and sector score moves, refreshed after each pipeline run.",
+    "sectorsIntro": "Each PSX sector scored 0–100 against the macro backdrop. Open a tile for its breakdown.",
+    "screenerIntro": "Filter listed stocks by sector and Shariah status.",
+    "compareIntro": "Put two to four stocks side by side.",
+    "watchlistIntro": "Stocks you follow, with the date you added each one.",
+    "profileIntro": "Your preferences and notification settings."
+  },
   "Home": {
     "tagline": "Economy → sector → stock scores for the Pakistan Stock Exchange, with a plain explanation of why.",
     "market": "Market overview",
@@ -159,7 +171,8 @@
     "apply": "Apply filters",
     "loadingStocks": "Loading stocks…",
     "noMatch": "No stocks match these filters.",
-    "caption": "{count} stocks, as of {date}"
+    "caption": "{count} stocks, as of {date}",
+    "stockScoresNote": "Stock-level scores aren't available yet."
   },
   "Compare": {
     "title": "Compare stocks",
@@ -256,7 +269,24 @@
     "data2": "There are no live PSX prices yet. We are waiting for a licensed feed and do not scrape prices.",
     "data3": "Scores stay hidden on the site until the backtest review is done.",
     "data4": "Times are shown in Pakistan time.",
-    "ruleVersion": "Rule version: {version}. Older rule versions are kept unchanged, so past scores can always be traced to the rules that made them."
+    "ruleVersion": "Rule version: {version}. Older rule versions are kept unchanged, so past scores can always be traced to the rules that made them.",
+    "pathEyebrow": "From an official release to a sector score",
+    "stageOf": "Stage {n} of {total}",
+    "exampleLabel": "Example values",
+    "exPolicy": "Policy rate",
+    "exSector": "Banks",
+    "bandHeadwind": "headwind",
+    "exLogged": "logged, rules {version}",
+    "s1Title": "Official release",
+    "s1Body": "SBP or PBS publishes a figure with a release date. A score only uses data released on or before its scoring date.",
+    "s2Title": "Macro factors",
+    "s2Body": "Policy rate, CPI, USD/PKR, remittances, private credit, FX reserves and Brent crude, each compared with its last 36 months.",
+    "s3Title": "Sector sensitivities",
+    "s3Body": "The rules file says whether each factor is a tailwind or a headwind for each sector group, and with what weight. Rules {version}.",
+    "s4Title": "Sector score",
+    "s4Body": "The rules combine into a score from 0 to 100: headwind below {lo}, neutral, tailwind from {hi}.",
+    "s5Title": "Signal logged",
+    "s5Body": "The score, band and rule version go into an append-only log that is never edited. It feeds the public track record."
   },
   "Explanation": {
     "title": "Why this score",
@@ -355,7 +385,7 @@
     "asOf": "Data as of {date} PKT",
     "explore": "Explore",
     "demoTitle": "Demo",
-    "demo": "Synthetic market data",
+    "demo": "Demo data — synthetic numbers for testing, not real market data",
     "loading": "Loading…",
     "error": "Couldn't load this. Refresh to try again.",
     "noData": "No data yet.",
@@ -401,6 +431,7 @@
     "noEvents": "No upcoming events.",
     "notConfirmed": "date not confirmed",
     "pending": "Pending",
+    "noResults": "No results yet",
     "table": "Chart data",
     "date": "Date",
     "top": "Top 3",

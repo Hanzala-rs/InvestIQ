@@ -13,10 +13,6 @@ export type MacroPoint = {
   unit: string;
 };
 
-// API names are upper case ("COMMERCIAL BANKS"); show them in title case.
-export const title = (s: string) =>
-  s.toLowerCase().replace(/(^|[\s&(/-])(\w)/g, (m) => m.toUpperCase());
-
 export function summary(items: { name: string; total: number }[]) {
   if (!items.length) return null;
   const sorted = [...items].sort((a, b) => b.total - a.total);

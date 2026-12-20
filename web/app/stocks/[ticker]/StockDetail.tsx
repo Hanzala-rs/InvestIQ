@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import {
   DAY,
+  PageHeader,
   Section,
   Table,
   daysAgo,
@@ -53,8 +54,20 @@ function useJson<T>(url: string | null): Load<T> {
 
 function Status({ state, loading }: { state: unknown; loading: string }) {
   const t = useTranslations("Stock");
-  if (state === "loading") return <p role="status">{loading}</p>;
-  return <p role="alert">{t("error")}</p>;
+  if (state === "loading")
+    return (
+      <p role="status" className="text-sm text-muted">
+        {loading}
+      </p>
+    );
+  return (
+    <p
+      role="alert"
+      className="rounded-xl bg-head-soft px-4 py-3 text-sm text-head"
+    >
+      {t("error")}
+    </p>
+  );
 }
 
 function Chart({ prices }: { prices: Price[] }) {
@@ -77,7 +90,7 @@ function Chart({ prices }: { prices: Price[] }) {
       })}
       viewBox="0 0 300 100"
       preserveAspectRatio="none"
-      className="h-40 w-full text-blue-800 dark:text-blue-300"
+      className="h-40 w-full text-accent"
     >
       <polyline
         fill="none"
@@ -100,18 +113,20 @@ function Prices({ ticker }: { ticker: string }) {
   );
   if (state === "loading" || state === "error")
     return <Status state={state} loading={t("loadingPrices")} />;
-  if (!state?.length) return <p>{t("noPrices")}</p>;
+  if (!state?.length) return <p className="text-muted">{t("noPrices")}</p>;
   const prices = [...state].sort((a, b) => a.date.localeCompare(b.date));
   const last = prices[prices.length - 1].date;
   return (
     <>
-      <p className="text-neutral-700 dark:text-neutral-300">
+      <p className="text-sm text-muted">
         {t("dailyCloses", { date: fmtDate(last) })}
         {daysAgo(last) > 5 ? c("stale") : ""}
       </p>
       <Chart prices={prices} />
       <details>
-        <summary className="cursor-pointer">{t("priceTable")}</summary>
+        <summary className="cursor-pointer text-sm font-medium text-accent">
+          {t("priceTable")}
+        </summary>
         <Table
           caption={t("dailyCloses", { date: fmtDate(last) })}
           head={[c("date"), t("close"), t("volume")]}
@@ -140,12 +155,12 @@ function Scores({
   );
   if (state === "loading" || state === "error")
     return <Status state={state} loading={t("loadingScores")} />;
-  if (!state?.length) return <p>{t("noScores")}</p>;
+  if (!state?.length) return <p className="text-muted">{t("noScores")}</p>;
   return (
     <>
       <ScoreBadge latest={state[0]} />
       <FactorTable latest={state[0]} />
-      <h3 className="text-lg font-semibold">{c("recentScores")}</h3>
+      <h3 className="font-semibold">{c("recentScores")}</h3>
       <RecentTable points={state} />
     </>
   );
@@ -156,7 +171,7 @@ function Flows({ sectorId }: { sectorId: number }) {
   const state = useJson<Flow[]>(`/api/sectors/${sectorId}/flows?days=30`);
   if (state === "loading" || state === "error")
     return <Status state={state} loading={t("loadingFlows")} />;
-  if (!state?.length) return <p>{t("noFlows")}</p>;
+  if (!state?.length) return <p className="text-muted">{t("noFlows")}</p>;
   const sums = new Map<string, number>();
   for (const f of state)
     sums.set(f.investor_type, (sums.get(f.investor_type) ?? 0) + f.net_usd);
@@ -183,35 +198,34 @@ export default function StockDetail({
   const t = useTranslations("Stock");
   const c = useTranslations("Common");
   const l = useTranslations("Live");
+  const p = useTranslations("PageHead");
   const stock = useJson<Stock>(`/api/stocks/${encodeURIComponent(ticker)}`);
   if (stock === "loading" || stock === "error")
     return <Status state={stock} loading={t("loading")} />;
   if (!stock)
     return (
-      <>
-        <h1 className="text-3xl font-bold tracking-tight">{t("notFound")}</h1>
+      <PageHeader eyebrow={p("markets")} title={t("notFound")}>
         <p>
           <Link href="/sectors" className={LINK}>
             {t("browse")}
           </Link>
         </p>
-      </>
+      </PageHeader>
     );
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight">{stock.name}</h1>
-        <p className="text-neutral-700 dark:text-neutral-300">
-          {stock.ticker} ·{" "}
+      <PageHeader eyebrow={p("markets")} title={stock.name}>
+        <p className="text-muted">
+          <span className="font-mono text-sm">{stock.ticker}</span> ·{" "}
           <Link href={`/sectors/${stock.sector_id}`} className={LINK}>
             {c("sector")}
           </Link>
           {stock.is_shariah ? ` · ${t("shariahCompliant")}` : ""}
         </p>
         <WatchButton ticker={stock.ticker} />
-      </div>
+      </PageHeader>
       <Section id="price" title={t("price")}>
-        <h3 className="text-lg font-semibold">{l("title")}</h3>
+        <h3 className="font-semibold">{l("title")}</h3>
         <LivePrice ticker={stock.ticker} />
         <Prices ticker={stock.ticker} />
       </Section>
@@ -226,7 +240,7 @@ export default function StockDetail({
             />
           </>
         ) : (
-          <p>{t("review")}</p>
+          <p className="text-muted">{t("review")}</p>
         )}
         <Link href="/methodology#scores" className={`self-start ${LINK}`}>
           {c("howThisScore")}
@@ -234,7 +248,7 @@ export default function StockDetail({
       </Section>
       <Section id="valuation" title={t("valuation")}>
         {/* shortcut: no fundamentals source yet; wire when one is licensed. */}
-        <p>{t("valuationPending")}</p>
+        <p className="text-muted">{t("valuationPending")}</p>
       </Section>
       <Section id="flows" title={t("flows")}>
         <Flows sectorId={stock.sector_id} />

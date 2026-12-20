@@ -39,9 +39,23 @@ export default function Calendar() {
     })().catch(() => setEvents("error"));
   }, []);
 
-  if (events === "loading") return <p role="status">{t("loading")}</p>;
-  if (events === "error") return <p role="alert">{t("error")}</p>;
-  if (events.length === 0) return <p>{t("empty")}</p>;
+  if (events === "loading")
+    return (
+      <p role="status" className="text-sm text-muted">
+        {t("loading")}
+      </p>
+    );
+  if (events === "error")
+    return (
+      <p
+        role="alert"
+        className="rounded-xl bg-head-soft px-4 py-3 text-sm text-head"
+      >
+        {t("error")}
+      </p>
+    );
+  if (events.length === 0)
+    return <p className="iq-card text-muted">{t("empty")}</p>;
 
   const months = new Map<string, CalEvent[]>();
   for (const e of events)
@@ -52,7 +66,7 @@ export default function Calendar() {
   return (
     <>
       {!signedIn && (
-        <p className="text-sm">
+        <p className="text-sm text-muted">
           {t("signInHint")}{" "}
           <Link href="/signin" className={LINK}>
             {c("signIn")}
@@ -60,23 +74,27 @@ export default function Calendar() {
         </p>
       )}
       {[...months].map(([month, list]) => (
-        <section key={month} aria-labelledby={`m-${month}`}>
-          <h2 id={`m-${month}`} className="mb-2 text-xl font-semibold">
+        <section
+          key={month}
+          aria-labelledby={`m-${month}`}
+          className="iq-card flex flex-col gap-3"
+        >
+          <h2 id={`m-${month}`} className="text-lg font-semibold">
             {fmtDate(`${month}-01`).replace(/^1 /, "")}
           </h2>
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col divide-y divide-line">
             {list.map((e) => (
               <li
                 key={`${e.date}-${e.title}`}
-                className="rounded border border-neutral-200 p-3 dark:border-neutral-700"
+                className="py-3 first:pt-0 last:pb-0"
               >
                 <p className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{fmtDate(e.date)}</span>
-                  <span className="rounded bg-neutral-100 px-2 py-0.5 text-sm dark:bg-neutral-800">
+                  <span className="iq-num font-medium">{fmtDate(e.date)}</span>
+                  <span className="iq-chip bg-neutral-soft text-neutral">
                     {t(`kind.${e.kind}`)}
                   </span>
                   {!e.confirmed && (
-                    <span className="rounded border border-amber-700 px-2 py-0.5 text-sm text-amber-800 dark:border-amber-400 dark:text-amber-300">
+                    <span className="iq-chip border border-line text-muted">
                       {t("notConfirmed")}
                     </span>
                   )}
@@ -86,7 +104,7 @@ export default function Calendar() {
                     {e.title}
                   </a>
                 </p>
-                <p className="mt-1 text-sm">
+                <p className="mt-1 text-sm text-muted">
                   {t("affected")}{" "}
                   {e.affected_groups.length
                     ? e.affected_groups

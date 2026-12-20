@@ -23,7 +23,7 @@ function SignInLink() {
   return (
     <Link
       href="/signin"
-      className={`font-medium text-blue-800 underline dark:text-blue-300 ${focus}`}
+      className={`font-medium text-accent underline ${focus}`}
     >
       {c("signIn")}
     </Link>
@@ -85,21 +85,34 @@ export default function ProfileForm() {
     if (sent === version.current) setStatus(msg);
   }
 
-  if (state === "loading") return <p role="status">{t("loading")}</p>;
+  if (state === "loading")
+    return (
+      <p role="status" className="text-sm text-muted">
+        {t("loading")}
+      </p>
+    );
   if (state === "signedOut")
     return (
-      <p>
+      <p className="iq-card text-muted">
         {t("signedOut")} <SignInLink />
       </p>
     );
-  if (state === "error" || !profile) return <p role="alert">{t("error")}</p>;
+  if (state === "error" || !profile)
+    return (
+      <p
+        role="alert"
+        className="rounded-xl bg-head-soft px-4 py-3 text-sm text-head"
+      >
+        {t("error")}
+      </p>
+    );
 
-  const radio = "h-5 w-5 accent-blue-700";
-  const legend = "mb-2 text-lg font-semibold";
+  const radio = "h-5 w-5 accent-[var(--accent)]";
+  const legend = "mb-2 font-semibold";
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-6">
-      <p className="text-neutral-700 dark:text-neutral-300">
+    <form onSubmit={onSubmit} className="iq-card flex flex-col gap-6">
+      <p className="text-sm text-muted">
         {t("signedInAs")} <span className="font-medium">{email}</span>
       </p>
 
@@ -107,7 +120,7 @@ export default function ProfileForm() {
         <legend className={legend}>{t("risk")}</legend>
         <div className="flex flex-col gap-2 sm:flex-row sm:gap-6">
           {RISK.map((o) => (
-            <label key={o} className="flex items-center gap-2">
+            <label key={o} className="flex min-h-11 items-center gap-2">
               <input
                 type="radio"
                 name="risk_level"
@@ -126,7 +139,7 @@ export default function ProfileForm() {
         <legend className={legend}>{t("horizon")}</legend>
         <div className="flex flex-col gap-2">
           {HORIZON.map((o) => (
-            <label key={o} className="flex items-center gap-2">
+            <label key={o} className="flex min-h-11 items-center gap-2">
               <input
                 type="radio"
                 name="horizon"
@@ -136,29 +149,27 @@ export default function ProfileForm() {
                 className={`${radio} ${focus}`}
               />
               {t(o)}
-              <span className="text-sm text-neutral-600 dark:text-neutral-400">
-                ({t(`${o}Hint`)})
-              </span>
+              <span className="text-sm text-muted">({t(`${o}Hint`)})</span>
             </label>
           ))}
         </div>
       </fieldset>
 
-      <label className="flex items-center gap-2">
+      <label className="flex min-h-11 items-center gap-2">
         <input
           type="checkbox"
           checked={profile.shariah_only}
           onChange={(e) => edit({ ...profile, shariah_only: e.target.checked })}
-          className={`h-5 w-5 accent-blue-700 ${focus}`}
+          className={`${radio} ${focus}`}
         />
         {t("shariahOnly")}
       </label>
 
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <button
           type="submit"
           disabled={saving}
-          className={`rounded-md bg-blue-700 px-5 py-2.5 font-medium text-white hover:bg-blue-800 disabled:opacity-60 ${focus}`}
+          className="iq-btn iq-btn-primary"
         >
           {saving ? t("saving") : t("save")}
         </button>

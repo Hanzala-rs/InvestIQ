@@ -3,17 +3,22 @@ import type { Metadata } from "next";
 import Disclaimer from "../Disclaimer";
 import { ruleVersion } from "../sectors/bands";
 import TrackRecord from "./TrackRecord";
+import { PageHeader } from "../market/ui";
 
 export const metadata: Metadata = { title: "Track record" };
 
 export default function TrackRecordPage() {
   const t = useTranslations("TrackRecord");
+  const p = useTranslations("PageHead");
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
-      <p>{t("intro")}</p>
+    <main className="iq-page flex flex-1 flex-col gap-6">
+      <PageHeader
+        eyebrow={p("research")}
+        title={t("title")}
+        intro={t("intro")}
+      />
       <TrackRecord ruleVersion={ruleVersion()} />
-      <p className="font-medium">{t("note")}</p>
+      <p className="text-sm font-medium">{t("note")}</p>
       <Disclaimer />
     </main>
   );

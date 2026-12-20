@@ -7,15 +7,9 @@ import { DAY, fmtDate, getJson, todayPkt } from "../market/ui";
 import { LINK, band, type SectorScores } from "../sectors/bands";
 import type { Point } from "../sectors/scores";
 import type { CalEvent } from "../calendar/Calendar";
+import { title } from "../text";
 import LineChart, { type Series } from "./LineChart";
-import {
-  cpiYoy,
-  movers,
-  summary,
-  title,
-  type Hist,
-  type MacroPoint,
-} from "./data";
+import { cpiYoy, movers, summary, type Hist, type MacroPoint } from "./data";
 
 type Load<T> = "loading" | "error" | T;
 type Item = { sector_id: number; name: string; total: number };
@@ -25,9 +19,9 @@ export type Macro = Record<
   MacroPoint[] | null | "error"
 >;
 
-const FOCUS =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300";
-const MUTED = "text-sm text-neutral-600 dark:text-neutral-400";
+const MUTED = "text-sm text-muted";
+const LABEL =
+  "font-mono text-[11px] font-medium tracking-[0.14em] text-muted uppercase";
 const MACRO = [
   ["policy", "SBP_POLICY_RATE"],
   ["cpi", "PBS_CPI_INDEX"],
@@ -43,14 +37,11 @@ const lastOf = <T,>(a: T[]) => a[a.length - 1];
 
 // Five steps from strong headwind to strong tailwind; the band word is always shown too.
 const SCALE = [
-  [25, "bg-red-200 text-red-950 dark:bg-red-900 dark:text-red-50"],
-  [40, "bg-red-50 text-red-950 dark:bg-red-950 dark:text-red-100"],
-  [
-    60,
-    "bg-neutral-100 text-neutral-950 dark:bg-neutral-800 dark:text-neutral-50",
-  ],
-  [75, "bg-green-50 text-green-950 dark:bg-green-950 dark:text-green-100"],
-  [101, "bg-green-200 text-green-950 dark:bg-green-900 dark:text-green-50"],
+  [25, "bg-head text-card dark:bg-head/80"],
+  [40, "bg-head-soft text-head"],
+  [60, "bg-neutral-soft text-ink"],
+  [75, "bg-tail-soft text-tail"],
+  [101, "bg-tail text-card dark:bg-tail/80"],
 ] as const;
 const tone = (score: number) => SCALE.find(([max]) => score < max)![1];
 
@@ -105,6 +96,15 @@ async function loadMacro(): Promise<Macro> {
   return { policy, cpi: Array.isArray(cpi) ? cpiYoy(cpi) : cpi, usd };
 }
 
+// Latest release date over every macro series: the "as of" date when no scores are shown.
+export function latestRelease(m: Load<Macro>) {
+  if (typeof m !== "object") return null;
+  const dates = Object.values(m).flatMap((v) =>
+    Array.isArray(v) ? v.map((p) => p.release_date) : [],
+  );
+  return dates.length ? dates.sort()[dates.length - 1] : null;
+}
+
 function Card({
   id,
   title,
@@ -121,13 +121,16 @@ function Card({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className={`panel ${className}`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <div>
-          <h2 id={id} className="font-semibold">
+    <section
+      aria-labelledby={id}
+      className={`iq-card flex min-w-0 flex-col gap-5 ${className}`}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <div className="min-w-0">
+          <h2 id={id} className="text-base font-semibold tracking-tight">
             {title}
           </h2>
-          {note && <p className={MUTED}>{note}</p>}
+          {note && <p className={`mt-1 ${MUTED}`}>{note}</p>}
         </div>
         {action}
       </div>
@@ -139,13 +142,13 @@ function Card({
 function Skeleton({ rows = 3 }: { rows?: number }) {
   const t = useTranslations("Dashboard");
   return (
-    <div role="status" className="flex flex-col gap-2">
+    <div role="status" className="flex flex-col gap-2.5">
       <span className="sr-only">{t("loading")}</span>
       {Array.from({ length: rows }, (_, i) => (
         <div
           key={i}
-          className="h-5 rounded bg-neutral-200 motion-safe:animate-pulse dark:bg-neutral-800"
-          style={{ width: `${90 - i * 15}%` }}
+          className="h-4 rounded-chip bg-neutral-soft motion-safe:animate-pulse"
+          style={{ width: `${90 - i * 12}%` }}
         />
       ))}
     </div>
@@ -168,7 +171,7 @@ function States<T>({
   if (state === "loading") return <Skeleton rows={rows} />;
   if (state === "error")
     return (
-      <p role="alert" className={MUTED}>
+      <p role="alert" className="text-sm text-head">
         {t("error")}
       </p>
     );
@@ -179,9 +182,41 @@ function States<T>({
 function ViewAll({ href }: { href: string }) {
   const t = useTranslations("Dashboard");
   return (
-    <Link href={href} className={`text-sm ${LINK}`}>
+    <Link
+      href={href}
+      className="-my-2 -mr-2 inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-medium text-accent transition-colors hover:bg-accent-soft"
+    >
       {t("viewAll")}
+      <span aria-hidden>→</span>
     </Link>
+  );
+}
+
+function Spark({ trace }: { trace: number[] }) {
+  const lo = Math.min(...trace),
+    hi = Math.max(...trace);
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 80 24"
+      preserveAspectRatio="none"
+      className="h-6 w-20 min-w-0 shrink text-accent"
+    >
+      <polyline
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+        points={trace
+          .map(
+            (v, i) =>
+              `${(80 * i) / (trace.length - 1)},${22 - (20 * (v - lo)) / (hi - lo || 1)}`,
+          )
+          .join(" ")}
+      />
+    </svg>
   );
 }
 
@@ -199,41 +234,29 @@ function Kpi({
   balance?: number[];
 }) {
   return (
-    <div className="kpi">
-      <dt className={MUTED}>{label}</dt>
-      <dd className="text-2xl font-semibold tracking-tight tabular-nums">
-        {value}
+    <div className="flex min-w-0 flex-col gap-2 rounded-3xl border border-line bg-card p-4 shadow-[var(--highlight)] sm:p-5">
+      <dt className={LABEL}>{label}</dt>
+      <dd className="flex min-w-0 items-end justify-between gap-2">
+        <span className="iq-num text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
+          {value}
+        </span>
+        {trace && trace.length > 1 && <Spark trace={trace} />}
       </dd>
-      <dd className="break-words">{note}</dd>
       {balance && (
-        <dd aria-hidden className="splitbar">
+        <dd
+          aria-hidden
+          className="flex h-1.5 gap-0.5 overflow-hidden rounded-full"
+        >
           {balance.map((n, i) => (
-            <span key={i} style={{ flex: n }} />
+            <span
+              key={i}
+              style={{ flex: n }}
+              className={["bg-tail", "bg-neutral", "bg-head"][i]}
+            />
           ))}
         </dd>
       )}
-      {trace && trace.length > 1 && (
-        <dd aria-hidden className="spark">
-          <svg viewBox="0 0 76 34">
-            <polyline
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinejoin="round"
-              points={trace
-                .map((v, i) =>
-                  [
-                    2 + (72 * i) / (trace.length - 1),
-                    17 -
-                      (13 * (2 * v - Math.min(...trace) - Math.max(...trace))) /
-                        (Math.max(...trace) - Math.min(...trace) || 1),
-                  ].join(","),
-                )
-                .join(" ")}
-            />
-          </svg>
-        </dd>
-      )}
+      <dd className={`${MUTED} break-words`}>{note}</dd>
     </div>
   );
 }
@@ -246,13 +269,14 @@ export function Kpis({
   macro: Load<Macro>;
 }) {
   const t = useTranslations("Dashboard");
+  const grid = "grid grid-cols-2 gap-3 md:grid-cols-3";
   if (sectors === "loading" || macro === "loading")
     return (
-      <div className="kpis">
+      <div className={grid}>
         {Array.from({ length: 6 }, (_, i) => (
           <div
             key={i}
-            className="h-28 rounded-xl bg-neutral-200 motion-safe:animate-pulse dark:bg-neutral-800"
+            className="h-32 rounded-3xl border border-line bg-card motion-safe:animate-pulse"
           />
         ))}
         <span role="status" className="sr-only">
@@ -332,7 +356,7 @@ export function Kpis({
       : { label: t("balance"), value: "—", note: na },
   ];
   return (
-    <dl aria-label={t("kpis")} className="kpis">
+    <dl aria-label={t("kpis")} className={grid}>
       {cards.map((c) => (
         <Kpi key={c.label} {...c} />
       ))}
@@ -344,22 +368,21 @@ function Heatmap({ items }: { items: Item[] }) {
   const t = useTranslations("Dashboard");
   return (
     <>
-      <ul className="tiles">
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {items.map((s) => (
-          <li key={s.sector_id}>
+          <li key={s.sector_id} className="min-w-0">
             <Link
               href={`/sectors/${s.sector_id}`}
-              data-band={band(s.total)}
-              className={`tile flex h-full flex-col justify-between gap-2 rounded-lg p-3 transition-transform hover:-translate-y-0.5 hover:shadow-md ${FOCUS} ${tone(s.total)}`}
+              className={`flex h-full min-h-24 flex-col justify-between gap-3 rounded-xl p-3 transition-transform duration-200 ease-out motion-safe:hover:-translate-y-0.5 ${tone(s.total)}`}
             >
               <span className="text-sm leading-snug font-medium break-words">
                 {s.name}
               </span>
-              <span className="flex items-baseline justify-between gap-2">
-                <span className="text-xl font-semibold tabular-nums">
+              <span className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <span className="iq-num text-2xl font-semibold tracking-tight">
                   {s.total.toFixed(0)}
                 </span>
-                <span className="text-xs font-medium tracking-wide">
+                <span className="font-mono text-[11px] tracking-[0.08em] uppercase">
                   {band(s.total)}
                 </span>
               </span>
@@ -368,13 +391,13 @@ function Heatmap({ items }: { items: Item[] }) {
         ))}
       </ul>
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className={MUTED}>{t("legend")}</span>
+        <span className={LABEL}>{t("legend")}</span>
         {SCALE.map(([max, cls], i) => (
-          <span key={max} className={`rounded px-2 py-0.5 ${cls}`}>
+          <span key={max} className={`iq-num rounded-chip px-2 py-0.5 ${cls}`}>
             {i ? SCALE[i - 1][0] : 0}–{Math.min(max, 100)}
           </span>
         ))}
-        <Link href="/methodology#bands" className={`ml-auto ${LINK}`}>
+        <Link href="/methodology#bands" className={`ml-auto text-sm ${LINK}`}>
           {t("howBands")}
         </Link>
       </div>
@@ -387,27 +410,27 @@ function Movers({ hists }: { hists: Hist[] }) {
   const list = movers(hists, 6);
   if (!list.length) return <p className={MUTED}>{t("noMovers")}</p>;
   return (
-    <ol className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800">
+    <ol className="-my-2 flex flex-col divide-y divide-line">
       {list.map((m) => {
         const dir = m.change > 0.05 ? "up" : m.change < -0.05 ? "down" : "flat";
         return (
-          <li key={m.id} className="flex items-center gap-3 py-2.5">
+          <li key={m.id} className="flex items-center gap-3 py-2">
             <Link
               href={`/sectors/${m.id}`}
-              className={`min-w-0 flex-1 break-words text-sm font-medium hover:underline ${FOCUS}`}
+              className="flex min-h-11 min-w-0 flex-1 items-center text-sm font-medium break-words hover:underline"
             >
               {m.name}
             </Link>
-            <span className="text-sm text-neutral-600 tabular-nums dark:text-neutral-400">
+            <span className="iq-num text-sm text-muted">
               {m.total.toFixed(1)}
             </span>
             <span
-              className={`min-w-16 rounded-md px-1 py-0.5 text-right text-sm font-medium tabular-nums ${
+              className={`iq-num min-w-16 rounded-chip px-1.5 py-0.5 text-right font-mono text-xs font-medium ${
                 dir === "up"
-                  ? "bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-200"
+                  ? "bg-tail-soft text-tail"
                   : dir === "down"
-                    ? "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200"
-                    : "bg-neutral-100 dark:bg-neutral-800"
+                    ? "bg-head-soft text-head"
+                    : "bg-neutral-soft text-ink"
               }`}
             >
               <span aria-hidden>
@@ -423,16 +446,9 @@ function Movers({ hists }: { hists: Hist[] }) {
   );
 }
 
-const TOP = [
-  "text-emerald-600 dark:text-emerald-400",
-  "text-sky-700 dark:text-sky-400",
-  "text-violet-700 dark:text-violet-300",
-];
-const BOTTOM = [
-  "text-red-600 dark:text-red-400",
-  "text-orange-600 dark:text-orange-400",
-  "text-fuchsia-800 dark:text-fuchsia-300",
-];
+// Restrained palette: top three solid, bottom three dashed, so lines never differ by colour alone.
+const TOP = ["text-accent", "text-ink", "text-muted"];
+const BOTTOM = ["text-head", "text-ink", "text-muted"];
 
 function Trends({ hists }: { hists: Hist[] }) {
   const t = useTranslations("Dashboard");
@@ -464,13 +480,18 @@ function Trends({ hists }: { hists: Hist[] }) {
   const dates = series.flatMap((s) => s.values.map((v) => v.x)).sort();
   return (
     <>
-      <div className="group-tabs">
+      <div
+        role="group"
+        aria-label={t("trends")}
+        className="flex self-start rounded-full border border-line p-0.5"
+      >
         {(["top", "bottom", "all"] as const).map((k) => (
           <button
             type="button"
             key={k}
             aria-pressed={group === k}
             onClick={() => setGroup(k)}
+            className="min-h-11 rounded-full px-4 text-sm font-medium text-muted transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:text-card"
           >
             {t(k)}
           </button>
@@ -480,8 +501,9 @@ function Trends({ hists }: { hists: Hist[] }) {
         key={group}
         series={series}
         domain={[0, 100]}
-        ticks={[0, 40, 60, 100]}
+        ticks={[0, 25, 50, 75, 100]}
         fmt={(n) => n.toFixed(1)}
+        tickFmt={(n) => n.toFixed(0)}
         label={t("trendsLabel", {
           from: fmtDate(dates[0]),
           to: fmtDate(lastOf(dates)),
@@ -498,34 +520,32 @@ function MacroTile({
   name,
   pts,
   fmt,
-  color,
 }: {
   name: string;
   pts: MacroPoint[] | null | "error";
   fmt: (n: number) => string;
-  color: string;
 }) {
   const t = useTranslations("Dashboard");
   const recent = Array.isArray(pts) ? pts.slice(-24) : [];
   const last = lastOf(recent);
   const prev = recent[recent.length - 2];
   return (
-    <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-neutral-200 p-3 dark:border-neutral-800">
-      <h3 className={MUTED}>{name}</h3>
+    <div className="flex min-w-0 flex-col gap-3 rounded-2xl border border-line p-4">
+      <h3 className={LABEL}>{name}</h3>
       {pts === "error" ? (
-        <p role="alert" className={MUTED}>
+        <p role="alert" className="text-sm text-head">
           {t("error")}
         </p>
       ) : !last ? (
         <p className={MUTED}>{t("noData")}</p>
       ) : (
         <>
-          <p className="flex flex-wrap items-baseline gap-2">
-            <span className="text-2xl font-semibold tabular-nums">
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            <span className="iq-num text-2xl font-semibold tracking-tight">
               {fmt(last.value)}
             </span>
             {prev && (
-              <span className="text-sm tabular-nums">
+              <span className="iq-num text-sm text-muted">
                 {t("vsPrev", {
                   change: signed(last.value - prev.value, 2),
                   date: fmtDate(prev.period),
@@ -537,7 +557,7 @@ function MacroTile({
             series={[
               {
                 name,
-                className: color,
+                className: "text-accent",
                 values: recent.map((p) => ({ x: p.period, y: p.value })),
               },
             ]}
@@ -550,7 +570,7 @@ function MacroTile({
               toDate: fmtDate(last.period),
             })}
           />
-          <p className="text-xs text-neutral-600 dark:text-neutral-400">
+          <p className="font-mono text-[11px] text-muted">
             {t("released", { date: fmtDate(last.release_date) })}
           </p>
         </>
@@ -559,10 +579,19 @@ function MacroTile({
   );
 }
 
+// Ask the session first, so a signed-out visitor never triggers a 401 in the console.
+async function signedIn() {
+  const res = await fetch("/api/auth/session").catch(() => null);
+  if (!res?.ok) return false;
+  const s = (await res.json().catch(() => null)) as { user?: unknown } | null;
+  return Boolean(s?.user);
+}
+
 function Watchlist() {
   const t = useTranslations("Dashboard");
   const c = useTranslations("Common");
   const state = useLoad(async () => {
+    if (!(await signedIn())) return "signedOut" as const;
     const res = await fetch("/api/me/watchlist");
     if (res.status === 401) return "signedOut" as const;
     if (!res.ok) throw new Error(String(res.status));
@@ -598,24 +627,22 @@ function Watchlist() {
         items.length === 0 ? (
           <p className={MUTED}>{t("watchEmpty")}</p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className={MUTED}>
+          <table className="iq-table">
+            <thead>
               <tr>
-                <th scope="col" className="pb-2 font-medium">
-                  {c("stock")}
-                </th>
-                <th scope="col" className="pb-2 text-right font-medium">
+                <th scope="col">{c("stock")}</th>
+                <th scope="col" className="text-right!">
                   {t("lastClose")}
                 </th>
-                <th scope="col" className="pb-2 text-right font-medium">
+                <th scope="col" className="text-right!">
                   {t("change")}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
+            <tbody>
               {items.map((i) => (
                 <tr key={i.ticker}>
-                  <th scope="row" className="py-2 font-medium">
+                  <th scope="row" className="font-medium">
                     <Link
                       href={`/stocks/${encodeURIComponent(i.ticker)}`}
                       className={LINK}
@@ -623,10 +650,10 @@ function Watchlist() {
                       {i.ticker}
                     </Link>
                   </th>
-                  <td className="py-2 text-right tabular-nums">
+                  <td className="iq-num text-right!">
                     {i.last ? i.last.close.toFixed(2) : "—"}
                   </td>
-                  <td className="py-2 text-right tabular-nums">
+                  <td className="iq-num text-right!">
                     {i.last && i.prev
                       ? `${signed(((i.last.close - i.prev.close) / i.prev.close) * 100, 1)}%`
                       : "—"}
@@ -659,12 +686,14 @@ function Events() {
               <li key={`${e.date}-${e.title}`} className="flex gap-3">
                 <span
                   aria-hidden
-                  className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-blue-50 text-blue-900 dark:bg-blue-950 dark:text-blue-100"
+                  className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl border border-line bg-ground"
                 >
-                  <span className="text-lg leading-none font-semibold">
+                  <span className="iq-num text-lg leading-none font-semibold">
                     {day}
                   </span>
-                  <span className="text-xs">{mon}</span>
+                  <span className="font-mono text-[10px] tracking-[0.14em] text-muted uppercase">
+                    {mon}
+                  </span>
                 </span>
                 <div className="min-w-0 text-sm">
                   <p className="font-medium">{e.title}</p>
@@ -706,32 +735,36 @@ function Signals({ ruleVersion }: { ruleVersion: string }) {
     <States state={state} empty={t("noData")}>
       {(d) => (
         <>
-          <div className="flex items-baseline gap-3">
-            <span className="text-3xl font-semibold tabular-nums">
+          <div className="flex flex-col gap-1">
+            <p className="flex items-baseline gap-3">
+              <span className="iq-num text-3xl font-semibold tracking-tight">
+                {d.summary.hit_rate === null
+                  ? "—"
+                  : `${Math.round(d.summary.hit_rate * 100)}%`}
+              </span>
+              <span className={LABEL}>{t("hitRate")}</span>
+            </p>
+            <p className={MUTED}>
               {d.summary.hit_rate === null
-                ? t("pending")
-                : `${Math.round(d.summary.hit_rate * 100)}%`}
-            </span>
-            <span className={MUTED}>{t("hitRate")}</span>
+                ? t("noResults")
+                : t("signalsLogged", {
+                    count: d.summary.count,
+                    done: d.summary.with_outcome ?? 0,
+                  })}
+            </p>
           </div>
-          <p className={MUTED}>
-            {t("signalsLogged", {
-              count: d.summary.count,
-              done: d.summary.with_outcome ?? 0,
-            })}
-          </p>
-          <ul className="flex flex-col divide-y divide-neutral-200 text-sm dark:divide-neutral-800">
+          <ul className="-my-1 flex flex-col divide-y divide-line text-sm">
             {d.items.slice(0, 4).map((i, n) => (
-              <li key={n} className="flex items-center gap-2 py-2">
-                <span className="min-w-0 flex-1 truncate capitalize">
-                  {i.entity.replace(/_/g, " ")}
+              <li key={n} className="flex items-center gap-2 py-2.5">
+                <span className="min-w-0 flex-1 break-words">
+                  {title(i.entity.replace(/_/g, " "))}
                 </span>
                 <span
-                  className={`rounded px-2 py-0.5 text-xs font-medium capitalize ${tone(i.score)}`}
+                  className={`rounded-chip px-2 py-0.5 font-mono text-[11px] tracking-[0.08em] uppercase ${tone(i.score)}`}
                 >
                   {i.signal}
                 </span>
-                <span className="w-10 text-right tabular-nums">
+                <span className="iq-num w-8 text-right">
                   {i.score.toFixed(0)}
                 </span>
               </li>
@@ -760,46 +793,34 @@ export default function Dashboard({
   const macro = useLoad(loadMacro, "macro");
   const sec = ruleVersion ? sectors : null; // null = scores not public yet
   const review = <p className={MUTED}>{c("sectorReview")}</p>;
-  const asOf = typeof sec === "object" && sec ? sec.date : null;
+  const asOf = typeof sec === "object" && sec ? sec.date : latestRelease(macro);
   return (
-    <div className="dashboard">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
-          <p className={MUTED}>
-            {demo ? (
-              <>
-                <strong className="demo">{t("demoTitle")}</strong> {t("demo")}
-              </>
-            ) : (
-              t("subtitle")
-            )}
-          </p>
-        </div>
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-col gap-2">
         {asOf && (
-          <span className="asof">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              aria-hidden
-              stroke="currentColor"
-              fill="none"
-              strokeWidth="1.7"
-            >
-              <path d="M3 5h18v16H3zM3 10h18M8 3v4m8-4v4" />
-            </svg>
-            {t("asOf", { date: fmtDate(asOf) })}
-          </span>
+          <p className="iq-eyebrow">{t("asOf", { date: fmtDate(asOf) })}</p>
+        )}
+        <h1 className="iq-h1">{t("title")}</h1>
+        <p className="text-muted">{t("subtitle")}</p>
+        {demo && (
+          <p
+            role="note"
+            className="mt-2 flex flex-wrap items-center gap-2 self-start rounded-2xl border border-line bg-card px-3 py-2 text-sm"
+          >
+            <span className="iq-chip font-mono tracking-[0.08em] uppercase">
+              {t("demoTitle")}
+            </span>
+            {t("demo")}
+          </p>
         )}
       </header>
       <Kpis sectors={sec === null ? null : sectors} macro={macro} />
-      <div className="panels">
+      <div className="grid grid-flow-row-dense grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Card
           id="d-trends"
           title={t("trends")}
-
-          className="lg:col-span-2"
+          note={t("trendsNote")}
+          className="md:col-span-2"
         >
           {ruleVersion ? (
             <States state={sectors} empty={c("noSectorScores")} rows={6}>
@@ -823,7 +844,7 @@ export default function Dashboard({
           title={t("heatmap")}
           note={t("heatmapNote")}
           action={<ViewAll href="/sectors" />}
-          className="lg:col-span-2"
+          className="md:col-span-2"
         >
           {ruleVersion ? (
             <States state={sectors} empty={c("noSectorScores")} rows={6}>
@@ -837,6 +858,7 @@ export default function Dashboard({
           id="d-signals"
           title={t("signals")}
           action={<ViewAll href="/track-record" />}
+          className="self-start"
         >
           {ruleVersion ? <Signals ruleVersion={ruleVersion} /> : review}
         </Card>
@@ -845,7 +867,7 @@ export default function Dashboard({
           title={t("macro")}
           note={t("macroNote")}
           action={<ViewAll href="/market" />}
-          className="lg:col-span-3"
+          className="md:col-span-2 lg:col-span-3"
         >
           <States state={macro} empty={t("noData")} rows={4}>
             {(m) => (
@@ -854,19 +876,16 @@ export default function Dashboard({
                   name={t("policyRate")}
                   pts={m.policy}
                   fmt={(n) => `${n.toFixed(2)}%`}
-                  color="text-blue-700 dark:text-blue-300"
                 />
                 <MacroTile
                   name={t("cpi")}
                   pts={m.cpi}
                   fmt={(n) => `${n.toFixed(1)}%`}
-                  color="text-amber-700 dark:text-amber-300"
                 />
                 <MacroTile
                   name={t("usdPkr")}
                   pts={m.usd}
                   fmt={(n) => n.toFixed(2)}
-                  color="text-violet-700 dark:text-violet-300"
                 />
               </div>
             )}

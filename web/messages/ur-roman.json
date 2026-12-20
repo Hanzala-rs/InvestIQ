@@ -34,6 +34,18 @@
     "sectorScoresError": "Sector scores load nahin ho sake. Page refresh karein.",
     "sectorReview": "Methodology review ke baad sector scores yahan nazar aayenge."
   },
+  "PageHead": {
+    "markets": "Markets",
+    "research": "Tehqeeq",
+    "tools": "Tools",
+    "account": "Account",
+    "marketIntro": "Maeeshat ke naye a'daad aur sector scores ki tabdeeli, har pipeline run ke baad.",
+    "sectorsIntro": "Har PSX sector ka 0–100 score, maeeshat ke halaat ke mutabiq. Tafseel ke liye tile kholein.",
+    "screenerIntro": "Stocks ko sector aur Shariah ke mutabiq filter karein.",
+    "compareIntro": "Do se chaar stocks saath saath dekhein.",
+    "watchlistIntro": "Aap ke follow kiye hue stocks, shamil karne ki tareekh ke saath.",
+    "profileIntro": "Aap ki tarjeehat aur notification settings."
+  },
   "Home": {
     "tagline": "Pakistan Stock Exchange ke liye economy → sector → stock scores, aur saath mein aasaan wazahat ke kyun.",
     "market": "Market ka jaiza",
@@ -159,7 +171,8 @@
     "apply": "Filters lagayen",
     "loadingStocks": "Stocks load ho rahe hain…",
     "noMatch": "In filters se koi stock match nahin karta.",
-    "caption": "{count} stocks, {date} tak"
+    "caption": "{count} stocks, {date} tak",
+    "stockScoresNote": "Stock ke scores abhi dastiyab nahin."
   },
   "Compare": {
     "title": "Stocks ka muqabla",
@@ -256,7 +269,24 @@
     "data2": "Abhi PSX ki live qeematein nahin hain. Hum licensed feed ka intezar kar rahe hain aur qeematein scrape nahin karte.",
     "data3": "Backtest review mukammal hone tak scores site par chhupe rahenge.",
     "data4": "Waqt Pakistan time mein dikhaya jata hai.",
-    "ruleVersion": "Rule version: {version}. Purane rule versions bina tabdeeli ke rakhe jate hain, taake purane scores hamesha un ke rules tak trace ho sakein."
+    "ruleVersion": "Rule version: {version}. Purane rule versions bina tabdeeli ke rakhe jate hain, taake purane scores hamesha un ke rules tak trace ho sakein.",
+    "pathEyebrow": "Official release se sector score tak",
+    "stageOf": "Marhala {n} / {total}",
+    "exampleLabel": "Misaali qeematein",
+    "exPolicy": "Policy rate",
+    "exSector": "Banks",
+    "bandHeadwind": "headwind",
+    "exLogged": "log ho gaya, rules {version}",
+    "s1Title": "Official release",
+    "s1Body": "SBP ya PBS ek figure release date ke saath jaari karta hai. Score sirf woh data istemal karta hai jo scoring date tak ya us se pehle release hua ho.",
+    "s2Title": "Macro factors",
+    "s2Body": "Policy rate, CPI, USD/PKR, remittances, private credit, FX reserves aur Brent crude, har ek apne pichle 36 mahinon se mawazna.",
+    "s3Title": "Sector ki hassasiyat",
+    "s3Body": "Rules file batati hai ke har factor har sector group ke liye tailwind hai ya headwind, aur kitne weight ke saath. Rules {version}.",
+    "s4Title": "Sector score",
+    "s4Body": "Rules mil kar 0 se 100 tak ka score banate hain: {lo} se kam headwind, neutral, {hi} se tailwind.",
+    "s5Title": "Signal log",
+    "s5Body": "Score, band aur rule version ek append-only log mein jate hain jo kabhi edit nahi hota. Isi se public track record banta hai."
   },
   "Explanation": {
     "title": "Yeh score kyun",
@@ -355,7 +385,7 @@
     "asOf": "Data {date} PKT tak",
     "explore": "Mazeed dekhein",
     "demoTitle": "Demo",
-    "demo": "Masnooi market data",
+    "demo": "Demo data — testing ke liye banaye gaye numbers, asal market data nahi",
     "loading": "Load ho raha hai…",
     "error": "Yeh load nahin ho saka. Dobara koshish ke liye refresh karein.",
     "noData": "Abhi koi data nahin.",
@@ -401,6 +431,7 @@
     "noEvents": "Koi aane wala event nahin.",
     "notConfirmed": "tareekh tasdeeq nahin hui",
     "pending": "Intezar",
+    "noResults": "Abhi koi nateeja nahi",
     "table": "Chart ka data",
     "date": "Tareekh",
     "top": "Pehle 3",

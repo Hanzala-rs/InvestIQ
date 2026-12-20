@@ -17,12 +17,14 @@ export default function LineChart({
   domain,
   ticks,
   fmt = (n) => n.toFixed(1),
+  tickFmt = fmt,
 }: {
   series: Series[];
   label: string; // text summary for screen readers
   domain?: [number, number];
   ticks?: number[];
   fmt?: (n: number) => string;
+  tickFmt?: (n: number) => string; // axis labels, e.g. whole numbers
 }) {
   const [active, setActive] = useState<string | null>(null);
   const [cursor, setCursor] = useState<number | null>(null);
@@ -46,7 +48,7 @@ export default function LineChart({
       <div className="relative flex gap-2">
         <div
           aria-hidden
-          className="relative h-40 w-10 shrink-0 text-right text-xs text-neutral-600 tabular-nums dark:text-neutral-400"
+          className="relative h-36 w-8 shrink-0 text-right font-mono text-[10px] text-muted tabular-nums sm:h-40"
         >
           {marks.map((m) => (
             <span
@@ -54,7 +56,7 @@ export default function LineChart({
               className="absolute right-0 -translate-y-1/2"
               style={{ top: `${y(m)}%` }}
             >
-              {fmt(m)}
+              {tickFmt(m)}
             </span>
           ))}
         </div>
@@ -63,7 +65,7 @@ export default function LineChart({
           aria-label={label}
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
-          className="h-40 min-w-0 flex-1 overflow-visible plot"
+          className="h-36 min-w-0 flex-1 cursor-crosshair overflow-visible sm:h-40"
           onPointerMove={(e) => {
             const b = e.currentTarget.getBoundingClientRect();
             setCursor(
@@ -87,7 +89,7 @@ export default function LineChart({
               x2="100"
               y1={y(m)}
               y2={y(m)}
-              className="stroke-neutral-200 dark:stroke-neutral-800"
+              className="stroke-line"
               vectorEffect="non-scaling-stroke"
             />
           ))}
@@ -98,7 +100,8 @@ export default function LineChart({
               className={s.className}
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.5"
+              strokeWidth="2"
+              style={{ transition: "opacity .2s" }}
               strokeLinejoin="round"
               strokeLinecap="round"
               strokeDasharray={s.dashed ? "6 4" : undefined}
@@ -113,24 +116,26 @@ export default function LineChart({
               x2={x(xs[cursor])}
               y1="0"
               y2="100"
-              stroke="currentColor"
-              opacity=".55"
+              className="stroke-muted"
+              strokeDasharray="3 3"
               vectorEffect="non-scaling-stroke"
             />
           )}
         </svg>
         {cursor !== null && xs[cursor] && (
           <div
-            className="readout"
-            style={cursor < xs.length / 2 ? { right: 0 } : { left: 48 }}
+            className="pointer-events-none absolute top-0 z-10 flex min-w-40 flex-col gap-1 rounded-2xl border border-line bg-card px-3 py-2 text-xs shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)]"
+            style={cursor < xs.length / 2 ? { right: 0 } : { left: 40 }}
           >
-            <strong>{fmtDate(xs[cursor])}</strong>
+            <strong className="font-mono text-[11px] font-medium text-muted">
+              {fmtDate(xs[cursor])}
+            </strong>
             {series.map((s) => {
               const v = s.values.find((p) => p.x === xs[cursor]);
               return (
                 v && (
-                  <div key={s.name}>
-                    {s.name} <b>{fmt(v.y)}</b>
+                  <div key={s.name} className="flex justify-between gap-3">
+                    {s.name} <b className="iq-num">{fmt(v.y)}</b>
                   </div>
                 )
               );
@@ -140,21 +145,21 @@ export default function LineChart({
       </div>
       <div
         aria-hidden
-        className="ml-12 flex justify-between text-xs text-neutral-600 dark:text-neutral-400"
+        className="ml-10 flex justify-between font-mono text-[10px] text-muted"
       >
         <span>{fmtDate(xs[0])}</span>
         <span>{fmtDate(xs[xs.length - 1])}</span>
       </div>
       {series.length > 1 && (
         <figcaption>
-          <ul className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-x-4 gap-y-0.5 text-sm sm:grid-cols-2">
             {series.map((s) => (
               <li key={s.name} className="min-w-0">
                 <button
                   type="button"
                   aria-pressed={active === s.name}
                   onClick={() => setActive(active === s.name ? null : s.name)}
-                  className="legend-button flex w-full min-w-0 items-center gap-2 text-left"
+                  className="flex min-h-11 w-full min-w-0 items-center gap-2 rounded-xl px-2 text-left transition-colors hover:bg-ground aria-pressed:bg-accent-soft"
                 >
                   <svg
                     aria-hidden
@@ -172,7 +177,7 @@ export default function LineChart({
                     />
                   </svg>
                   <span className="break-words">{s.name}</span>
-                  <span className="ml-auto font-medium tabular-nums">
+                  <span className="iq-num ml-auto font-medium">
                     {fmt(s.values[s.values.length - 1].y)}
                   </span>
                 </button>
@@ -181,10 +186,12 @@ export default function LineChart({
           </ul>
         </figcaption>
       )}
-      <details className="chart-values">
-        <summary>{t("table")}</summary>
+      <details className="text-sm">
+        <summary className="inline-flex min-h-11 items-center gap-1 font-medium text-accent">
+          {t("table")}
+        </summary>
         <div className="overflow-auto">
-          <table>
+          <table className="iq-table iq-num text-xs whitespace-nowrap">
             <thead>
               <tr>
                 <th>{t("date")}</th>

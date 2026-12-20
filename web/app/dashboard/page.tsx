@@ -6,8 +6,8 @@ import Dashboard from "./Dashboard";
 export const metadata = { title: "Dashboard · InvestIQ" };
 export default function DashboardPage() {
   return (
-    <main className="workspace">
-      <div className="desk">
+    <main className="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-6 lg:pt-10">
+      <div className="flex items-start gap-6">
         <div className="flex min-w-0 flex-1 flex-col gap-8">
           <Dashboard
             ruleVersion={ruleVersion()}

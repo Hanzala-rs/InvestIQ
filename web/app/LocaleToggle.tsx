@@ -11,7 +11,11 @@ export default function LocaleToggle() {
   const t = useTranslations("Nav");
   const locale = useLocale();
   return (
-    <form action={setLocale} aria-label={t("language")} className="flex gap-1">
+    <form
+      action={setLocale}
+      aria-label={t("language")}
+      className="flex rounded-full border border-line bg-card p-0.5"
+    >
       {LANGS.map(([value, label]) => (
         <button
           key={value}
@@ -19,10 +23,10 @@ export default function LocaleToggle() {
           name="lang"
           value={value}
           aria-pressed={locale === value}
-          className="rounded-md border border-neutral-400 px-3 py-1.5 text-sm font-medium aria-pressed:border-blue-700 aria-pressed:bg-blue-700 aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300"
+          className="min-h-11 min-w-11 rounded-full px-3 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:text-card"
         >
-          <span className="locale-name">{label}</span>
-          <span aria-hidden className="locale-short">
+          <span className="hidden md:inline">{label}</span>
+          <span aria-hidden className="md:hidden">
             {value === "en" ? "EN" : "UR"}
           </span>
         </button>

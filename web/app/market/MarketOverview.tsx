@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { DAY, Section, Table, daysAgo, fmtDate, getJson, todayPkt } from "./ui";
+import { title } from "../text";
 
 type Point = {
   period: string;
@@ -79,8 +80,21 @@ function KeyMacro() {
       ),
     );
   }, []);
-  if (rows === "loading") return <p role="status">{t("loadingMacro")}</p>;
-  if (rows === "error") return <p role="alert">{t("macroError")}</p>;
+  if (rows === "loading")
+    return (
+      <p role="status" className="text-sm text-muted">
+        {t("loadingMacro")}
+      </p>
+    );
+  if (rows === "error")
+    return (
+      <p
+        role="alert"
+        className="rounded-xl bg-head-soft px-4 py-3 text-sm text-head"
+      >
+        {t("macroError")}
+      </p>
+    );
   return (
     <Table
       caption={t("macroCaption", { date: fmtDate(todayPkt()) })}
@@ -138,7 +152,7 @@ function SectorMoves({ ruleVersion }: { ruleVersion: string }) {
             : "nomatch";
       if (prev !== "ok") {
         const byName = items
-          .map((s) => ({ name: s.name, total: s.total, change: null }))
+          .map((s) => ({ name: title(s.name), total: s.total, change: null }))
           .sort((a, b) => a.name.localeCompare(b.name));
         return setState({ date: latest.date, moves: byName, prev });
       }
@@ -146,7 +160,7 @@ function SectorMoves({ ruleVersion }: { ruleVersion: string }) {
         .map((s) => {
           const p = before.get(s.sector_id);
           return {
-            name: s.name,
+            name: title(s.name),
             total: s.total,
             change: p === undefined ? null : s.total - p,
           };
@@ -161,9 +175,22 @@ function SectorMoves({ ruleVersion }: { ruleVersion: string }) {
     })().catch(() => setState("error"));
   }, [ruleVersion]);
   if (state === "loading")
-    return <p role="status">{c("loadingSectorScores")}</p>;
-  if (state === "none") return <p>{c("noSectorScores")}</p>;
-  if (state === "error") return <p role="alert">{c("sectorScoresError")}</p>;
+    return (
+      <p role="status" className="text-sm text-muted">
+        {c("loadingSectorScores")}
+      </p>
+    );
+  if (state === "none")
+    return <p className="text-muted">{c("noSectorScores")}</p>;
+  if (state === "error")
+    return (
+      <p
+        role="alert"
+        className="rounded-xl bg-head-soft px-4 py-3 text-sm text-head"
+      >
+        {c("sectorScoresError")}
+      </p>
+    );
   const asOf =
     t("asOf", { date: fmtDate(state.date) }) +
     (daysAgo(state.date) > 3 ? c("stale") : "");
@@ -175,7 +202,12 @@ function SectorMoves({ ruleVersion }: { ruleVersion: string }) {
         ) : state.prev === "nomatch" ? (
           <p>{t("noMatch")}</p>
         ) : (
-          <p role="alert">{t("prevError")}</p>
+          <p
+            role="alert"
+            className="rounded-xl bg-head-soft px-4 py-3 text-sm text-head"
+          >
+            {t("prevError")}
+          </p>
         )}
         <Table
           caption={t("scoresCaption", { asOf })}
@@ -205,10 +237,10 @@ export default function MarketOverview({
   const t = useTranslations("Market");
   const c = useTranslations("Common");
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <Section id="kse100" title="KSE-100">
         {/* shortcut: no index feed yet (no scraping), wire it when the licensed PSX feed lands (P2.5). */}
-        <p>{t("kse100Pending")}</p>
+        <p className="text-muted">{t("kse100Pending")}</p>
       </Section>
       <Section id="macro" title={t("keyMacro")}>
         <KeyMacro />
@@ -217,7 +249,7 @@ export default function MarketOverview({
         {ruleVersion ? (
           <SectorMoves ruleVersion={ruleVersion} />
         ) : (
-          <p>{c("sectorReview")}</p>
+          <p className="text-muted">{c("sectorReview")}</p>
         )}
       </Section>
     </div>

@@ -31,7 +31,10 @@ export default function NotificationsForm() {
   useEffect(() => {
     fetch("/api/me/notifications")
       .then(async (res) =>
-        res.ok ? setPrefs((await res.json()) as Prefs) : setFailed(true),
+        res.ok
+          ? setPrefs((await res.json()) as Prefs)
+          : // Signed out: ProfileForm already shows the sign-in message.
+            setFailed(res.status !== 401),
       )
       .catch(() => setFailed(true));
   }, []);
@@ -77,22 +80,30 @@ export default function NotificationsForm() {
     }
   }
 
-  if (failed) return <p role="alert">{t("error")}</p>;
+  if (failed)
+    return (
+      <p
+        role="alert"
+        className="rounded-xl bg-head-soft px-4 py-3 text-sm text-head"
+      >
+        {t("error")}
+      </p>
+    );
   if (!prefs) return null; // ProfileForm already shows loading / sign-in states
 
   return (
     <form
       onSubmit={onSubmit}
       aria-labelledby="notif-title"
-      className="flex flex-col gap-4 border-t border-neutral-200 pt-6 dark:border-neutral-800"
+      className="iq-card flex flex-col gap-4"
     >
-      <h2 id="notif-title" className="text-xl font-semibold">
+      <h2 id="notif-title" className="text-lg font-semibold">
         {t("title")}
       </h2>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-lg font-semibold">{t("channels")}</legend>
+        <legend className="mb-2 font-semibold">{t("channels")}</legend>
         {CHANNELS.map((c) => (
-          <label key={c} className="flex items-center gap-2">
+          <label key={c} className="flex min-h-11 items-center gap-2">
             <input
               type="checkbox"
               checked={prefs[c]}
@@ -100,12 +111,12 @@ export default function NotificationsForm() {
                 setStatus("");
                 setPrefs({ ...prefs, [c]: e.target.checked });
               }}
-              className={`h-5 w-5 accent-blue-700 ${focus}`}
+              className={`h-5 w-5 accent-[var(--accent)] ${focus}`}
             />
             {t(c)}
           </label>
         ))}
-        <label className="flex items-center gap-2">
+        <label className="flex min-h-11 items-center gap-2">
           <input
             type="checkbox"
             checked={prefs.alerts_for === "watchlist"}
@@ -116,23 +127,16 @@ export default function NotificationsForm() {
                 alerts_for: e.target.checked ? "watchlist" : "off",
               });
             }}
-            className={`h-5 w-5 accent-blue-700 ${focus}`}
+            className={`h-5 w-5 accent-[var(--accent)] ${focus}`}
           />
           {t("watchlistAlerts")}
         </label>
       </fieldset>
       <div className="flex flex-wrap items-center gap-4">
-        <button
-          type="submit"
-          className={`rounded-md bg-blue-700 px-5 py-2.5 font-medium text-white hover:bg-blue-800 ${focus}`}
-        >
+        <button type="submit" className="iq-btn iq-btn-primary">
           {t("save")}
         </button>
-        <button
-          type="button"
-          onClick={enablePush}
-          className={`rounded-md border border-blue-700 px-5 py-2.5 font-medium text-blue-800 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-neutral-900 ${focus}`}
-        >
+        <button type="button" onClick={enablePush} className="iq-btn">
           {t("enablePush")}
         </button>
       </div>

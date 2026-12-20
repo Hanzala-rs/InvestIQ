@@ -3,15 +3,16 @@ import type { Metadata } from "next";
 import Disclaimer from "../Disclaimer";
 import { ruleVersion } from "../sectors/bands";
 import Simulator from "./Simulator";
+import { PageHeader } from "../market/ui";
 
 export const metadata: Metadata = { title: "Rate simulator" };
 
 export default function SimulatePage() {
   const t = useTranslations("Simulator");
+  const p = useTranslations("PageHead");
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
-      <p>{t("intro")}</p>
+    <main className="iq-page flex flex-1 flex-col gap-6">
+      <PageHeader eyebrow={p("tools")} title={t("title")} intro={t("intro")} />
       <Simulator ruleVersion={ruleVersion()} />
       <Disclaimer />
     </main>

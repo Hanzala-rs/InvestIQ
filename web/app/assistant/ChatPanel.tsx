@@ -21,8 +21,6 @@ type Msg = {
 };
 
 const KEY = "iq-chat";
-const FOCUS =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300";
 const STARTERS = ["s1", "s2", "s3"] as const;
 
 function load(): Msg[] {
@@ -36,8 +34,10 @@ function load(): Msg[] {
 function Sources({ items }: { items: Citation[] }) {
   const t = useTranslations("Assistant");
   return (
-    <div className="mt-2 border-t border-neutral-200 pt-2 text-xs dark:border-neutral-700">
-      <p className="font-semibold">{t("sources")}</p>
+    <div className="mt-3 border-t border-line pt-2 text-xs">
+      <p className="font-mono text-[10px] tracking-[0.14em] text-muted uppercase">
+        {t("sources")}
+      </p>
       <ol className="mt-1 flex flex-col gap-0.5">
         {items.map((c) => (
           <li key={c.n}>
@@ -145,31 +145,15 @@ export default function ChatPanel({
   return (
     <section
       aria-labelledby="assistant-title"
-      className={`chat flex min-h-0 flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white text-neutral-900 shadow-lg dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 ${className}`}
+      className={`flex min-h-0 flex-col overflow-hidden rounded-card border border-line bg-card text-ink shadow-[var(--highlight)] [overflow-wrap:anywhere] ${className}`}
     >
-      <header className="flex items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3 dark:border-neutral-700">
-        <svg
-          aria-hidden
-          viewBox="0 0 36 36"
-          width="36"
-          height="36"
-          className="shrink-0"
-        >
-          <rect width="36" height="36" rx="11" fill="#006f63" />
-          <path
-            fill="white"
-            d="M16 7Q17 18 27 19Q17 20 16 30Q15 20 5 19Q15 18 16 7"
-          />
-          <path
-            fill="#94f7cf"
-            d="M26 4Q26 10 32 10Q26 11 26 16Q25 11 20 10Q25 10 26 4"
-          />
-        </svg>
+      <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+        <span aria-hidden className="size-2 shrink-0 rounded-full bg-accent" />
         <div className="flex-1">
-          <h2 id="assistant-title" className="font-semibold">
+          <h2 id="assistant-title" className="font-semibold tracking-tight">
             {t("title")}
           </h2>
-          <p className="text-xs text-neutral-600 dark:text-neutral-400">
+          <p className="font-mono text-[11px] tracking-[0.08em] text-muted uppercase">
             {t("subtitle")}
           </p>
         </div>
@@ -182,7 +166,7 @@ export default function ChatPanel({
                 save([]);
                 setState("idle");
               }}
-              className={`rounded-md px-2 py-1 text-sm whitespace-nowrap text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800 ${FOCUS}`}
+              className="min-h-11 rounded-full px-3 text-sm whitespace-nowrap text-muted transition-colors hover:bg-ground hover:text-ink"
             >
               {t("clear")}
             </button>
@@ -192,7 +176,7 @@ export default function ChatPanel({
               type="button"
               onClick={onClose}
               aria-label={t("close")}
-              className={`rounded-md p-1.5 text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800 ${FOCUS}`}
+              className="grid size-11 place-items-center rounded-full text-muted transition-colors hover:bg-ground hover:text-ink"
             >
               <svg aria-hidden viewBox="0 0 20 20" className="size-5">
                 <path
@@ -211,14 +195,14 @@ export default function ChatPanel({
         role="log"
         aria-live="polite"
         aria-label={t("title")}
-        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4"
+        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-5 py-5"
       >
         {msgs.length === 0 && (
-          <div className="starters flex flex-col gap-2">
-            <p className="text-sm text-neutral-700 dark:text-neutral-300">
+          <div className="my-auto flex flex-col gap-2">
+            <p className="text-xl font-semibold tracking-[-0.02em] text-balance">
               {t("intro")}
             </p>
-            <p className="mt-1 text-xs font-semibold text-neutral-600 dark:text-neutral-400">
+            <p className="mt-3 font-mono text-[11px] tracking-[0.14em] text-muted uppercase">
               {t("try")}
             </p>
             {STARTERS.map((k) => (
@@ -226,7 +210,7 @@ export default function ChatPanel({
                 key={k}
                 type="button"
                 onClick={() => void send(t(k))}
-                className={`rounded-lg border border-neutral-300 px-3 py-2 text-left text-sm hover:border-blue-700 hover:bg-blue-50 dark:border-neutral-600 dark:hover:border-blue-300 dark:hover:bg-neutral-800 ${FOCUS}`}
+                className="min-h-11 rounded-2xl border border-line px-4 py-2.5 text-left text-sm transition-colors hover:border-accent hover:bg-accent-soft"
               >
                 {t(k)}
               </button>
@@ -237,7 +221,7 @@ export default function ChatPanel({
           m.role === "user" ? (
             <p
               key={i}
-              className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-blue-700 px-3.5 py-2 text-sm whitespace-pre-line text-white"
+              className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-ink px-4 py-2.5 text-sm whitespace-pre-line text-card motion-safe:animate-in"
             >
               <span className="sr-only">{t("you")}: </span>
               {m.content}
@@ -245,7 +229,7 @@ export default function ChatPanel({
           ) : (
             <div
               key={i}
-              className="max-w-[92%] self-start rounded-2xl rounded-bl-sm bg-neutral-100 px-3.5 py-2.5 text-sm dark:bg-neutral-800"
+              className="max-w-[92%] self-start rounded-2xl rounded-bl-md border border-line bg-ground px-4 py-3 text-sm leading-relaxed motion-safe:animate-in"
             >
               <p className="whitespace-pre-line">
                 <span className="sr-only">{t("title")}: </span>
@@ -260,7 +244,7 @@ export default function ChatPanel({
         {state === "loading" && (
           <div
             role="status"
-            className="flex items-center gap-1 self-start rounded-2xl rounded-bl-sm bg-neutral-100 px-4 py-3 dark:bg-neutral-800"
+            className="flex items-center gap-1 self-start rounded-2xl rounded-bl-md border border-line bg-ground px-4 py-3"
           >
             <span className="sr-only">{t("thinking")}</span>
             {[0, 150, 300].map((d) => (
@@ -268,16 +252,13 @@ export default function ChatPanel({
                 key={d}
                 aria-hidden
                 style={{ animationDelay: `${d}ms` }}
-                className="size-1.5 animate-bounce rounded-full bg-neutral-500 motion-reduce:animate-none dark:bg-neutral-400"
+                className="size-1.5 animate-bounce rounded-full bg-muted motion-reduce:animate-none"
               />
             ))}
           </div>
         )}
         {state === "error" && (
-          <p
-            role="alert"
-            className="text-sm font-medium text-red-800 dark:text-red-300"
-          >
+          <p role="alert" className="text-sm font-medium text-head">
             {t("error")}
           </p>
         )}
@@ -286,12 +267,12 @@ export default function ChatPanel({
 
       <form
         onSubmit={onSubmit}
-        className="flex flex-col gap-2 border-t border-neutral-200 px-4 py-3 dark:border-neutral-700"
+        className="flex flex-col gap-2 border-t border-line px-4 py-3"
       >
         <label htmlFor="assistant-input" className="sr-only">
           {t("label")}
         </label>
-        <div className="flex items-end gap-2">
+        <div className="flex items-end gap-2 rounded-3xl border border-line bg-ground p-1.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
           <textarea
             id="assistant-input"
             ref={inputRef}
@@ -302,12 +283,12 @@ export default function ChatPanel({
             rows={1}
             placeholder={t("placeholder")}
             aria-describedby="assistant-hint"
-            className={`min-w-0 min-h-11 flex-1 resize-none rounded-lg border border-neutral-400 bg-transparent px-3 py-2 text-sm dark:border-neutral-600 ${FOCUS}`}
+            className="max-h-28 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-3 py-3 text-base leading-5 [field-sizing:content] focus-visible:outline-none sm:text-sm"
           />
           <button
             type="submit"
             disabled={state === "loading" || !text.trim()}
-            className={`min-h-11 rounded-lg bg-blue-700 px-4 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50 ${FOCUS}`}
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-card transition-colors hover:bg-ink disabled:opacity-40"
           >
             <span className="sr-only">{t("send")}</span>
             <svg
@@ -326,7 +307,7 @@ export default function ChatPanel({
         <p id="assistant-hint" className="sr-only">
           {t("hint")}
         </p>
-        <div className="text-xs [&_p]:text-xs">{!docked && <Disclaimer />}</div>
+        <div className="px-1 [&_p]:text-xs">{!docked && <Disclaimer />}</div>
       </form>
     </section>
   );

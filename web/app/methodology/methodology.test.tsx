@@ -13,6 +13,18 @@ test("methodology has the linked sections and v1 band numbers", () => {
   expect(bands).toContain("60 or above");
 });
 
+test("the release-to-score path lists its five stages as text", () => {
+  const { container } = render(<Methodology />);
+  const stages = container.querySelector("ol")!.textContent;
+  for (const s of [
+    "Official release",
+    "Macro factors",
+    "Sector score",
+    "Signal logged",
+  ])
+    expect(stages).toContain(s);
+});
+
 test("methodology avoids banned wording outside the disclaimer", () => {
   const { container } = render(<Methodology />);
   const text = container.textContent!.replace(DISCLAIMER, "");

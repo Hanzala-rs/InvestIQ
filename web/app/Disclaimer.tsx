@@ -6,7 +6,7 @@ import { LINK } from "./sectors/bands";
 export default function Disclaimer() {
   const t = useTranslations("Disclaimer");
   return (
-    <p className="text-sm text-neutral-600 dark:text-neutral-400">
+    <p className="text-sm leading-relaxed text-muted">
       <span>{t("text")}</span>{" "}
       {t("local") && (
         // TODO(Hanzala): confirm Roman Urdu disclaimer wording

@@ -30,7 +30,7 @@ export function ScoreBadge({ latest }: { latest: Point }) {
   const c = useTranslations("Common");
   return (
     <p
-      className={`self-start rounded-md px-3 py-2 ${BAND_CLASS[band(latest.total)]}`}
+      className={`iq-chip self-start font-medium ${BAND_CLASS[band(latest.total)]}`}
     >
       {t("badge", {
         score: latest.total.toFixed(1),

@@ -56,13 +56,20 @@ export default function LivePrice({ ticker }: { ticker: string }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       {state === "connecting" ? (
-        <p role="status">{t("connecting")}</p>
+        <p role="status" className="text-sm text-muted">
+          {t("connecting")}
+        </p>
       ) : state === "unavailable" ? (
         <>
-          <p role="alert">{t("unavailable")}</p>
+          <p
+            role="alert"
+            className="rounded-xl bg-head-soft px-4 py-3 text-sm text-head"
+          >
+            {t("unavailable")}
+          </p>
           <button
             type="button"
-            className="rounded border border-neutral-400 px-3 py-1 hover:bg-neutral-100 focus-visible:outline-2 dark:hover:bg-neutral-800"
+            className="iq-btn"
             onClick={() => {
               setState("connecting");
               setAttempt((n) => n + 1);
@@ -73,16 +80,14 @@ export default function LivePrice({ ticker }: { ticker: string }) {
         </>
       ) : (
         <>
-          <p className="text-lg font-semibold tabular-nums">
+          <p className="iq-num text-2xl font-semibold tracking-tight">
             {t("price", {
               price: state.price.toFixed(2),
               time: timePkt(state.ts),
             })}
           </p>
           {state.source === "mock" && (
-            <span className="rounded bg-amber-100 px-2 py-0.5 text-sm font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-100">
-              {t("mockFeed")}
-            </span>
+            <span className="iq-chip">{t("mockFeed")}</span>
           )}
         </>
       )}

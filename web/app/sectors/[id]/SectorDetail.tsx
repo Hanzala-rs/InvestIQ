@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Section, Table, fmtDate, getJson } from "../../market/ui";
+import { PageHeader, Section, Table, fmtDate, getJson } from "../../market/ui";
 import { LINK } from "../bands";
 import Explanation from "../Explanation";
 import {
@@ -14,6 +14,7 @@ import {
   type Driver,
   type Point,
 } from "../scores";
+import { title } from "../../text";
 
 type Sector = { id: number; name: string };
 type State =
@@ -56,31 +57,43 @@ function Detail({ id, ruleVersion }: { id: string; ruleVersion: string }) {
         const points = (history ?? []).filter(
           (p) => p.rule_version === ruleVersion,
         );
-        setState({ name: sector.name, points });
+        setState({ name: title(sector.name), points });
       })
       .catch(() => setState("error"));
   }, [id, ruleVersion]);
   if (state === "loading")
-    return <p role="status">{c("loadingSectorScores")}</p>;
-  if (state === "error") return <p role="alert">{c("sectorScoresError")}</p>;
+    return (
+      <p role="status" className="text-sm text-muted">
+        {c("loadingSectorScores")}
+      </p>
+    );
+  if (state === "error")
+    return (
+      <p
+        role="alert"
+        className="rounded-xl bg-head-soft px-4 py-3 text-sm text-head"
+      >
+        {c("sectorScoresError")}
+      </p>
+    );
   if (state === "notfound")
     return (
-      <>
-        <h1 className="text-3xl font-bold tracking-tight">{t("notFound")}</h1>
+      <PageHeader eyebrow={t("title")} title={t("notFound")}>
         <BackLink />
-      </>
+      </PageHeader>
     );
   const [latest] = state.points;
   const macro = latest?.components.macro?.components ?? {};
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight">{state.name}</h1>
-      <BackLink />
+      <PageHeader eyebrow={t("title")} title={state.name}>
+        <BackLink />
+        {latest && <ScoreBadge latest={latest} />}
+      </PageHeader>
       {!latest ? (
-        <p>{c("noSectorScores")}</p>
+        <p className="iq-card text-muted">{c("noSectorScores")}</p>
       ) : (
         <>
-          <ScoreBadge latest={latest} />
           <Section id="breakdown" title={c("scoreBreakdown")}>
             <FactorTable latest={latest} />
             <Explanation kind="sector" subject={id} ruleVersion={ruleVersion} />
@@ -104,7 +117,7 @@ function Detail({ id, ruleVersion }: { id: string; ruleVersion: string }) {
                 mobileHidden={3}
               />
             ) : (
-              <p>{t("noDrivers")}</p>
+              <p className="text-muted">{t("noDrivers")}</p>
             )}
           </Section>
           {/* shortcut: table only, no chart; add a line chart when charting lands. */}
@@ -120,7 +133,7 @@ function Detail({ id, ruleVersion }: { id: string; ruleVersion: string }) {
 function BackLink() {
   const t = useTranslations("Sectors");
   return (
-    <p>
+    <p className="text-sm">
       <Link href="/sectors" className={LINK}>
         {t("back")}
       </Link>
@@ -135,12 +148,13 @@ export default function SectorDetail({
   id: string;
   ruleVersion?: string;
 }) {
+  const t = useTranslations("Sectors");
   const c = useTranslations("Common");
   if (ruleVersion) return <Detail id={id} ruleVersion={ruleVersion} />;
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight">{c("sector")}</h1>
-      <p>{c("sectorReview")}</p>
+      <PageHeader eyebrow={t("title")} title={c("sector")} />
+      <p className="iq-card text-muted">{c("sectorReview")}</p>
     </>
   );
 }
