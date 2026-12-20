@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type Profile = {
   risk_level: "low" | "medium" | "high";
@@ -22,7 +22,19 @@ const HORIZON = [
 ] as const;
 
 const focus =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300";
+const EXPIRED = "Your session has ended. Please sign in again.";
+
+function SignInLink() {
+  return (
+    <Link
+      href="/signin"
+      className={`font-medium text-blue-800 underline dark:text-blue-300 ${focus}`}
+    >
+      Sign in
+    </Link>
+  );
+}
 
 export default function ProfileForm() {
   const [state, setState] = useState<
@@ -32,6 +44,14 @@ export default function ProfileForm() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
+  // Bumped on every edit and save; a save response only counts if nothing changed since it was sent.
+  const version = useRef(0);
+
+  function edit(next: Profile) {
+    version.current++;
+    setStatus("");
+    setProfile(next);
+  }
 
   useEffect(() => {
     fetch("/api/me")
@@ -49,33 +69,30 @@ export default function ProfileForm() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!profile) return;
+    const sent = ++version.current;
     setSaving(true);
     setStatus("");
+    let msg = "Couldn't save. Try again.";
     try {
       const res = await fetch("/api/me/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(profile),
       });
-      setStatus(res.ok ? "Saved." : "Couldn't save. Try again.");
+      if (res.ok) msg = "Saved.";
+      else if (res.status === 401) msg = EXPIRED;
     } catch {
-      setStatus("Couldn't save. Try again.");
-    } finally {
-      setSaving(false);
+      // network error: keep the retry message
     }
+    setSaving(false);
+    if (sent === version.current) setStatus(msg);
   }
 
   if (state === "loading") return <p role="status">Loading your profile…</p>;
   if (state === "signedOut")
     return (
       <p>
-        Please sign in to see your profile.{" "}
-        <Link
-          href="/signin"
-          className={`font-medium text-blue-800 underline ${focus}`}
-        >
-          Sign in
-        </Link>
+        Please sign in to see your profile. <SignInLink />
       </p>
     );
   if (state === "error" || !profile)
@@ -102,7 +119,7 @@ export default function ProfileForm() {
                 name="risk_level"
                 value={o.value}
                 checked={profile.risk_level === o.value}
-                onChange={() => setProfile({ ...profile, risk_level: o.value })}
+                onChange={() => edit({ ...profile, risk_level: o.value })}
                 className={`${radio} ${focus}`}
               />
               {o.label}
@@ -121,7 +138,7 @@ export default function ProfileForm() {
                 name="horizon"
                 value={o.value}
                 checked={profile.horizon === o.value}
-                onChange={() => setProfile({ ...profile, horizon: o.value })}
+                onChange={() => edit({ ...profile, horizon: o.value })}
                 className={`${radio} ${focus}`}
               />
               {o.label}
@@ -137,9 +154,7 @@ export default function ProfileForm() {
         <input
           type="checkbox"
           checked={profile.shariah_only}
-          onChange={(e) =>
-            setProfile({ ...profile, shariah_only: e.target.checked })
-          }
+          onChange={(e) => edit({ ...profile, shariah_only: e.target.checked })}
           className={`h-5 w-5 accent-blue-700 ${focus}`}
         />
         Show Shariah-compliant stocks only
@@ -155,6 +170,12 @@ export default function ProfileForm() {
         </button>
         <p aria-live="polite" className="text-sm font-medium">
           {status}
+          {status === EXPIRED && (
+            <>
+              {" "}
+              <SignInLink />
+            </>
+          )}
         </p>
       </div>
     </form>

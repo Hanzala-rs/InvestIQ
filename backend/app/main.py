@@ -1,9 +1,10 @@
 from fastapi import FastAPI
 
-from app.api import me, sectors, stocks
+from app.api import compare, me, sectors, stocks
 
 app = FastAPI(title="InvestIQ API")
 app.include_router(sectors.router)
+app.include_router(compare.router)
 app.include_router(stocks.router)
 app.include_router(me.router)
 

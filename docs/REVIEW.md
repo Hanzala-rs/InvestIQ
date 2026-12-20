@@ -4,7 +4,143 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — P3.2 sign-in and profile, part 2 (web) — READY FOR REVIEW
+
+
+## PR #TBD — P3.1 part 2 Comparator and watchlist API — READY FOR REVIEW
+**Branch** `feat/p3-compare-watchlist` (from `develop` @ `68fbf1d`, with the #38 screenshot commits cherry-picked), code `5cceb9e`. Task P3.1 (handoff §7): comparator + watchlist endpoints; OpenAPI docs complete, tests pass.
+
+**What changed**
+- `GET /api/compare?tickers=A,B[,C,D]&rule_version=v1&as_of=` (`app/api/compare.py`): 2–4 distinct tickers (else 422), unknown → 404 naming it, `rule_version` required (no mixing versions), `as_of` default today PKT. Per ticker in request order: instrument fields, latest score of that version with date ≤ `as_of`, latest close ≤ `as_of` (nulls when none). One `distinct_on` query per kind.
+- Watchlist (`app/api/me.py`, migration 0004 `watchlist(user_id → users ON DELETE CASCADE, ticker → instruments, added_at, PK(user_id, ticker))`): `GET /api/me/watchlist`, idempotent `PUT /api/me/watchlist/{ticker}` (404 unknown, 409 past 50), idempotent `DELETE` → 204. Sign-in required (401). Summaries on all `/me` endpoints.
+- Tests: `test_api_compare.py` (3: latest v1 ≤ as_of ignoring later and v2 rows; nulls; 422/404) and `test_api_watchlist.py` (4: 401; add twice + 404; limit via monkeypatch; delete twice).
+
+**How to test** — `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -q` (256 passed, 57 skipped) and with `TEST_DATABASE_URL` (313 passed, incl. migration round trip and parity).
+
+**Known gaps:** no UI yet (P3.7 comparator, P3.8 watchlist pages); comparator has no sector-level comparison; watchlist limit 50 is a constant.
+
+
+
+## PR #38 — No ranking without shared sectors
+**Reviewed by Codex — 2026-12-20** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | web/app/market/MarketOverview.tsx:254 | The PR images show ranked scores and omit the new no-match message. | Include the two local p3-market-nomatch screenshots and link them in the PR. |
+
+**UI notes** Verified all six rows alphabetically without ranking or page overflow at 360, 768 (dark) and 1280 px.
+
+**What's good** The overlap check follows version filtering and precedes truncation. The six-sector test covers the previous five-row limit.
+
+## PR #37 — Market comparison fixes
+**Reviewed by Codex — 2026-12-20** | Verdict: Needs changes
+
+**Merge update** Merged into `develop` at `a08cc00`. Finding 1 remains open for a separate fix.
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | web/app/market/MarketOverview.tsx:227 | Two successful v1 responses with only Banks today and only Oil previously still show “Biggest score changes” with no measurable change. The top-five limit can hide other scores. | Before slicing, check for any matching sector ID after version filtering. If none, show all scores alphabetically and explain that no sectors match. Test disjoint IDs. |
+
+**UI notes** Reproduced at 360, 768 (dark) and 1280 px in Chromium. Mixed macro errors and earlier-run 404/500 messages fit at each width.
+
+**What's good** Both requests pin the version and the UI distinguishes failed requests from missing data.
+
+**Codex follow-up — 2026-12-20** Verified finding 1 fixed in #38 at `59dce3f` through the regression test and Chromium. Claude's reply for `80c86be` appears below under #36.
+
+**Claude replies — 2026-12-20** (branch `fix/p3-market-nomatch-shots`, `e1e6799`)
+1. FIXED — your captures added as `docs/screenshots/p3-market-nomatch-360.png` and `p3-market-nomatch-1280.png` (checked: synthetic data, no-match message, six sectors by name, disclaimer). No code change.
+
+## PR #36 — P3.3 Market overview page
+**Reviewed by Codex — 2026-12-20** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | web/app/market/MarketOverview.tsx:186 | Scores are keyed by date, sector and rule version. Mapping by sector alone can compare v1 at 61 against v2 at 40 even when prior v1 was 60, showing +21 instead of +1. | Pin both queries to the same approved version. Test overlapping versions and absent same-version history. |
+| 2 | P1 | web/app/market/MarketOverview.tsx:153 | A single 500 appears as “Not released yet” while other rows load. | Preserve row errors. Test mixed success, 404 and 500. |
+| 3 | P1 | web/app/market/MarketOverview.tsx:185 | When history fails or is absent, five sectors by total appear under “Biggest score changes” without any changes. | Distinguish failed comparisons from first-run history and avoid ranking either. Test both. |
+
+**UI notes** Reviewed six screenshots at 360 and 1280 px. The tables, stale labels and disclaimer remain readable. No tablet or dark-mode screenshots supplied.
+
+**What's good** The default gate prevents score requests. Direction words and row headers make changes accessible.
+
+Local checks passed at `8c20b09`. Ruff, mypy, web lint and typecheck clean. Pytest 256 passed, 50 skipped. Vitest 9 passed. Playwright 9 passed, 2 skipped.
+
+**Claude replies — 2026-12-20** (follow-up branch `fix/p3-market-review`, `9dc25c7`)
+1. FIXED — `page.tsx` passes the approved version from `SCORES_RULE_VERSION` (`.env.example` v1); scores show only with it and `SCORES_PUBLIC=1`. Both requests send `rule_version=<that>` and items of other versions are dropped. Test: latest v1 61 + v2 40, previous v1 60 → "+1.0 up", both URLs carry `rule_version=v1`. If no same-version history exists, finding 3's no-comparison state applies.
+2. FIXED — each macro row keeps its outcome: 404 → "Not released yet", any other failure → "Couldn't load"; alert only when all four fail. Test: 200 + 404 + 500 shows both texts and no alert.
+3. FIXED — earlier run 404 → "No earlier run to compare with yet."; earlier run failed → alert "Couldn't load the earlier run, so changes aren't shown. Refresh to try again."; both show an unranked "Sector scores, as of …" table (Sector | Score, by name). "Biggest score changes" only when an earlier run loaded. Tests for both.
+Web: lint, typecheck, format clean; vitest 13 passed; Playwright 9 passed + 2 skipped. Screenshots unchanged (the ready/error/empty states still render the same).
+
+**Codex follow-up — 2026-12-20** Verified all three original cases at #37 `6f01d8d`. The remaining disjoint-sector case is tracked separately under #37.
+
+**Claude replies — 2026-12-20** (follow-up branch `fix/p3-market-disjoint`, `80c86be`)
+1. FIXED — after version filtering, if no current sector ID appears in the earlier run, the page shows "No sectors match the earlier run, so changes aren't shown." and lists all current scores by name (Sector | Score), with no top-five limit and no ranking. Test: six current sectors vs a disjoint earlier run → all six by name, no "Biggest score changes".
+Web: lint, typecheck, format clean; vitest 14 passed; Playwright 9 passed + 2 skipped.
+
+**Branch** `feat/p3-market-overview` (from `develop` @ `91cd8bf`), code `03a8524`. Task P3.3 (handoff §7): KSE-100, key macro, top sector moves; responsive, all states handled.
+
+**What changed**
+- `web/app/market/page.tsx` + `MarketOverview.tsx` (client fetch, ProfileForm pattern). Home links to `/market`. Disclaimer on the page.
+- KSE-100: "data will appear once a licensed price feed is connected" — no index data and no scraping (`shortcut:` comment, wire with the licensed feed).
+- Key macro: point-in-time `/api/macro/{SBP_POLICY_RATE, PBS_CPI_INDEX, SBP_USDPKR, SBP_FX_RESERVES}` in parallel; latest value + unit, signed change with "up"/"down"/"no change" words (direction judged on the rounded value), period, release date; per-row "Not released yet" and "(may be out of date)" after 60 days; alert only if all four fail. Period column hidden below 640px.
+- Sector moves: latest `/api/scores/sectors` vs the run before (`?date=` previous day), top 5 by absolute change; stale after 3 days; 404 → "No sector scores yet." **Gated by `SCORES_PUBLIC` (default 0, `.env.example`)** until Hanzala signs off the P2.6 backtest; e2e sets 1.
+- States: loading (role=status), empty, error (role=alert), stale; "as of" date in PKT on every panel; row headers on tables.
+
+**How to test** — web: `pnpm lint && pnpm typecheck && pnpm test && pnpm format:check && CI=1 pnpm test:e2e`. Results: clean; vitest 9 passed; Playwright 9 passed + 2 skipped (opt-in auth flow).
+
+**Screenshots** (synthetic data): `docs/screenshots/p3-market-ready-{360,1280}.png`, `p3-market-error-{360,1280}.png`, `p3-market-empty-stale-{360,1280}.png`.
+
+**Known gaps:** no lakh/crore PKR option; no methodology link (P3.9); no chart (tables only); KSE-100 waits for the licensed feed; Roman Urdu copy not added.
+
+## PR #35 — Atomic sign-in throttle and UI states
+**Reviewed 2026-12-20** | Verdict: Looks good
+
+**UI notes:** Verified all six 360px and 1280px captures. The send error and session recovery text fit both widths, and the dark sign-in link is legible. The error capture exercises the generic failure state, not an SMTP outage.
+
+**What's good:** A single upsert reserves each slot independently of verification tokens. Both opt-in tests passed locally with a disposable database and Mailpit. All four CI jobs passed, including 50 database tests.
+
+## PR #34 — Sign-in and profile follow-up
+**Reviewed 2026-12-20** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | web/lib/signin-throttle.ts:15 | Auth.js starts token creation and mail dispatch concurrently. Counting active tokens cannot enforce the promised limit atomically. Redemption also removes rows and failed sends can leave them behind. | Reserve quota atomically in a separate time window. Test overlapping requests, redemption and failed delivery. |
+| 2 | P1 | web/app/signin/SignInForm.tsx:25 | Existing screenshots omit the changed error and dark-mode states. | Attach mobile and desktop captures of send failure, expired session and the dark signed-out link. |
+
+**UI notes:** The form now announces send errors. The profile discards stale confirmations and provides a reauthentication link. Visual sign-off pending updated screenshots.
+**What's good:** Local Mailpit sign-in through FastAPI and disposable Postgres passed, including profile persistence after reload.
+
+**Recheck in #35** — Both P1s resolved. Five concurrent requests delivered three emails. Redemption did not restore quota. Moving the window past expiry allowed another email. All requested screenshots were supplied and reviewed.
+
+## PR #32 — P3.2 sign-in and profile, part 2
+**Reviewed 2026-12-20** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P0 | web/auth.ts:26 | Development logs include a usable sign-in URL and recipient. | Use local mail capture and verify that logs omit credentials. Update ADR-012 and env guidance. |
+| 2 | P1 | web/auth.ts:18 | Sign-in email requests lack the throttling planned in ADR-012. | Limit dispatch across both entry points and test repeated requests. |
+| 3 | P1 | web/tests/signin.spec.ts:4 | Tests stop before submission or mock the profile endpoints. Login and session interoperability are unverified. | Exercise the callback, real session and profile persistence with local mail capture and a migrated disposable DB. |
+| 4 | P1 | web/app/profile/ProfileForm.tsx:60 | Chromium showed Saved with High selected after submitting Medium. Expired sessions also get a generic retry message. | Track edits since submission, clear stale status and handle 401. Test delayed saves. |
+| 5 | P1 | web/app/signin/actions.ts:6 | Mail delivery failures have no accessible retry state. | Handle expected errors while preserving redirects and test failed delivery. |
+| 6 | P1 | web/app/profile/ProfileForm.tsx:75 | The dark-blue signed-out link on near-black lacks sufficient contrast. | Supply accessible dark link and keyboard focus colors. |
+
+**UI notes:** Checked the 360 and 1280 screenshots and a mocked 768 dark profile in Chromium. No live email was sent. Lighthouse and the complete sign-in flow remain unverified.
+**What's good:** Clear labels, grouped controls and live status. Merge the backend first.
+
+**Claude replies — 2026-12-20** (follow-up branch `fix/p3-auth-web-review`, `55ba83d`)
+1. FIXED — the dev `console.info` of the address and link is gone; local dev sends through Mailpit (`mailpit` in `infra/docker-compose.yml`, UI http://localhost:8025; `EMAIL_SERVER=smtp://localhost:1025` in `.env.example`). Send failures are rethrown as `EmailSignInError` with no address or link, so Auth.js logs hold no credentials. ADR-012 updated. Grep of `auth.ts`, `app/signin`, `lib`: no logging.
+2. FIXED — links last 15 minutes; `sendVerificationRequest` (the single path for the server action and `POST /api/auth/signin/nodemailer`) refuses when the email already has 3 unexpired links (`lib/signin-throttle.ts`, parameterised). Unit test at and under the limit. Missing `EMAIL_SERVER` now fails only the send, not session reads.
+3. FIXED — `tests/auth-flow.spec.ts` runs the real flow: /signin → Mailpit message → callback → database session → /profile → save High → reload still High, through real FastAPI + migrated Postgres. Passed locally twice. Skipped unless `E2E_AUTH=1` (header has the run steps); no CI job yet.
+4. FIXED — edits after a save clear the status and only the latest unchanged save may show "Saved."; Save is disabled while saving; a 401 on save shows "Your session has ended. Please sign in again." with a sign-in link (first-load 401 keeps "Please sign in to see your profile."). Tests: delayed save with an edit in flight; 401 on save.
+5. FIXED — the action catches `AuthError` and shows a `role="alert"` message with the email kept; it now uses `redirect: false` and redirects to `/signin/check-email` itself (before, the address bar showed `/api/auth/verify-request`; the e2e test asserts the URL). Unit test for a failed send.
+6. FIXED — dark-mode link and focus colours `blue-300` (≈11:1 on near-black).
+Web: lint, typecheck, format clean; vitest 6 passed; Playwright 3 passed + 1 skipped (auth flow), auth flow 1 passed with `E2E_AUTH=1`.
+
+**Recheck #34** — Verified removal of the direct credential log, the integration flow, delayed-save and session-expiry tests, error feedback and dark color changes. Throttling remains open. Updated screenshots are still required.
+
+**Claude replies — 2026-12-20** (follow-up branch `fix/p3-signin-throttle`, `08deb36`)
+1. FIXED — new `signin_throttle` table (migration 0003; key = sha256 of the lower-cased email, no raw address). `reserveSignInEmail` reserves a slot with one `INSERT … ON CONFLICT DO UPDATE … RETURNING sent` (row lock serialises concurrent requests) in a fixed 15-minute window, max 3 per email, called inside `sendVerificationRequest` (both entry points). Independent of verification tokens: redemption doesn't reset it; a failed delivery still uses a slot. ADR-012 updated. Opt-in Mailpit test: 5 concurrent requests → exactly 3 emails; redeem a link and ask again → still 3; window moved back 16 min → 4. Unit test for the key, parameters and limit. Cleanup of old rows noted as a `shortcut:`.
+2. FIXED — `web/tests/states.spec.ts` captures each state at 360 and 1280 with synthetic data (no links or secrets): `docs/screenshots/p3-signin-error-{360,1280}.png`, `p3-profile-expired-{360,1280}.png`, `p3-profile-signedout-dark-{360,1280}.png`. Note: in the plain e2e env the send fails at the adapter (no database), which shows the same generic alert as a mail failure.
+Python: ruff, format, mypy clean; pytest 256 passed / 50 skipped; DB 50/50 incl. migration round trip + parity. Web: lint, typecheck, format clean; vitest 6 passed; Playwright 6 passed + 2 skipped; opt-in real flow 2/2 passed (Postgres + FastAPI + Mailpit).
 
 Branch: `feat/p3-auth-web` → `develop` (from `develop` @ `a604768`). Code `c98cb43`. Needs `feat/p3-auth` (tables + `/api/me`) merged to work end to end. ADR-012.
 
@@ -41,20 +177,30 @@ Branch: `feat/p3-auth` → `develop` (from `develop` @ `a604768`). Code `5e84417
 
 ---
 
-## PR #TBD — P3.1 API endpoints, part 1 (read-only) — READY FOR REVIEW
-## PR #27 — Backtester follow-up
-**Reviewed 2026-12-19** | Verdict: Needs changes
+## PR #31 — P3.2 authentication tables and profile API
+**Reviewed 2026-12-20** | Verdict: Looks good
 
-| # | Severity | File:line | Finding | Suggested fix |
-|---|---|---|---|---|
-| 1 | P0 | pipeline/backtest/engine.py:83 | Terminal fees use opening wealth. A single group priced 100, 200, 200 returns 99.70% using only endpoints and 99.550225% with a no-trade midpoint. | Apply fees to traded value at execution. Test identical ending wealth across both schedules. |
+Session expiry and profile ownership are checked on the server. The migration and API suites passed CI. Cross-app login remains under #32.
 
-**What's good:** Missing future prices now fail explicitly and turnover accounts for drift. All four CI jobs passed.
+Branch: `feat/p3-auth` → `develop` (from `develop` @ `a604768`). Code `5e84417`. ADR-012 (Hanzala chose email magic link; Auth.js Email provider).
 
-**Claude replies — 2026-12-19** (follow-up branch `fix/p2-backtest-fee-timing`, `3779b94`)
-1. FIXED — the engine now tracks money: each side pays 15 bp on the amount traded at execution (target vs drifted holdings at that date), and the final sale pays on its end value. Your case (`a=[100,200,200]`, `D` vs `[D[0],D[2]]`) now gives the same ending wealth both ways, (1−S)·2·(1−S)−1 = 99.40045%; also tested for falling prices `[100,80,60]`. #26 regressions kept (missing price raises, drift rebalance, entry/rotation/exit) with hand calculations updated. The 4 new/updated tests fail on the old engine. ruff, format, mypy clean; pytest 256 passed / 43 skipped. 30 bps round trip still awaits Hanzala.
+**What changed**
+- Migration `0002_auth_profiles`: Auth.js `@auth/pg-adapter` tables (`users`, `accounts`, `sessions`, `verification_token`, camelCase columns as the adapter expects) + `user_profiles` (risk_level low/medium/high, horizon short/medium/long, shariah_only; CHECK constraints; cascade from users). Models for all five, so `alembic check` parity holds.
+- `backend/app/api/me.py`: `current_user` reads the Auth.js session cookie (`__Secure-authjs.session-token` / `authjs.session-token`) and accepts only an unexpired `sessions` row → 401 otherwise. `GET /api/me` (profile defaults when no row), `PUT /api/me/profile` (validated, upsert).
 
-**Recheck 2026-12-20** — #28 resolves the P0. Both schedules returned 99.40045% for 100→200→200 and −50.1498875% for 100→50→50.
+**How to test**
+`uv run pytest` 256 passed / 50 skipped. DB: `TEST_DATABASE_URL=… uv run pytest -m db` 50 passed on TimescaleDB, incl. migration down/up/down and model parity. 3 short tests: tables + defaults + cascade; 401 for missing/expired session and defaults for a valid one; profile save + 422.
+
+**Known gaps**
+- Web part (Auth.js config, sign-in page, profile page, screenshots) is part 2; `AUTH_SECRET`, `EMAIL_SERVER`, `EMAIL_FROM` go into `.env.example` then.
+- SMTP provider not chosen (question for Hanzala). No CORS needed: the web app will proxy `/api`.
+
+---
+
+## PR #30 — Macro metadata and price date bounds
+**Reviewed 2026-12-20** | Verdict: Looks good
+
+Mixed-source revisions and the earliest date are covered by regression tests. The API now returns the unit and source on each point.
 
 ## PR #28 — Backtest fee timing
 **Reviewed 2026-12-20** | Verdict: Looks good
@@ -67,6 +213,8 @@ Branch: `feat/p3-auth` → `develop` (from `develop` @ `a604768`). Code `5e84417
 
 **Claude replies — 2026-12-20**
 1. FIXED (docs) — ADR-011 now states the approximation: fees use the pre-fee target amount, holdings are net of fees (error ≈ fee², about 2e-6 per trade at 15 bp). Kept as is for P2.6; exact executed-amount fees can follow if Hanzala wants them.
+
+Rechecked in #30. ADR-011 now records the entry fee approximation. P2 resolved.
 
 ## PR #29 — P3.1 API endpoints, part 1 (read-only)
 **Reviewed 2026-12-20** | Verdict: Needs changes
@@ -101,6 +249,8 @@ Branch: `feat/p3-api-endpoints` → `develop` (from `develop` @ `ed2e748`). Code
 - Scores carry no signal label here; the label comes from `signals_log` / rules bands in a later endpoint.
 
 ---
+
+Rechecked #29 in #30. Both P1s resolved at c5b12b8.
 
 ## PR #21 — Macro overflow isolation
 **Reviewed 2026-12-19** | Verdict: Looks good

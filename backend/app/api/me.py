@@ -3,19 +3,21 @@
 import datetime as dt
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.db import get_session
-from app.models.auth import AuthSession, User, UserProfile
+from app.models.auth import AuthSession, User, UserProfile, Watchlist
+from app.models.market import Instrument
 
 router = APIRouter(prefix="/api")
 SessionDep = Annotated[Session, Depends(get_session)]
 # Auth.js database-session cookie; the __Secure- name is used over HTTPS.
 COOKIES = ("__Secure-authjs.session-token", "authjs.session-token")
+MAX_WATCHLIST = 50
 
 
 def current_user(request: Request, session: SessionDep) -> User:
@@ -51,7 +53,7 @@ class MeOut(BaseModel):
     profile: ProfileIn
 
 
-@router.get("/me", response_model=MeOut)
+@router.get("/me", response_model=MeOut, summary="Signed-in user and profile")
 def me(user: UserDep, session: SessionDep) -> MeOut:
     p = session.get(UserProfile, user.id)
     profile = (
@@ -64,7 +66,7 @@ def me(user: UserDep, session: SessionDep) -> MeOut:
     return MeOut(id=user.id, email=user.email, name=user.name, profile=profile)
 
 
-@router.put("/me/profile", response_model=ProfileIn)
+@router.put("/me/profile", response_model=ProfileIn, summary="Save my profile")
 def put_profile(body: ProfileIn, user: UserDep, session: SessionDep) -> ProfileIn:
     values = body.model_dump()
     session.execute(
@@ -76,3 +78,52 @@ def put_profile(body: ProfileIn, user: UserDep, session: SessionDep) -> ProfileI
     )
     session.commit()
     return body
+
+
+class WatchItem(BaseModel):
+    ticker: str
+    name: str
+    added_at: dt.datetime
+
+
+@router.get("/me/watchlist", response_model=list[WatchItem], summary="My watchlist")
+def get_watchlist(user: UserDep, session: SessionDep) -> list[WatchItem]:
+    rows = session.execute(
+        select(Watchlist.ticker, Instrument.name, Watchlist.added_at)
+        .join(Instrument, Instrument.ticker == Watchlist.ticker)
+        .where(Watchlist.user_id == user.id)
+        .order_by(Watchlist.added_at, Watchlist.ticker)
+    )
+    return [WatchItem(ticker=t, name=n, added_at=a) for t, n, a in rows]
+
+
+@router.put(
+    "/me/watchlist/{ticker}",
+    response_model=list[WatchItem],
+    summary="Add a ticker to my watchlist (idempotent)",
+    responses={404: {"description": "Unknown ticker"}, 409: {"description": "Watchlist full"}},
+)
+def add_watch(ticker: str, user: UserDep, session: SessionDep) -> list[WatchItem]:
+    if session.get(Instrument, ticker) is None:
+        raise HTTPException(404, "unknown ticker")
+    mine = session.scalars(select(Watchlist.ticker).where(Watchlist.user_id == user.id)).all()
+    if ticker not in mine and len(mine) >= MAX_WATCHLIST:
+        raise HTTPException(409, f"watchlist is limited to {MAX_WATCHLIST} tickers")
+    session.execute(
+        insert(Watchlist).values(user_id=user.id, ticker=ticker).on_conflict_do_nothing()
+    )
+    session.commit()
+    return get_watchlist(user, session)
+
+
+@router.delete(
+    "/me/watchlist/{ticker}",
+    status_code=204,
+    response_class=Response,
+    summary="Remove a ticker from my watchlist (idempotent)",
+)
+def remove_watch(ticker: str, user: UserDep, session: SessionDep) -> None:
+    session.execute(
+        delete(Watchlist).where(Watchlist.user_id == user.id, Watchlist.ticker == ticker)
+    )
+    session.commit()

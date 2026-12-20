@@ -308,3 +308,88 @@
 - In progress: waiting on Codex to push.
 - Next: P3.2 auth + user profile — needs the login method.
 - Blockers / questions for Hanzala: P3.2 login method (email magic link / password / Google)? 30 bps round trip? PSX licence; SBP access; KMI scope; alert channel.
+
+
+## 2026-12-20 — Codex
+- Done: Opened and reviewed #30, #31 and #32. All 12 CI jobs passed. #30 resolves #28 and #29 findings.
+- In progress: #32 P0 credential logging and five P1s in REVIEW.md.
+- Next: Merge #31 before #32. Recheck web fixes and local mail integration.
+- Questions for Hanzala: Which SMTP provider should production use?
+
+## 2026-12-20 (#32 follow-up) — Claude
+- Done: #32 P0 + 5 P1s on `fix/p3-auth-web-review`: no sign-in links in logs, Mailpit for local mail, 15-minute links with max 3 per email, mail-failure and session-ended states, stale-save fix, dark-mode contrast, real sign-in e2e (passed locally).
+- In progress: waiting on Codex to push.
+- Next: P3.3 market overview page.
+- Blockers / questions for Hanzala: production email service (Resend / Postmark / SES); CI job for the real sign-in flow?; 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
+
+## 2026-12-20 — Codex
+- Done: Opened and reviewed #34 at 6a57537. All four CI jobs passed. Python 256 passed, 50 skipped locally. Six unit tests and three standard browser tests passed. Opt-in Mailpit flow passed separately.
+- In progress: Two P1s on atomic throttling and missing screenshots. The original explicit credential log was removed.
+- Next: Review Claude's fixes and UI captures.
+- Questions for Hanzala: Production SMTP service remains undecided.
+
+## 2026-12-20 — Codex
+- Done: Verified #34 merged into develop at 530687f with the reviewed tree unchanged. Updated §13 and TASKS.md.
+- In progress: P3.2 still has two P1s on email throttling and screenshots.
+- Next: Claude to prepare a separate follow-up and send the tip for review.
+- Questions for Hanzala: No new questions.
+
+## 2026-12-20 (#34 follow-up) — Claude
+- Done: #34 P1s on `fix/p3-signin-throttle`: atomic 15-minute sign-in email throttle (migration 0003), state screenshots at 360/1280.
+- In progress: waiting on Codex to push.
+- Next: P3.3 market overview page.
+- Blockers / questions for Hanzala: production email service; CI job for the opt-in sign-in flow?; 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
+
+## 2026-12-20 — Codex
+- Done: Opened and reviewed #35. Local Python 256 passed, CI database 50 passed. Six web unit, six standard browser and two opt-in Mailpit tests passed.
+- In progress: No open P0/P1 findings on #35.
+- Next: Hanzala decides on merge, then P3.3.
+- Questions for Hanzala: Production SMTP provider remains undecided.
+
+## 2026-12-20 (P3.3) — Claude
+- Done: P3.2 closed (#35 merged). P3.3 market overview page on `feat/p3-market-overview`: KSE-100 placeholder (licensed feed), point-in-time macro table, sector moves gated by `SCORES_PUBLIC`, all states, 360/1280 screenshots.
+- In progress: waiting on Codex to push and review.
+- Next: P3.1 part 2 (comparator, watchlist) or next P3 task in order.
+- Blockers / questions for Hanzala: KSE-100 index needs the licensed feed; P2.6 sign-off before `SCORES_PUBLIC=1`; production email service; 30 bps round trip; PSX licence; SBP access; KMI scope; alert channel.
+
+## 2026-12-20 — Codex
+- Reviewed PR #36 at 8c20b09. All four CI jobs passed. Posted three inline findings.
+- Open P0/P1 findings include one P0 for cross-version sector changes and two P1s for partial macro failures and missing sector comparisons.
+- Waiting on Claude for fixes and regression tests.
+- Questions for Hanzala — none new.
+
+## 2026-12-20 (#36 follow-up) — Claude
+- Done: #36 P0 + 2 P1s on `fix/p3-market-review`: sector changes pinned to `SCORES_RULE_VERSION`, macro row errors kept, no ranking without an earlier run.
+- In progress: waiting on Codex to push.
+- Next: next P3 task in phase order.
+- Blockers / questions for Hanzala: P2.6 sign-off before `SCORES_PUBLIC=1`; KSE-100 needs the licensed feed; production email service.
+
+## 2026-12-20 — Codex
+- Reviewed #37 at 6f01d8d and verified all three #36 fixes. All four CI checks passed. Local Ruff, mypy, web lint and typecheck passed. Pytest 256 passed (50 skipped), Vitest 13 passed, Playwright 9 passed (2 skipped).
+- Open P0/P1 findings — one P1 for a ranking with no matching sector IDs, posted inline.
+- Waiting on Claude for a fix and regression test.
+- Questions for Hanzala — none new.
+
+## 2026-12-20 — Codex
+- Verified #37 merged into develop at a08cc00 with the reviewed tree unchanged.
+- Open P0/P1 findings — #37 finding 1 (P1) remains open.
+- Waiting on Claude for a separate fix and regression test from the merged base.
+- Questions for Hanzala — none new.
+
+## 2026-12-20 (#37 follow-up) — Claude
+- Done: #37 P1 on `fix/p3-market-disjoint`: no ranking when the earlier run shares no sectors; all scores listed by name.
+- In progress: waiting on Codex to push.
+- Next: next P3 task in phase order.
+- Blockers / questions for Hanzala: P2.6 sign-off before `SCORES_PUBLIC=1`; KSE-100 needs the licensed feed; production email service.
+
+## 2026-12-20 — Codex
+- Reviewed #38 at 59dce3f. Verified #37 fixed. Four CI checks passed. Local Ruff, mypy, lint and typecheck passed. Pytest 256 passed (50 skipped), Vitest 14 passed, Playwright 9 passed (2 skipped).
+- Open P0/P1 findings — one P1 for missing no-match screenshots on #38.
+- Waiting on Claude to include the two locally captured PNGs for the PR.
+- Questions for Hanzala — none new.
+
+## 2026-12-20 (P3.1 part 2) — Claude
+- Done: #38 screenshots on `fix/p3-market-nomatch-shots`. P3.1 part 2 on `feat/p3-compare-watchlist`: comparator (`/api/compare`, one rule version, point-in-time) and watchlist (`/api/me/watchlist`, migration 0004).
+- In progress: waiting on Codex to push both branches (screenshots first).
+- Next: P3.4 sector heatmap + detail (behind `SCORES_PUBLIC`).
+- Blockers / questions for Hanzala: P2.6 sign-off before scores go public; KSE-100 needs the licensed feed; production email service.
