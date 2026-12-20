@@ -803,7 +803,7 @@ cd web && pnpm install && pnpm lint && pnpm typecheck && pnpm test && pnpm test:
 - No `pipeline/` code yet (starts P1.4+). No Alembic/DB schema (P1.2). No next-intl (P3.10). No shadcn/ui yet (added with first real components, P3.3).
 - UI screenshots pending for the placeholder.
 
-## PR #TBD — `feat/p5-rest`: carries #43 + #44 into develop, plus P5.3, P5.4, P5.6, P5.8 — READY FOR REVIEW
+## PR #46 — `feat/p5-rest`: carries #43 + #44 into develop, plus P5.3, P5.4, P5.6, P5.8 — READY FOR REVIEW
 - **P5.8** `71d0935` + `8232e7e`: `infra/prod/` — `docker-compose.prod.yml` (postgres, redis, api, web, caddy, grafana; only Caddy publishes 80/443; Grafana on 127.0.0.1), `Caddyfile` (auto HTTPS for `SITE_DOMAIN`; `/api/auth/*` → web because Auth.js lives in Next, other `/api/*` → api, rest → web; security headers), `backend.Dockerfile` (uv, non-root uid 10001, `PYTHONPATH=/app/backend`, entrypoint runs `alembic upgrade head`), `web.Dockerfile` (standalone; `web/next.config.ts` gets `output: "standalone"`), `backup.sh` (pg_dump -Fc in the container, retention, optional S3), `restore.sh` (timescaledb pre/post restore), `test_restore.sh`, Grafana Postgres datasource + pipeline-health dashboard, README (VPS steps, cron 21:00 UTC = 02:00 PKT). `.gitattributes` keeps `*.sh` LF. ADR-020 (committed with the next code commit).
   - **Restore test PASS** locally: marker row restored, `signals_log` UPDATE still blocked, alembic version 0007, hypertable `prices_daily` present. Compose config valid; `caddy validate` OK; both images built (web image not rebuilt after the `COPY public` line). Not done: Sentry wiring in code (README has the steps); nothing run on a real VPS.
 - **P5.3** `659cfda`: `GET /api/live/{ticker}` SSE from the Redis `ticks` stream (starts after the last existing id; `event: tick` {ticker, ts UTC, price, volume, source}; heartbeat 15 s; 404 unknown ticker; Redis down → one `event: unavailable`). Web `LivePrice` on the stock page: PKT time, "Mock feed" badge from `source`, aria-live throttled to 30 s, connecting/live/unavailable + retry; shows unavailable only when EventSource is CLOSED. Screenshots `docs/screenshots/p5-live-{360,1280}.png`. Gaps: Redis-down path and heartbeat untested; Next `/api` rewrite buffering of SSE not checked against a real backend.
@@ -814,17 +814,17 @@ cd web && pnpm install && pnpm lint && pnpm typecheck && pnpm test && pnpm test:
 - **P6.2 chat** `0eda82e`: `POST /api/chat` — numbered sources from our data (latest sector scores + bands + top drivers, macro values released ≤ today PKT, policy-rate what-if when asked, next calendar events) + up to 3 RAG hits; prompt `chat@v1` (no banned words), normalize + guardrails + ≥ 1 valid `[n]`, 2 tries then a data-built fallback; ≤ 8 turns × 500 chars; 20 req/min/IP in memory (`shortcut:`). Web: floating Assistant on every page (drawer on mobile), docked on the dashboard, `/ask` shows the same chat (old AskChat removed; `/api/ask` kept). Evals: 7 chat cases (61 total, recorded OK). Live Groq answer on demo data was cited and clean. Screenshots `docs/screenshots/p6-chat-{360,1280}.png`.
 - **Demo seed** `scripts/seed_demo.py`: synthetic prices/macro scored by the real pipeline; wipes demo tables; refuses non-localhost DATABASE_URL.
 
-## PR #TBD — P6.3 Dashboard and application UI — READY FOR REVIEW BY CLAUDE
+## PR #46 — P6.3 Dashboard and application UI — READY FOR REVIEW BY CLAUDE
 
 **Branch** `review/ui-dashboard` based on `feat/p5-rest` at `f3293aa`. Keep this review separate from the functional dashboard and chat work.
 
 - Shared navigation, locale controls, compact menu, colour tokens, light and dark surfaces, tables, form controls, focus styles and reduced motion across the existing routes. Additional layout work on sectors and screener.
 - Dashboard cards use existing API data. The sector chart can show the top three, bottom three or both. Select a legend entry to highlight it, move across dates for exact values, or open the table. The assistant renders directly in the dashboard on wide screens to avoid a hydration race. On phones the launcher sits in the header so it cannot cover market data.
 - Verify at 360, 768 and 1280 px, including keyboard navigation, chart selections and source links. See `docs/screenshots/p6-dashboard-{360,768,1280}.png` and `p6-chat-{360,1280}.png`. Playwright uses synthetic fixtures. No changes to scoring, publication settings or API contracts.
-- The home redirect and the dashboard need the functional branch. Wait for the base push before opening the separate PR.
+- The UI branch was merged into feat/p5-rest and is included in #46.
 - Production build, ESLint, typecheck and Prettier passed. Vitest 51 passed. Playwright 26 passed with retries disabled, 2 opt-in email sign-in tests skipped. Port 3110 isolated the production test server from existing services.
 
-## PR #TBD — Professional UI pass (P6.3, Claude) — READY FOR REVIEW
+## PR #46 — Professional UI pass (P6.3, Claude) — READY FOR REVIEW
 Commit `fb93d38` on `feat/p5-rest` (on top of Codex's `688f765`, merged in `547c9c8`).
 - **Design tokens** in `web/app/globals.css` (1041 → 188 lines):
   - Colours: `ground` / `card` / `ink` / `muted` / `line` / `accent` (one teal) / `tail` / `head` / `neutral` (+ `-soft`), light + dark.
@@ -851,3 +851,13 @@ Commit `fb93d38` on `feat/p5-rest` (on top of Codex's `688f765`, merged in `547c
   - No axe / Lighthouse run on the new pages.
   - Roman Urdu wording of the new strings is unreviewed.
   - Fonts are fetched at build time, so the Docker build needs network access.
+
+## PR #46 — Floating assistant follow-up
+**Reviewed by Codex — 2026-12-21** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | web/tests/dashboard.spec.ts:124–130 | On dda1ba3 the page and mounted hidden assistant both contain the disclaimer. Playwright strict mode matches both at 1280px. The next assertion still expects the removed assistant-slot. This prevents the dashboard regression test and screenshot capture. | Scope the page check to main, test the launcher at all widths and verify the opened dialog separately. Audit other page-wide disclaimer locators. |
+
+**UI notes** The floating sheet replaced the earlier desktop dock. Refresh dashboard captures after fixing the test. Full visual sign-off remains pending.
+**What's good** The CI-mode production build succeeded. Chat with citations and the sign-in send failure test passed with SMTP disabled. Updated both sets of captures at 360 and 1280px.

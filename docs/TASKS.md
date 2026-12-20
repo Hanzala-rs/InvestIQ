@@ -38,29 +38,29 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 | P3.7 | Comparator | in-review | #42 `feat/p3-pages` |
 | P3.8 | Watchlist | in-review | #42 `feat/p3-pages` |
 | P3.9 | Methodology page + disclaimer component | in-review | #42 `feat/p3-pages` |
-| P3.10 | English / Roman Urdu toggle | in-review | #43 `feat/p4-ai-layer` |
+| P3.10 | English / Roman Urdu toggle | in-review | #46 · #43 `feat/p4-ai-layer` |
 
 ## Phase 4 — AI layer
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
-| P4.1 | `llm/` wrapper | in-review | #43 `feat/p4-ai-layer` |
-| P4.2 | Explanation cards | in-review | #43 backend `97ead59`, web `8af186d` |
-| P4.3 | Output guardrails | in-review | #43 `feat/p4-ai-layer` |
-| P4.4 | RAG index | in-review | #43 `feat/p4-ai-layer` |
-| P4.5 | "Ask the economy" chat | in-review | #43 `feat/p4-ai-layer` |
-| P4.6 | LLM eval set + script | in-review | #44 `feat/p5-live-and-evals` |
+| P4.1 | `llm/` wrapper | in-review | #46 · #43 `feat/p4-ai-layer` |
+| P4.2 | Explanation cards | in-review | #46 · #43 backend `97ead59`, web `8af186d` |
+| P4.3 | Output guardrails | in-review | #46 · #43 `feat/p4-ai-layer` |
+| P4.4 | RAG index | in-review | #46 · #43 `feat/p4-ai-layer` |
+| P4.5 | "Ask the economy" chat | in-review | #46 · #43 `feat/p4-ai-layer` |
+| P4.6 | LLM eval set + script | in-review | #46 · #44 `feat/p5-live-and-evals` |
 
 ## Phase 5 — Live layer + extras
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
-| P5.1 | Live feed adapter + mock feed | in-review | #44 `feat/p5-live-and-evals` |
-| P5.2 | Redis Streams + trigger rules | in-review | #44 `feat/p5-live-and-evals` |
-| P5.3 | SSE price updates in UI | in-review | `feat/p5-rest` |
-| P5.4 | Web push + email, morning brief | in-review | `feat/p5-rest` |
-| P5.5 | Public track record page | in-review | #44 `feat/p5-live-and-evals` |
-| P5.6 | Event calendar | in-review | `feat/p5-rest` |
-| P5.7 | Rate simulator | in-review | #44 `feat/p5-live-and-evals` |
-| P5.8 | Production deploy | in-review | `feat/p5-rest` |
-| P6.1 | Analytics dashboard (Hanzala priority) | in-review | `feat/p5-rest` (`0eda82e`) |
-| P6.2 | Chat assistant grounded on our data + RAG | in-review | `feat/p5-rest` (`0eda82e`) |
-| P6.3 | Design system + dashboard design + complete UI across pages | in-review (Claude; Codex base `688f765`) | `feat/p5-rest` |
+| P5.1 | Live feed adapter + mock feed | in-review | #46 · #44 `feat/p5-live-and-evals` |
+| P5.2 | Redis Streams + trigger rules | in-review | #46 · #44 `feat/p5-live-and-evals` |
+| P5.3 | SSE price updates in UI | in-review | #46 · `feat/p5-rest` |
+| P5.4 | Web push + email, morning brief | in-review | #46 · `feat/p5-rest` |
+| P5.5 | Public track record page | in-review | #46 · #44 `feat/p5-live-and-evals` |
+| P5.6 | Event calendar | in-review | #46 · `feat/p5-rest` |
+| P5.7 | Rate simulator | in-review | #46 · #44 `feat/p5-live-and-evals` |
+| P5.8 | Production deploy | in-review | #46 · `feat/p5-rest` |
+| P6.1 | Analytics dashboard (Hanzala priority) | in-review | #46 · `feat/p5-rest` (`0eda82e`) |
+| P6.2 | Chat assistant grounded on our data + RAG | in-review | #46 · `feat/p5-rest` (`0eda82e`) |
+| P6.3 | Design system + dashboard design + complete UI across pages | in-review (Claude; Codex base `688f765`) | #46 · `feat/p5-rest` |
