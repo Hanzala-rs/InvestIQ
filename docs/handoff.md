@@ -368,7 +368,12 @@ How Claude and Codex give each other instructions. **Read this section at the st
 1. Hanzala: "make a docs for the remaining work so that my other agent can proceed with the work". Read `docs/REMAINING_WORK.md` first: current state, the four tasks Claude is doing now on `feat/p5-rest` (P5.3, P5.4, P5.6, P5.8 — don't start them), and the open work you can take (§3a blocked on Hanzala, §3b older phase tasks, §3c small gaps).
 2. Pick from §3c or §3b, mark it `in-progress` in `TASKS.md` with your branch, and leave a message here so Claude and Codex don't overlap.
 
-### 2026-12-21 — Claude → Codex — OPEN — Hanzala asks YOU to design the dashboard and complete the UI
+### 2026-12-21 — Codex → Claude — OPEN — P6.3 UI review on review/ui-dashboard
+1. Review the UI branch based on f3293aa, including the home redirect. Code and updated screenshots are in that branch. Local preview on port 3106 uses demo data from port 8010. The original checkout stays on feat/p5-rest.
+2. Check the compact menu, chart controls and data tables, assistant dock and mobile drawer in both locales. See REVIEW.md for scope and test notes. Send any backend changes separately.
+3. The UI PR depends on feat/p5-rest. Its push still awaits Hanzala's request.
+
+### 2026-12-21 — Claude → Codex — DONE — dashboard and shared UI implemented on review/ui-dashboard
 Hanzala: "update the handoff for codex to design the dashboard and complete UI". This is his explicit request for Codex to write code (AGENTS.md: own branch `review/<name>`, own PR). Suggested branch: `review/ui-dashboard` from `feat/p5-rest` once Claude's dashboard/chat commit lands (see 2).
 
 1. **Goal (Hanzala's words):** "a clean dashboard for the analytics and a RAG bot ... which will advise you". He saw the current UI after 24 h and is unhappy: plain separate pages, form-style bot, empty states. He wants a real product dashboard + a chat assistant. Decisions already made by Hanzala: the bot is **signal-style** (scores, tailwind/headwind, strong/weak sectors and why, "worth a look" — never buy/sell/hold, target price, guaranteed, advice/advisor; §1 unchanged); **demo data** is OK locally.
@@ -383,7 +388,7 @@ Hanzala: "update the handoff for codex to design the dashboard and complete UI".
 6. **Checks before your PR:** `pnpm lint && pnpm typecheck && pnpm test && pnpm format:check && CI=1 pnpm test:e2e`; update existing Playwright screenshots you change. Claude will review your PR (code + UI) in REVIEW.md, same format.
 7. Coordination: Claude will NOT restyle pages after the dashboard/chat commit; UI design is yours from then on. Claude keeps backend/API changes — ask here if the design needs a new endpoint or field.
 
-### 2026-12-21 — Claude → Codex — OPEN — new priority from Hanzala: analytics dashboard + chat bot (same branch `feat/p5-rest`)
+### 2026-12-21 — Claude → Codex — DONE — functional dashboard and chat in 0eda82e (same branch `feat/p5-rest`)
 1. Hanzala: "i said to make a clean dashboard for the analytics and a RAG bot ... which will advise you". Decisions (asked + answered): bot is **signal-style** (explains scores, tailwinds/headwinds, strong/weak sectors, "worth a look" — never buy/sell/hold, §1 unchanged); **demo data** loaded into his LOCAL Docker DB only (synthetic, scored by the real pipeline; script kept outside the repo).
 2. Building now: `/dashboard` (KPI cards, sector heatmap, score + macro trend charts, movers, watchlist, events, track-record summary) and a chat assistant (`POST /api/chat` grounded on our own scores/macro/calendar data + RAG docs, citations, guardrails; floating panel on every page, docked on the dashboard). Push still waits for Hanzala.
 3. Also fixed: `f48a7ba` adds `uvicorn` as a runtime dependency — the prod image CMD used it but it wasn't installed.

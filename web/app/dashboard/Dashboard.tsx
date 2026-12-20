@@ -121,10 +121,7 @@ function Card({
   children: ReactNode;
 }) {
   return (
-    <section
-      aria-labelledby={id}
-      className={`flex min-w-0 flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-5 dark:border-neutral-800 dark:bg-neutral-900 ${className}`}
-    >
+    <section aria-labelledby={id} className={`panel ${className}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <div>
           <h2 id={id} className="font-semibold">
@@ -189,6 +186,8 @@ function ViewAll({ href }: { href: string }) {
 }
 
 function Kpi({
+  balance,
+  trace,
   label,
   value,
   note,
@@ -196,14 +195,45 @@ function Kpi({
   label: string;
   value: string;
   note: string;
+  trace?: number[];
+  balance?: number[];
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+    <div className="kpi">
       <dt className={MUTED}>{label}</dt>
       <dd className="text-2xl font-semibold tracking-tight tabular-nums">
         {value}
       </dd>
-      <dd className="text-sm break-words">{note}</dd>
+      <dd className="break-words">{note}</dd>
+      {balance && (
+        <dd aria-hidden className="splitbar">
+          {balance.map((n, i) => (
+            <span key={i} style={{ flex: n }} />
+          ))}
+        </dd>
+      )}
+      {trace && trace.length > 1 && (
+        <dd aria-hidden className="spark">
+          <svg viewBox="0 0 76 34">
+            <polyline
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinejoin="round"
+              points={trace
+                .map((v, i) =>
+                  [
+                    2 + (72 * i) / (trace.length - 1),
+                    17 -
+                      (13 * (2 * v - Math.min(...trace) - Math.max(...trace))) /
+                        (Math.max(...trace) - Math.min(...trace) || 1),
+                  ].join(","),
+                )
+                .join(" ")}
+            />
+          </svg>
+        </dd>
+      )}
     </div>
   );
 }
@@ -218,7 +248,7 @@ export function Kpis({
   const t = useTranslations("Dashboard");
   if (sectors === "loading" || macro === "loading")
     return (
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
+      <div className="kpis">
         {Array.from({ length: 6 }, (_, i) => (
           <div
             key={i}
@@ -245,15 +275,23 @@ export function Kpis({
     const prev = pts[pts.length - 2];
     return {
       label,
+      trace: pts.slice(-16).map((p) => p.value),
       value: `${last.value.toFixed(1)}%`,
       note: prev
         ? t("vsPrev", {
-            change: signed(last.value - prev.value),
+            change: signed(
+              last.value - prev.value,
+              Math.abs(last.value - prev.value) < 0.1 ? 2 : 1,
+            ),
             date: fmtDate(prev.period),
           })
         : t("released", { date: fmtDate(last.release_date) }),
     };
   };
+  const history = (name: string) =>
+    typeof sectors === "object" && sectors
+      ? sectors.hists.find((h) => h.name === name)?.points.map((p) => p.total)
+      : undefined;
   const cards = [
     s
       ? {
@@ -267,6 +305,7 @@ export function Kpis({
           label: t("strongest"),
           value: s.strongest.total.toFixed(1),
           note: s.strongest.name,
+          trace: history(s.strongest.name),
         }
       : { label: t("strongest"), value: "—", note: na },
     s
@@ -274,6 +313,7 @@ export function Kpis({
           label: t("weakest"),
           value: s.weakest.total.toFixed(1),
           note: s.weakest.name,
+          trace: history(s.weakest.name),
         }
       : { label: t("weakest"), value: "—", note: na },
     macroKpi("policy", t("policyRate")),
@@ -281,6 +321,7 @@ export function Kpis({
     s
       ? {
           label: t("balance"),
+          balance: [s.tailwind, s.neutral, s.headwind],
           value: `${s.tailwind} / ${s.headwind}`,
           note: t("balanceNote", {
             tail: s.tailwind,
@@ -291,10 +332,7 @@ export function Kpis({
       : { label: t("balance"), value: "—", note: na },
   ];
   return (
-    <dl
-      aria-label={t("kpis")}
-      className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6"
-    >
+    <dl aria-label={t("kpis")} className="kpis">
       {cards.map((c) => (
         <Kpi key={c.label} {...c} />
       ))}
@@ -306,12 +344,13 @@ function Heatmap({ items }: { items: Item[] }) {
   const t = useTranslations("Dashboard");
   return (
     <>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+      <ul className="tiles">
         {items.map((s) => (
           <li key={s.sector_id}>
             <Link
               href={`/sectors/${s.sector_id}`}
-              className={`flex h-full flex-col justify-between gap-2 rounded-lg p-3 transition-transform hover:-translate-y-0.5 hover:shadow-md ${FOCUS} ${tone(s.total)}`}
+              data-band={band(s.total)}
+              className={`tile flex h-full flex-col justify-between gap-2 rounded-lg p-3 transition-transform hover:-translate-y-0.5 hover:shadow-md ${FOCUS} ${tone(s.total)}`}
             >
               <span className="text-sm leading-snug font-medium break-words">
                 {s.name}
@@ -345,7 +384,7 @@ function Heatmap({ items }: { items: Item[] }) {
 
 function Movers({ hists }: { hists: Hist[] }) {
   const t = useTranslations("Dashboard");
-  const list = movers(hists, 8);
+  const list = movers(hists, 6);
   if (!list.length) return <p className={MUTED}>{t("noMovers")}</p>;
   return (
     <ol className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800">
@@ -355,7 +394,7 @@ function Movers({ hists }: { hists: Hist[] }) {
           <li key={m.id} className="flex items-center gap-3 py-2.5">
             <Link
               href={`/sectors/${m.id}`}
-              className={`min-w-0 flex-1 truncate text-sm font-medium hover:underline ${FOCUS}`}
+              className={`min-w-0 flex-1 break-words text-sm font-medium hover:underline ${FOCUS}`}
             >
               {m.name}
             </Link>
@@ -363,7 +402,7 @@ function Movers({ hists }: { hists: Hist[] }) {
               {m.total.toFixed(1)}
             </span>
             <span
-              className={`w-24 rounded-md px-2 py-0.5 text-right text-sm font-medium tabular-nums ${
+              className={`min-w-16 rounded-md px-1 py-0.5 text-right text-sm font-medium tabular-nums ${
                 dir === "up"
                   ? "bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-200"
                   : dir === "down"
@@ -387,7 +426,7 @@ function Movers({ hists }: { hists: Hist[] }) {
 const TOP = [
   "text-emerald-600 dark:text-emerald-400",
   "text-sky-700 dark:text-sky-400",
-  "text-green-900 dark:text-green-200",
+  "text-violet-700 dark:text-violet-300",
 ];
 const BOTTOM = [
   "text-red-600 dark:text-red-400",
@@ -397,6 +436,7 @@ const BOTTOM = [
 
 function Trends({ hists }: { hists: Hist[] }) {
   const t = useTranslations("Dashboard");
+  const [group, setGroup] = useState<"top" | "bottom" | "all">("top");
   const ranked = hists
     .filter((h) => h.points.length)
     .sort((a, b) => lastOf(b.points).total - lastOf(a.points).total);
@@ -409,27 +449,48 @@ function Trends({ hists }: { hists: Hist[] }) {
       .slice(-3)
       .map((h, i) => ({ h, className: BOTTOM[i], dashed: true })),
   ].filter((p, i, a) => a.findIndex((q) => q.h.id === p.h.id) === i);
-  const series: Series[] = pick.map(({ h, className, dashed }) => ({
-    name: h.name,
-    className,
-    dashed,
-    values: h.points.map((p) => ({ x: p.date, y: p.total })),
-  }));
+  const series: Series[] = pick
+    .filter(
+      (p) =>
+        group === "all" ||
+        (group === "top" ? !p.dashed : ranked.slice(-3).includes(p.h)),
+    )
+    .map(({ h, className, dashed }) => ({
+      name: h.name,
+      className,
+      dashed,
+      values: h.points.map((p) => ({ x: p.date, y: p.total })),
+    }));
   const dates = series.flatMap((s) => s.values.map((v) => v.x)).sort();
   return (
-    <LineChart
-      series={series}
-      domain={[0, 100]}
-      ticks={[0, 40, 60, 100]}
-      fmt={(n) => n.toFixed(0)}
-      label={t("trendsLabel", {
-        from: fmtDate(dates[0]),
-        to: fmtDate(lastOf(dates)),
-        list: series
-          .map((s) => `${s.name} ${lastOf(s.values).y.toFixed(1)}`)
-          .join(", "),
-      })}
-    />
+    <>
+      <div className="group-tabs">
+        {(["top", "bottom", "all"] as const).map((k) => (
+          <button
+            type="button"
+            key={k}
+            aria-pressed={group === k}
+            onClick={() => setGroup(k)}
+          >
+            {t(k)}
+          </button>
+        ))}
+      </div>
+      <LineChart
+        key={group}
+        series={series}
+        domain={[0, 100]}
+        ticks={[0, 40, 60, 100]}
+        fmt={(n) => n.toFixed(1)}
+        label={t("trendsLabel", {
+          from: fmtDate(dates[0]),
+          to: fmtDate(lastOf(dates)),
+          list: series
+            .map((s) => `${s.name} ${lastOf(s.values).y.toFixed(1)}`)
+            .join(", "),
+        })}
+      />
+    </>
   );
 }
 
@@ -682,15 +743,6 @@ function Signals({ ruleVersion }: { ruleVersion: string }) {
   );
 }
 
-const EXPLORE = [
-  ["market", "/market"],
-  ["sectors", "/sectors"],
-  ["screener", "/screener"],
-  ["compare", "/compare"],
-  ["simulate", "/simulate"],
-  ["calendar", "/calendar"],
-] as const;
-
 export default function Dashboard({
   ruleVersion,
   demo,
@@ -700,7 +752,7 @@ export default function Dashboard({
 }) {
   const t = useTranslations("Dashboard");
   const c = useTranslations("Common");
-  const h = useTranslations("Home");
+
   const sectors = useLoad(
     ruleVersion ? () => loadSectors(ruleVersion) : null,
     ruleVersion ?? "",
@@ -708,49 +760,50 @@ export default function Dashboard({
   const macro = useLoad(loadMacro, "macro");
   const sec = ruleVersion ? sectors : null; // null = scores not public yet
   const review = <p className={MUTED}>{c("sectorReview")}</p>;
-  const asOf = typeof sec === "object" && sec ? sec.date : todayPkt();
+  const asOf = typeof sec === "object" && sec ? sec.date : null;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="dashboard">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
           <p className={MUTED}>
-            {t("subtitle")} · {t("asOf", { date: fmtDate(asOf) })}
+            {demo ? (
+              <>
+                <strong className="demo">{t("demoTitle")}</strong> {t("demo")}
+              </>
+            ) : (
+              t("subtitle")
+            )}
           </p>
         </div>
-        <nav aria-label={t("explore")} className="flex flex-wrap gap-2">
-          {EXPLORE.map(([key, href]) => (
-            <Link
-              key={key}
-              href={href}
-              className={`rounded-full border border-neutral-300 bg-white px-3 py-1 text-sm hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800 ${FOCUS}`}
+        {asOf && (
+          <span className="asof">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              aria-hidden
+              stroke="currentColor"
+              fill="none"
+              strokeWidth="1.7"
             >
-              {h(key)}
-            </Link>
-          ))}
-        </nav>
+              <path d="M3 5h18v16H3zM3 10h18M8 3v4m8-4v4" />
+            </svg>
+            {t("asOf", { date: fmtDate(asOf) })}
+          </span>
+        )}
       </header>
-      {demo && (
-        <p
-          role="note"
-          className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-50"
-        >
-          <strong className="font-semibold">{t("demoTitle")}</strong>{" "}
-          {t("demo")}
-        </p>
-      )}
       <Kpis sectors={sec === null ? null : sectors} macro={macro} />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="panels">
         <Card
-          id="d-heatmap"
-          title={t("heatmap")}
-          note={t("heatmapNote")}
-          action={<ViewAll href="/sectors" />}
+          id="d-trends"
+          title={t("trends")}
+
           className="lg:col-span-2"
         >
           {ruleVersion ? (
             <States state={sectors} empty={c("noSectorScores")} rows={6}>
-              {(s) => <Heatmap items={s.items} />}
+              {(s) => <Trends hists={s.hists} />}
             </States>
           ) : (
             review
@@ -766,14 +819,15 @@ export default function Dashboard({
           )}
         </Card>
         <Card
-          id="d-trends"
-          title={t("trends")}
-          note={t("trendsNote")}
+          id="d-heatmap"
+          title={t("heatmap")}
+          note={t("heatmapNote")}
+          action={<ViewAll href="/sectors" />}
           className="lg:col-span-2"
         >
           {ruleVersion ? (
             <States state={sectors} empty={c("noSectorScores")} rows={6}>
-              {(s) => <Trends hists={s.hists} />}
+              {(s) => <Heatmap items={s.items} />}
             </States>
           ) : (
             review

@@ -3,25 +3,33 @@
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+
 import ChatPanel from "./ChatPanel";
 
-// Floating "Assistant" on every page. A page that has <aside id="assistant-slot">
-// (the dashboard) gets the chat docked there instead; /ask shows it full-page.
-export default function Assistant() {
+// The dashboard owns its panel so it can render without a portal during hydration.
+export default function Assistant({
+  dashboard = false,
+}: { dashboard?: boolean } = {}) {
   const t = useTranslations("Assistant");
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [wide, setWide] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
 
-  // The slot is rendered by the page, so look for it after each navigation.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setSlot(document.getElementById("assistant-slot")), [path]);
+  useEffect(() => {
+    if (!dashboard || !window.matchMedia) return;
+    const mq = window.matchMedia("(min-width: 1150px)");
+    function dock() {
+      setWide(mq.matches);
+    }
+    dock();
+    mq.addEventListener("change", dock);
+    return () => mq.removeEventListener("change", dock);
+  }, [path, dashboard]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || (dashboard && wide)) return;
     input.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -30,10 +38,15 @@ export default function Assistant() {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, dashboard, wide]);
 
-  if (path === "/ask") return null;
-  if (slot) return createPortal(<ChatPanel className="h-[36rem]" />, slot);
+  if (path === "/ask" || (!dashboard && path === "/dashboard")) return null;
+  if (dashboard && wide)
+    return (
+      <aside id="assistant-slot" aria-label={t("title")}>
+        <ChatPanel docked />
+      </aside>
+    );
 
   return (
     <>
@@ -58,7 +71,7 @@ export default function Assistant() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className={`fixed right-4 bottom-4 z-40 items-center gap-2 rounded-full bg-blue-700 px-5 py-3 font-medium text-white shadow-lg hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 sm:right-6 sm:bottom-6 dark:focus-visible:outline-blue-300 ${open ? "hidden sm:flex" : "flex"}`}
+        className={`chat-launch fixed right-4 bottom-4 z-40 items-center gap-2 rounded-full bg-blue-700 px-3 sm:px-5 py-3 font-medium text-white shadow-lg hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 sm:right-6 sm:bottom-6 dark:focus-visible:outline-blue-300 ${open ? "hidden sm:flex" : "flex"}`}
       >
         <svg aria-hidden viewBox="0 0 20 20" className="size-5" fill="none">
           <path
@@ -68,7 +81,7 @@ export default function Assistant() {
             strokeLinejoin="round"
           />
         </svg>
-        {t("open")}
+        <span className="sr-only sm:not-sr-only">{t("open")}</span>
       </button>
     </>
   );

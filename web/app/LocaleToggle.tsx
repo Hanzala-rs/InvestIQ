@@ -15,12 +15,16 @@ export default function LocaleToggle() {
       {LANGS.map(([value, label]) => (
         <button
           key={value}
+          aria-label={label}
           name="lang"
           value={value}
           aria-pressed={locale === value}
           className="rounded-md border border-neutral-400 px-3 py-1.5 text-sm font-medium aria-pressed:border-blue-700 aria-pressed:bg-blue-700 aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300"
         >
-          {label}
+          <span className="locale-name">{label}</span>
+          <span aria-hidden className="locale-short">
+            {value === "en" ? "EN" : "UR"}
+          </span>
         </button>
       ))}
     </form>

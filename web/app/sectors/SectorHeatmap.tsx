@@ -1,5 +1,6 @@
 "use client";
 
+import { title } from "../dashboard/data";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -44,11 +45,15 @@ function Heatmap({ ruleVersion }: { ruleVersion: string }) {
             <li key={s.sector_id}>
               <Link
                 href={`/sectors/${s.sector_id}`}
-                className={`flex h-full flex-col gap-1 rounded-md p-3 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300 ${BAND_CLASS[b]}`}
+                data-band={b}
+                className={`tile flex h-full flex-col justify-between gap-3 rounded-xl p-3 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300 ${BAND_CLASS[b]}`}
               >
-                <span className="font-semibold break-words">{s.name}</span>
-                <span>
-                  {s.total.toFixed(1)} · {b}
+                <span className="font-semibold break-words">
+                  {title(s.name)}
+                </span>
+                <span className="flex flex-wrap items-center gap-1 text-xs">
+                  <strong className="text-lg">{s.total.toFixed(1)}</strong> ·{" "}
+                  {b}
                 </span>
               </Link>
             </li>

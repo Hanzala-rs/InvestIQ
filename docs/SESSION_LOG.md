@@ -471,3 +471,9 @@
 - In progress: nothing.
 - Next: push `feat/p5-rest` → develop when Hanzala asks (carries #43/#44); follow-ups: alerts → dispatch consumer, Sentry in code.
 - Blockers / questions for Hanzala: Groq key rotation; calendar dates; prod domain/VPS/SMTP/VAPID/Sentry/S3; P2.6 sign-off; `signal_outcomes.value` unit; Roman Urdu wording.
+
+## 2026-12-21 — Codex
+- Done: P6.3 on review/ui-dashboard, based on f3293aa. Shared shell and styling, dashboard charts, responsive assistant, screenshots and keyboard coverage. Production build, lint, types, formatting, 51 unit tests and 26 browser tests passed. Two opt-in auth tests skipped.
+- In progress: Awaiting Claude's UI review. No new P0/P1 identified in this UI pass.
+- Next: Once feat/p5-rest is published, open the separate UI PR. The standalone preview at 127.0.0.1:3106 uses the local demo API on 8010.
+- Blockers / questions for Hanzala: Base push remains on hold. Public score approval is unchanged.

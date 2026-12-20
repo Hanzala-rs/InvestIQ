@@ -67,10 +67,12 @@ function Sources({ items }: { items: Citation[] }) {
 
 // Answers are plain text from /api/chat (never HTML), already checked by the guardrails.
 export default function ChatPanel({
+  docked,
   onClose,
   inputRef,
   className = "",
 }: {
+  docked?: boolean;
   onClose?: () => void;
   inputRef?: Ref<HTMLTextAreaElement>;
   className?: string;
@@ -86,7 +88,8 @@ export default function ChatPanel({
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMsgs(load()), []);
   useEffect(() => {
-    end.current?.scrollIntoView?.({ block: "end" });
+    const log = end.current?.parentElement;
+    if (log) log.scrollTop = log.scrollHeight;
   }, [msgs, state]);
 
   function save(next: Msg[]) {
@@ -142,10 +145,27 @@ export default function ChatPanel({
   return (
     <section
       aria-labelledby="assistant-title"
-      className={`flex min-h-0 flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white text-neutral-900 shadow-lg dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 ${className}`}
+      className={`chat flex min-h-0 flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white text-neutral-900 shadow-lg dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 ${className}`}
     >
       <header className="flex items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3 dark:border-neutral-700">
-        <div>
+        <svg
+          aria-hidden
+          viewBox="0 0 36 36"
+          width="36"
+          height="36"
+          className="shrink-0"
+        >
+          <rect width="36" height="36" rx="11" fill="#006f63" />
+          <path
+            fill="white"
+            d="M16 7Q17 18 27 19Q17 20 16 30Q15 20 5 19Q15 18 16 7"
+          />
+          <path
+            fill="#94f7cf"
+            d="M26 4Q26 10 32 10Q26 11 26 16Q25 11 20 10Q25 10 26 4"
+          />
+        </svg>
+        <div className="flex-1">
           <h2 id="assistant-title" className="font-semibold">
             {t("title")}
           </h2>
@@ -157,6 +177,7 @@ export default function ChatPanel({
           {msgs.length > 0 && (
             <button
               type="button"
+              disabled={state === "loading"}
               onClick={() => {
                 save([]);
                 setState("idle");
@@ -193,7 +214,7 @@ export default function ChatPanel({
         className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4"
       >
         {msgs.length === 0 && (
-          <div className="flex flex-col gap-2">
+          <div className="starters flex flex-col gap-2">
             <p className="text-sm text-neutral-700 dark:text-neutral-300">
               {t("intro")}
             </p>
@@ -278,25 +299,34 @@ export default function ChatPanel({
             onChange={(e) => setText(e.target.value)}
             onKeyDown={onKeyDown}
             maxLength={500}
-            rows={2}
+            rows={1}
             placeholder={t("placeholder")}
             aria-describedby="assistant-hint"
-            className={`min-h-11 flex-1 resize-none rounded-lg border border-neutral-400 bg-transparent px-3 py-2 text-sm dark:border-neutral-600 ${FOCUS}`}
+            className={`min-w-0 min-h-11 flex-1 resize-none rounded-lg border border-neutral-400 bg-transparent px-3 py-2 text-sm dark:border-neutral-600 ${FOCUS}`}
           />
           <button
             type="submit"
             disabled={state === "loading" || !text.trim()}
             className={`min-h-11 rounded-lg bg-blue-700 px-4 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50 ${FOCUS}`}
           >
-            {t("send")}
+            <span className="sr-only">{t("send")}</span>
+            <svg
+              aria-hidden
+              width="19"
+              height="19"
+              stroke="currentColor"
+              fill="none"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+            >
+              <path d="M12 21V4M4 12l8-8 8 8" />
+            </svg>
           </button>
         </div>
         <p id="assistant-hint" className="sr-only">
           {t("hint")}
         </p>
-        <div className="text-xs [&_p]:text-xs">
-          <Disclaimer />
-        </div>
+        <div className="text-xs [&_p]:text-xs">{!docked && <Disclaimer />}</div>
       </form>
     </section>
   );

@@ -38,10 +38,13 @@ async function mock(page: Page) {
         .match(/sectors\/(\d+)/)![1],
     );
     route.fulfill({
-      json: [0, 30, 60, 90].map((o, k) => ({
+      json: [0, 30, 60, 90, 120, 150, 180, 210].map((o, k) => ({
         date: day(o),
         rule_version: "v1",
-        total: TOTALS[id - 1] - k * (id % 2 ? 4 : -3),
+        total:
+          TOTALS[id - 1] +
+          [0, 1, -0.3, 1.3, 0.6, 1.9, 1.4, 2.2][k] * (id % 2 ? -4 : 3) +
+          (k > 1 ? 8 * Math.sin(id * k) : 0),
         components: {},
       })),
     });
@@ -106,7 +109,7 @@ async function mock(page: Page) {
   );
 }
 
-for (const width of [360, 1280]) {
+for (const width of [360, 768, 1280]) {
   test(`dashboard at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await mock(page);
@@ -121,9 +124,55 @@ for (const width of [360, 1280]) {
       page.getByText("Educational information, not investment advice."),
     ).toBeVisible();
     await expect(page.getByText("50%")).toBeVisible();
+    if (width >= 1150)
+      await expect(
+        page.locator("#assistant-slot #assistant-input"),
+      ).toBeVisible();
+    else
+      await expect(
+        page.getByRole("button", { name: "Assistant" }),
+      ).toBeVisible();
+    const trends = page.locator('[aria-labelledby="d-trends"]');
+    await trends.getByRole("button", { name: "Bottom 3" }).click();
+    await expect(trends.locator("figcaption")).toContainText("Autos");
+    await trends.getByRole("button", { name: "Top 3" }).click();
+    await expect(trends.locator("figcaption")).toContainText("Technology");
+    await trends.getByRole("button", { name: /Technology/ }).click();
+    await expect(trends.locator("polyline[opacity='0.14']")).toHaveCount(2);
+    await trends.getByRole("button", { name: /Technology/ }).click();
+    await trends.locator("summary").click();
+    await expect(trends.locator("table")).toBeVisible();
+    await trends.locator("summary").click();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
     await page.screenshot({
+      animations: "disabled",
       path: `../docs/screenshots/p6-dashboard-${width}.png`,
       fullPage: true,
     });
   });
 }
+
+test("keyboard navigation from compact dashboard opens the methodology", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+  await mock(page);
+  await page.goto("/");
+  await expect(page.locator("dl.kpis")).toBeVisible();
+  const toggle = page.locator(".iq-bar summary");
+  await toggle.press("Enter");
+  const link = page.getByRole("link", { name: "Methodology", exact: true });
+  await expect(link).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(link).toBeHidden();
+  await toggle.click();
+  await link.click();
+  await expect(page).toHaveURL(/methodology$/);
+  await expect(page.getByRole("button", { name: "Assistant" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  );
+});

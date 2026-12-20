@@ -63,4 +63,4 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 | P5.8 | Production deploy | in-review | `feat/p5-rest` |
 | P6.1 | Analytics dashboard (Hanzala priority) | in-review | `feat/p5-rest` (`0eda82e`) |
 | P6.2 | Chat assistant grounded on our data + RAG | in-review | `feat/p5-rest` (`0eda82e`) |
-| P6.3 | Design system + dashboard design + complete UI across pages | todo (Codex) | `review/ui-dashboard` (from `feat/p5-rest`) |
+| P6.3 | Design system + dashboard design + complete UI across pages | in-review | `review/ui-dashboard` (from `feat/p5-rest` at `f3293aa`) |

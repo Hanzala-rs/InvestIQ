@@ -2,7 +2,10 @@
   "Nav": {
     "home": "InvestIQ home",
     "language": "Zabaan",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "more": "Mazeed",
+    "menu": "Menu",
+    "profile": "Profile"
   },
   "Disclaimer": {
     "text": "Educational information, not investment advice.",
@@ -43,7 +46,8 @@
     "trackRecord": "Track record",
     "calendar": "Event calendar",
     "dashboard": "Dashboard kholein",
-    "dashboardNote": "Aham numbers, sector heatmap, rujhan aur aane wale events ek jagah."
+    "dashboardNote": "Aham numbers, sector heatmap, rujhan aur aane wale events ek jagah.",
+    "methodology": "Tareeqa-e-kaar"
   },
   "Simulator": {
     "title": "Rate simulator",
@@ -267,14 +271,14 @@
   "Assistant": {
     "open": "Assistant",
     "title": "InvestIQ Assistant",
-    "subtitle": "Hamare scores, tailwinds aur headwinds samjhata hai",
-    "intro": "Poochein kaun se sectors mazboot ya kamzor lag rahe hain, koi score kyun badla, ya hamare rules ke mutabiq sood ki sharah badalne se kya hoga. Jawab InvestIQ data se aate hain aur sources batate hain.",
+    "subtitle": "Hawalon ke saath jawab",
+    "intro": "Aap kya samajhna chahte hain?",
     "try": "Yeh pooch kar dekhein",
     "s1": "Abhi kaun se sectors ka outlook sab se mazboot hai?",
     "s2": "Banks ka score kam kyun hai?",
     "s3": "Agar SBP sood ki sharah 1% kam kare to sectors par kya asar hoga?",
     "label": "Paigham",
-    "placeholder": "Scores, sectors ya maeeshat ke baare mein poochein…",
+    "placeholder": "Market ke baray mein poochhein…",
     "hint": "Bhejne ke liye Enter, nayi line ke liye Shift+Enter dabayein.",
     "send": "Bhejein",
     "thinking": "Soch raha hai…",
@@ -350,8 +354,8 @@
     "subtitle": "Maeeshat, sector scores aur events ek nazar mein",
     "asOf": "Data {date} PKT tak",
     "explore": "Mazeed dekhein",
-    "demoTitle": "Demo data.",
-    "demo": "Yahan ki qeematein, maeeshat ke figures aur scores sirf app test karne ke liye banaye gaye hain. Yeh asal market data nahin.",
+    "demoTitle": "Demo",
+    "demo": "Masnooi market data",
     "loading": "Load ho raha hai…",
     "error": "Yeh load nahin ho saka. Dobara koshish ke liye refresh karein.",
     "noData": "Abhi koi data nahin.",
@@ -380,7 +384,7 @@
     "down": "neeche",
     "flat": "koi tabdeeli nahin",
     "trends": "Sector score ka rujhan",
-    "trendsNote": "Top 3 sectors (seedhi lakeer) aur neeche ke 3 (dashed), haaliya scoring dates",
+    "trendsNote": "Pehle teen ki seedhi aur aakhri teen ki tooti lakeer",
     "trendsLabel": "{from} se {to} tak sector scores ka rujhan. Taaza: {list}",
     "macro": "Maeeshat ka rujhan",
     "macroNote": "Pichle 24 maheene, har value jaise jaari hui thi (baad ki tabdeeli ke baghair)",
@@ -396,6 +400,11 @@
     "events": "Aane wale events",
     "noEvents": "Koi aane wala event nahin.",
     "notConfirmed": "tareekh tasdeeq nahin hui",
-    "pending": "Intezar"
+    "pending": "Intezar",
+    "table": "Chart ka data",
+    "date": "Tareekh",
+    "top": "Pehle 3",
+    "bottom": "Aakhri 3",
+    "all": "Dono"
   }
 }

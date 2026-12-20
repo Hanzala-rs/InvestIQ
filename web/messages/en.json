@@ -2,7 +2,10 @@
   "Nav": {
     "home": "InvestIQ home",
     "language": "Language",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "more": "More",
+    "menu": "Navigation",
+    "profile": "Profile"
   },
   "Disclaimer": {
     "text": "Educational information, not investment advice.",
@@ -43,7 +46,8 @@
     "trackRecord": "Track record",
     "calendar": "Event calendar",
     "dashboard": "Open the dashboard",
-    "dashboardNote": "Key numbers, sector heatmap, trends and upcoming events in one place."
+    "dashboardNote": "Key numbers, sector heatmap, trends and upcoming events in one place.",
+    "methodology": "Methodology"
   },
   "Simulator": {
     "title": "Rate simulator",
@@ -267,14 +271,14 @@
   "Assistant": {
     "open": "Assistant",
     "title": "InvestIQ Assistant",
-    "subtitle": "Explains our scores, tailwinds and headwinds",
-    "intro": "Ask which sectors look strong or weak, why a score moved, or what a rate change would do under our rules. Answers come from InvestIQ data and cite their sources.",
+    "subtitle": "Answers with sources",
+    "intro": "What would you like to explore?",
     "try": "Try asking",
     "s1": "Which sectors have the strongest outlook right now?",
     "s2": "Why is the banks score low?",
     "s3": "What happens to sectors if SBP cuts rates by 1%?",
     "label": "Message",
-    "placeholder": "Ask about scores, sectors or the economy…",
+    "placeholder": "Ask about the market…",
     "hint": "Press Enter to send, Shift+Enter for a new line.",
     "send": "Send",
     "thinking": "Thinking…",
@@ -350,8 +354,8 @@
     "subtitle": "Economy, sector scores and events at a glance",
     "asOf": "Data as of {date} PKT",
     "explore": "Explore",
-    "demoTitle": "Demo data.",
-    "demo": "Prices, economic figures and scores here are made up for testing the app. They are not real market data.",
+    "demoTitle": "Demo",
+    "demo": "Synthetic market data",
     "loading": "Loading…",
     "error": "Couldn't load this. Refresh to try again.",
     "noData": "No data yet.",
@@ -380,7 +384,7 @@
     "down": "down",
     "flat": "no change",
     "trends": "Sector score trends",
-    "trendsNote": "Top 3 sectors (solid lines) and bottom 3 (dashed), recent scoring dates",
+    "trendsNote": "Top three sectors shown solid, bottom three dashed",
     "trendsLabel": "Sector score trends from {from} to {to}. Latest: {list}",
     "macro": "Economy trends",
     "macroNote": "Last 24 months, each value as it was released (no later revisions)",
@@ -396,6 +400,11 @@
     "events": "Upcoming events",
     "noEvents": "No upcoming events.",
     "notConfirmed": "date not confirmed",
-    "pending": "Pending"
+    "pending": "Pending",
+    "table": "Chart data",
+    "date": "Date",
+    "top": "Top 3",
+    "bottom": "Bottom 3",
+    "all": "Both"
   }
 }
