@@ -93,3 +93,23 @@ class DocChunk(Base):
     chunk: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIM))
     ingested_at: Mapped[dt.datetime] = mapped_column(server_default=func.now())
+
+
+class ScoreExplanation(Base):
+    """Cached LLM text for one score row (ADR-014). A cache, not a signal; never changes scores."""
+
+    __tablename__ = "score_explanations"
+    __table_args__ = (
+        CheckConstraint("kind IN ('sector', 'stock')", name="kind"),
+        CheckConstraint("lang IN ('en', 'ur-roman')", name="lang"),
+    )
+
+    kind: Mapped[str] = mapped_column(String(8), primary_key=True)
+    subject: Mapped[str] = mapped_column(String(32), primary_key=True)  # sector id or ticker
+    date: Mapped[dt.date] = mapped_column(primary_key=True)
+    rule_version: Mapped[str] = mapped_column(String(32), primary_key=True)
+    lang: Mapped[str] = mapped_column(String(8), primary_key=True)
+    prompt_version: Mapped[str] = mapped_column(String(16), primary_key=True)
+    text: Mapped[str] = mapped_column(Text)
+    used_fallback: Mapped[bool]
+    created_at: Mapped[dt.datetime] = mapped_column(server_default=func.now())
