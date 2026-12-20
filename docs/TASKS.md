@@ -44,9 +44,9 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
 | P4.1 | `llm/` wrapper | in-review | `feat/p3-sector-heatmap` |
-| P4.2 | Explanation cards | in-progress | `feat/p3-sector-heatmap` (backend first) |
+| P4.2 | Explanation cards | in-progress | backend `97ead59`; web card in progress |
 | P4.3 | Output guardrails | in-review | `feat/p3-sector-heatmap` |
-| P4.4 | RAG index | todo | |
+| P4.4 | RAG index | in-progress | `feat/p3-sector-heatmap` |
 | P4.5 | "Ask the economy" chat | todo | |
 | P4.6 | LLM eval set + script | todo | |
 
