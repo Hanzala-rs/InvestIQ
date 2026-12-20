@@ -208,6 +208,9 @@ export default function StockDetail({
         ) : (
           <p>Stock scores will appear here after the methodology review.</p>
         )}
+        <Link href="/methodology#scores" className={`self-start ${LINK}`}>
+          How this score works
+        </Link>
       </Section>
       <Section id="valuation" title="Valuation">
         {/* shortcut: no fundamentals source yet; wire when one is licensed. */}

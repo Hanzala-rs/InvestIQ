@@ -1,3 +1,4 @@
+import Disclaimer from "../../Disclaimer";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ruleVersion } from "../bands";
@@ -19,9 +20,7 @@ export default function SectorPage({ params }: Params) {
       <Suspense fallback={<p role="status">Loading sector scores…</p>}>
         <Detail params={params} />
       </Suspense>
-      <p className="text-sm text-neutral-600 dark:text-neutral-400">
-        Educational information, not investment advice.
-      </p>
+      <Disclaimer />
     </main>
   );
 }

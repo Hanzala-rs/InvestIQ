@@ -1,3 +1,4 @@
+import Disclaimer from "./Disclaimer";
 import Link from "next/link";
 
 export default function Home() {
@@ -44,9 +45,7 @@ export default function Home() {
           Watchlist
         </Link>
       </p>
-      <p className="text-sm text-neutral-600 dark:text-neutral-400">
-        Educational information, not investment advice.
-      </p>
+      <Disclaimer />
     </main>
   );
 }

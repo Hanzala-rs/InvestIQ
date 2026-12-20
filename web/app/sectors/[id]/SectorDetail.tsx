@@ -78,6 +78,9 @@ function Detail({ id, ruleVersion }: { id: string; ruleVersion: string }) {
           <ScoreBadge latest={latest} />
           <Section id="breakdown" title="Score breakdown">
             <FactorTable latest={latest} />
+            <Link href="/methodology#scores" className={`self-start ${LINK}`}>
+              How this score works
+            </Link>
           </Section>
           <Section id="drivers" title="Macro drivers">
             {Object.keys(macro).length ? (

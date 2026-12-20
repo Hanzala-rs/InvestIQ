@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { STALE, daysAgo, fmtDate, getJson } from "../market/ui";
 import {
   BAND_CLASS,
+  LINK,
   LOAD_ERROR,
   REVIEW,
   band,
@@ -36,6 +37,9 @@ function Heatmap({ ruleVersion }: { ruleVersion: string }) {
         Sector scores, as of {fmtDate(state.date)}
         {daysAgo(state.date) > 3 ? STALE : ""}
       </h2>
+      <Link href="/methodology#bands" className={`self-start ${LINK}`}>
+        How the bands work
+      </Link>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {state.items.map((s) => {
           const b = band(s.total);

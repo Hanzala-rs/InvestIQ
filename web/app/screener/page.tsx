@@ -1,3 +1,4 @@
+import Disclaimer from "../Disclaimer";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ruleVersion } from "../sectors/bands";
@@ -27,9 +28,7 @@ export default function ScreenerPage({ searchParams }: Props) {
       <Suspense fallback={<p role="status">Loading screener…</p>}>
         <Body searchParams={searchParams} />
       </Suspense>
-      <p className="text-sm text-neutral-600 dark:text-neutral-400">
-        Educational information, not investment advice.
-      </p>
+      <Disclaimer />
     </main>
   );
 }
