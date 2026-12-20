@@ -4,7 +4,7 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — P3.4–P3.8 Sectors, stock page, screener, comparator, watchlist (+ #40 fixes) — READY FOR REVIEW
+## PR #TBD — P3.4–P3.9 Sectors, stock page, screener, comparator, watchlist, methodology (+ #40 fixes) — READY FOR REVIEW
 **Branch** `feat/p3-sector-heatmap` (from `develop` @ `acfa818`; one branch per round as Hanzala asked). Commits: `70a1074` #40 fixes (replies under #40), `9600e6c` P3.4. Task P3.4 (handoff §7): sector heatmap + sector detail (score breakdown, macro drivers).
 
 **What changed**
@@ -40,6 +40,12 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 - Home links "Compare" and "Watchlist". Tests: vitest 3 + 3, Playwright `tests/compare.spec.ts`, `tests/watchlist.spec.ts`. Screenshots: `docs/screenshots/p3-compare-{360,1280}.png`, `p3-compare-dark-768.png`, `p3-watchlist-{360,1280}.png`, `p3-watchlist-empty-360.png`.
 - Results (whole branch): web lint/typecheck/format clean, vitest 29, Playwright 14 passed + 2 skipped.
 - Gaps: at 360px the compare table scrolls sideways (third stock off-screen in the capture); not-public compare path covered by vitest only; no capture of the WatchButton; watchlist `added_at` assumed to carry a timezone.
+
+### Also on this branch: P3.9 Methodology page + disclaimer component — `ad5b7e8`
+- `/methodology` "How the scores work": `#scores` (0–100, deterministic, `rule_version` stored, explanations never change scores), `#bands` (from v1.yaml: Headwind < 40, Neutral 40–<60, Tailwind ≥ 60), `#macro` (indicator table — checked against v1.yaml rule by rule — macro weight 1.0, point-in-time, 36-month comparison per ADR-009), `#data` (SBP/PBS open data, no live PSX prices, scores hidden until the backtest review, PKT times), rule version line. Hand-copied from v1.yaml (comment: update per rules version).
+- `web/app/Disclaimer.tsx`: the exact §1 sentence in its own span + link "How the scores work"; replaces the inline copy on all 7 pages. Score links: "How this score works" → `/methodology#scores` on sector and stock detail, "How the bands work" → `#bands` under the heatmap.
+- Tests: vitest (sections + real band numbers + no banned words; disclaimer sentence + link), Playwright `tests/methodology.spec.ts`. Screenshots: `docs/screenshots/p3-methodology-{360,1280}.png`; the other P3 captures were re-taken and now show the disclaimer link.
+- Results: web lint/typecheck/format clean, vitest 32, Playwright 15 passed + 2 skipped.
 
 **Preliminary local review by Codex — 2026-12-20** | Verdict: Needs changes
 

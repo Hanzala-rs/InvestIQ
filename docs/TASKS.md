@@ -37,8 +37,8 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 | P3.6 | Screener | in-review | `feat/p3-sector-heatmap` |
 | P3.7 | Comparator | in-review | `feat/p3-sector-heatmap` |
 | P3.8 | Watchlist | in-review | `feat/p3-sector-heatmap` |
-| P3.9 | Methodology page + disclaimer component | in-progress | `feat/p3-sector-heatmap` |
-| P3.10 | English / Roman Urdu toggle | todo | |
+| P3.9 | Methodology page + disclaimer component | in-review | `feat/p3-sector-heatmap` |
+| P3.10 | English / Roman Urdu toggle | in-progress | `feat/p3-sector-heatmap` |
 
 ## Phase 4 — AI layer
 | ID | Task | Status | Branch / PR |
