@@ -48,7 +48,7 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 | P4.3 | Output guardrails | in-review | `feat/p3-sector-heatmap` |
 | P4.4 | RAG index | in-review | `feat/p3-sector-heatmap` |
 | P4.5 | "Ask the economy" chat | in-review | `feat/p3-sector-heatmap` |
-| P4.6 | LLM eval set + script | in-progress | `feat/p3-sector-heatmap` |
+| P4.6 | LLM eval set + script | in-review | `feat/p3-sector-heatmap` |
 
 ## Phase 5 — Live layer + extras
 | ID | Task | Status | Branch / PR |
