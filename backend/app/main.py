@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from app.api import (
     ask,
     calendar,
+    chat,
     compare,
     explanations,
     live,
@@ -24,6 +25,7 @@ app.include_router(me.router)
 app.include_router(notifications.router)
 app.include_router(explanations.router)
 app.include_router(ask.router)
+app.include_router(chat.router)
 app.include_router(simulate.router)
 app.include_router(track_record.router)
 app.include_router(calendar.router)

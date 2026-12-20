@@ -3,7 +3,7 @@
 --recorded (default, offline): every recorded_output must pass and every bad_output must be caught.
 --live: calls the configured LLM_PROVIDER with the real prompts; exit 1 below --min-pass.
 Adding a case = one line in cases.jsonl with kind "explain" (input: lang, source) or "ask"
-(input: lang, question, excerpts).
+(input: lang, question, excerpts) or "chat" (input: lang, messages, sources[{title, data}]).
 """
 
 import argparse
@@ -13,8 +13,9 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # so `app` imports as a script
+sys.path.insert(1, str(Path(__file__).resolve().parents[2]))  # chat sources import `pipeline`
 
-from app.llm import ask, explain  # noqa: E402
+from app.llm import ask, chat, explain  # noqa: E402
 from app.llm.client import LLMError, complete  # noqa: E402
 from app.llm.guardrails import check, normalize  # noqa: E402
 
@@ -28,7 +29,11 @@ def load_cases(path: Path = CASES) -> list[dict[str, Any]]:
 def score(case: dict[str, Any], text: str) -> list[str]:
     """Failure codes for one output (empty means pass)."""
     inp, exp = case["input"], case["expect"]
-    if case["kind"] == "ask":
+    if case["kind"] == "chat":
+        found = chat.violations(text, _chat_sources(inp))
+        if not exp["must_cite"]:
+            found = [f for f in found if f != "citation"]
+    elif case["kind"] == "ask":
         excerpts = inp["excerpts"]
         found = ask._violations(text, {"excerpts": excerpts}, len(excerpts))
         if not exp["must_cite"]:
@@ -43,9 +48,17 @@ def score(case: dict[str, Any], text: str) -> list[str]:
     return found
 
 
+def _chat_sources(inp: dict[str, Any]) -> list[chat.Source]:
+    return [chat.Source(s["title"], None, s["data"]) for s in inp["sources"]]
+
+
 def messages(case: dict[str, Any]) -> tuple[list[dict[str, str]], str, str]:
     """Same prompts the app sends: (messages, prompt_id, prompt_version)."""
     inp = case["input"]
+    if case["kind"] == "chat":
+        turns = chat.clean_turns(inp["messages"])
+        msgs = chat.build_messages(turns, _chat_sources(inp), inp["lang"])
+        return msgs, chat.PROMPT_ID, chat.PROMPT_VERSION
     if case["kind"] == "explain":
         system = f"{explain.SYSTEM_PROMPT} {explain.LANG_INSTRUCTION[inp['lang']]}"
         user = json.dumps(inp["source"], sort_keys=True)

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Suspense } from "react";
+import Assistant from "./assistant/Assistant";
 import HtmlLang from "./HtmlLang";
 import LocaleToggle from "./LocaleToggle";
 import "./globals.css";
@@ -22,6 +23,14 @@ function Header() {
       >
         InvestIQ
       </Link>
+      <nav className="ml-auto">
+        <Link
+          href="/dashboard"
+          className="text-sm font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300"
+        >
+          {t("dashboard")}
+        </Link>
+      </nav>
       <LocaleToggle />
     </header>
   );
@@ -37,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <HtmlLang />
             <Header />
             {children}
+            <Assistant />
           </NextIntlClientProvider>
         </Suspense>
       </body>

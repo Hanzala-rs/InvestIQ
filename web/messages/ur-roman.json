@@ -1,7 +1,8 @@
 {
   "Nav": {
     "home": "InvestIQ home",
-    "language": "Zabaan"
+    "language": "Zabaan",
+    "dashboard": "Dashboard"
   },
   "Disclaimer": {
     "text": "Educational information, not investment advice.",
@@ -40,7 +41,9 @@
     "ask": "Maeeshat se poochein",
     "simulate": "Rate simulator",
     "trackRecord": "Track record",
-    "calendar": "Event calendar"
+    "calendar": "Event calendar",
+    "dashboard": "Dashboard kholein",
+    "dashboardNote": "Aham numbers, sector heatmap, rujhan aur aane wale events ek jagah."
   },
   "Simulator": {
     "title": "Rate simulator",
@@ -258,16 +261,28 @@
     "footer": "Oopar diye gaye numbers ki khudkar wazahat · {date} tak"
   },
   "Ask": {
-    "title": "Maeeshat se poochein",
-    "intro": "Pakistan ki maeeshat ke baare mein sawal karein. Jawab sirf index kiye gaye SBP aur PBS documents se aate hain, aur har jawab ke saath us ke sources diye jate hain.",
-    "label": "Aap ka sawal",
-    "placeholder": "Maslan: Taaza monetary policy statement mein mehngai ke baare mein kya kaha gaya?",
-    "submit": "Poochein",
-    "loading": "Documents mein dhoond rahe hain…",
+    "title": "InvestIQ se poochein",
+    "intro": "InvestIQ scores, sectors aur maeeshat ke baare mein baat karein. Har jawab hamare data se aata hai aur us ke sources diye jate hain."
+  },
+  "Assistant": {
+    "open": "Assistant",
+    "title": "InvestIQ Assistant",
+    "subtitle": "Hamare scores, tailwinds aur headwinds samjhata hai",
+    "intro": "Poochein kaun se sectors mazboot ya kamzor lag rahe hain, koi score kyun badla, ya hamare rules ke mutabiq sood ki sharah badalne se kya hoga. Jawab InvestIQ data se aate hain aur sources batate hain.",
+    "try": "Yeh pooch kar dekhein",
+    "s1": "Abhi kaun se sectors ka outlook sab se mazboot hai?",
+    "s2": "Banks ka score kam kyun hai?",
+    "s3": "Agar SBP sood ki sharah 1% kam kare to sectors par kya asar hoga?",
+    "label": "Paigham",
+    "placeholder": "Scores, sectors ya maeeshat ke baare mein poochein…",
+    "hint": "Bhejne ke liye Enter, nayi line ke liye Shift+Enter dabayein.",
+    "send": "Bhejein",
+    "thinking": "Soch raha hai…",
     "error": "Jawab nahi mil saka. Dobara koshish karein.",
-    "answer": "Jawab",
     "sources": "Sources",
-    "noSources": "Koi milta julta source nahi mila, is liye jawab nahi banaya gaya."
+    "you": "Aap",
+    "clear": "Nayi chat",
+    "close": "Assistant band karein"
   },
   "TrackRecord": {
     "title": "Track record",
@@ -329,5 +344,58 @@
     "yourWatchlist": "Aap ki watchlist:",
     "noExposure": "aap ki watchlist ka koi stock in sectors mein nahin.",
     "signInHint": "Sign in karein taake dekhein aap ki watchlist ke kaun se stocks in sectors mein hain."
+  },
+  "Dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Maeeshat, sector scores aur events ek nazar mein",
+    "asOf": "Data {date} PKT tak",
+    "explore": "Mazeed dekhein",
+    "demoTitle": "Demo data.",
+    "demo": "Yahan ki qeematein, maeeshat ke figures aur scores sirf app test karne ke liye banaye gaye hain. Yeh asal market data nahin.",
+    "loading": "Load ho raha hai…",
+    "error": "Yeh load nahin ho saka. Dobara koshish ke liye refresh karein.",
+    "noData": "Abhi koi data nahin.",
+    "viewAll": "Sab dekhein",
+    "assistant": "Assistant",
+    "kpis": "Aham numbers",
+    "mood": "Market ka mood",
+    "moodNote": "{count} sectors ka average",
+    "strongest": "Sab se mazboot sector",
+    "weakest": "Sab se kamzor sector",
+    "policyRate": "Policy rate",
+    "cpi": "CPI mehngai (saal ba saal)",
+    "usdPkr": "USD/PKR",
+    "balance": "Tailwind / headwind",
+    "balanceNote": "{tail} tailwind, {head} headwind, {neutral} neutral",
+    "vsPrev": "{date} ke muqable {change}",
+    "released": "{date} ko jaari hua",
+    "heatmap": "Sector heatmap",
+    "heatmapNote": "Har sector ka taaza score. Wajah dekhne ke liye sector chunein.",
+    "legend": "Score scale",
+    "howBands": "Bands kaise kaam karte hain",
+    "movers": "Sab se zyada badlav",
+    "moversNote": "Pichli scoring date se score mein tabdeeli",
+    "noMovers": "Do scoring dates hone par tabdeeli nazar aayegi.",
+    "up": "upar",
+    "down": "neeche",
+    "flat": "koi tabdeeli nahin",
+    "trends": "Sector score ka rujhan",
+    "trendsNote": "Top 3 sectors (seedhi lakeer) aur neeche ke 3 (dashed), haaliya scoring dates",
+    "trendsLabel": "{from} se {to} tak sector scores ka rujhan. Taaza: {list}",
+    "macro": "Maeeshat ka rujhan",
+    "macroNote": "Pichle 24 maheene, har value jaise jaari hui thi (baad ki tabdeeli ke baghair)",
+    "macroLabel": "{name} {from} ({fromDate}) se {to} ({toDate}) tak gaya",
+    "signals": "Haaliya signals",
+    "hitRate": "hit rate, 3 maheene",
+    "signalsLogged": "{count} signals darj, ab tak {done} ka nateeja aaya",
+    "watchlist": "Aap ki watchlist",
+    "signedOut": "Apni watchlist yahan dekhne ke liye sign in karein.",
+    "watchEmpty": "Aap ki watchlist abhi khaali hai.",
+    "lastClose": "Aakhri close",
+    "change": "Tabdeeli",
+    "events": "Aane wale events",
+    "noEvents": "Koi aane wala event nahin.",
+    "notConfirmed": "tareekh tasdeeq nahin hui",
+    "pending": "Intezar"
   }
 }
