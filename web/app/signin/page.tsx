@@ -1,15 +1,20 @@
+import { useTranslations } from "next-intl";
 import SignInForm from "./SignInForm";
+import { PageHeader } from "../market/ui";
 
 export default function SignIn() {
+  const t = useTranslations("SignIn");
+  const p = useTranslations("PageHead");
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-6 py-16">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Sign in</h1>
-        <p className="text-neutral-700 dark:text-neutral-300">
-          We&apos;ll email you a sign-in link. No password needed.
-        </p>
+    <main className="iq-page flex max-w-md flex-1 flex-col justify-center gap-6 py-16">
+      <PageHeader
+        eyebrow={p("account")}
+        title={t("title")}
+        intro={t("intro")}
+      />
+      <div className="iq-card">
+        <SignInForm />
       </div>
-      <SignInForm />
     </main>
   );
 }

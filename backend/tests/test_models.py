@@ -13,7 +13,8 @@ EXPECTED_TABLES = {
     "signals_log",
     "signal_outcomes",
     "ingestion_runs",
-    "doc_chunks",
+    "rag_documents",
+    "rag_chunks",
     "users",
     "accounts",
     "signin_throttle",
@@ -21,6 +22,10 @@ EXPECTED_TABLES = {
     "verification_token",
     "user_profiles",
     "watchlist",
+    "notification_prefs",
+    "push_subscriptions",
+    "notifications_sent",
+    "score_explanations",
 }
 
 

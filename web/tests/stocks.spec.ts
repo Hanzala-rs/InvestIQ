@@ -55,6 +55,13 @@ test("stock page with price, score and flows", async ({ page }) => {
     }),
   );
 
+  // P5.3: SSE is route-mocked; the real source is the mock feed via Redis.
+  await page.route("**/api/live/HBL", (route) =>
+    route.fulfill({
+      contentType: "text/event-stream",
+      body: `event: tick\ndata: ${JSON.stringify({ ticker: "HBL", ts: "2026-12-20T05:00:00+00:00", price: 151.5, volume: 10, source: "mock" })}\n\n`,
+    }),
+  );
   await page.goto("/stocks/HBL");
   await expect(
     page.getByRole("heading", { level: 1, name: "Habib Bank Limited" }),
@@ -66,11 +73,18 @@ test("stock page with price, score and flows", async ({ page }) => {
   await expect(
     page.getByText("Educational information, not investment advice."),
   ).toBeVisible();
+  await expect(page.getByText("Mock feed")).toBeVisible();
+  await expect(
+    page.getByText("151.50 PKR at 10:00:00 PKT", { exact: true }).first(), // visible copy; 2nd is the sr-only announcement
+  ).toBeVisible();
   for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await page.screenshot({
       path: `../docs/screenshots/p3-stock-${width}.png`,
       fullPage: true,
+    });
+    await page.locator("section[aria-labelledby=price]").screenshot({
+      path: `../docs/screenshots/p5-live-${width}.png`,
     });
   }
   await page.emulateMedia({ colorScheme: "dark" });

@@ -1,8 +1,10 @@
+import { useTranslations } from "next-intl";
 import Disclaimer from "../Disclaimer";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ruleVersion } from "../sectors/bands";
 import Screener, { type Filters } from "./Screener";
+import { PageHeader } from "../market/ui";
 
 export const metadata: Metadata = { title: "Screener" };
 
@@ -22,10 +24,22 @@ async function Body({ searchParams }: Props) {
 }
 
 export default function ScreenerPage({ searchParams }: Props) {
+  const t = useTranslations("Screener");
+  const p = useTranslations("PageHead");
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-bold tracking-tight">Screener</h1>
-      <Suspense fallback={<p role="status">Loading screener…</p>}>
+    <main className="iq-page flex flex-1 flex-col gap-6">
+      <PageHeader
+        eyebrow={p("tools")}
+        title={t("title")}
+        intro={p("screenerIntro")}
+      />
+      <Suspense
+        fallback={
+          <p role="status" className="text-sm text-muted">
+            {t("loading")}
+          </p>
+        }
+      >
         <Body searchParams={searchParams} />
       </Suspense>
       <Disclaimer />

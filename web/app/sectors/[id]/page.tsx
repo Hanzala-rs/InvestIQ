@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Disclaimer from "../../Disclaimer";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -15,9 +16,16 @@ async function Detail({ params }: Params) {
 }
 
 export default function SectorPage({ params }: Params) {
+  const t = useTranslations("Common");
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6">
-      <Suspense fallback={<p role="status">Loading sector scores…</p>}>
+    <main className="iq-page flex max-w-4xl flex-1 flex-col gap-6">
+      <Suspense
+        fallback={
+          <p role="status" className="text-sm text-muted">
+            {t("loadingSectorScores")}
+          </p>
+        }
+      >
         <Detail params={params} />
       </Suspense>
       <Disclaimer />

@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
+import ScorePath from "./ScorePath";
+import s from "./ScorePath.module.css";
 
 export const metadata: Metadata = { title: "How the scores work" };
 
@@ -46,109 +49,82 @@ const INDICATORS: [string, string, string][] = [
 ];
 
 const h2 = "text-xl font-semibold tracking-tight";
-const body = "flex flex-col gap-3 leading-relaxed";
+const body = "iq-card flex flex-col gap-3 leading-relaxed";
 
 export default function MethodologyPage() {
+  const t = useTranslations("Methodology");
+  const c = useTranslations("Common");
+  const d = useTranslations("Disclaimer");
+  const v = { version: RULE_VERSION };
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-bold tracking-tight">How the scores work</h1>
+    <main className={`iq-page ${s.page} flex flex-1 flex-col gap-6`}>
+      <ScorePath version={RULE_VERSION} lo={HEADWIND_BELOW} hi={TAILWIND_FROM}>
+        <h1 className="iq-h1">{t("title")}</h1>
+      </ScorePath>
 
-      <section id="scores" className={body}>
-        <h2 className={h2}>What a score is</h2>
-        <p>
-          Every sector score is a number from 0 to 100. It is worked out by
-          fixed, published rules: the same data and the same rules always give
-          the same score. Each stored score keeps the rule version that made it.
-          Written explanations only describe a score; they never change it.
-        </p>
-      </section>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section id="scores" className={body} data-reveal="">
+          <h2 className={h2}>{t("whatTitle")}</h2>
+          <p>{t("whatBody")}</p>
+        </section>
 
-      <section id="bands" className={body}>
-        <h2 className={h2}>Headwind, neutral, tailwind</h2>
-        <p>
-          Scores are grouped into three bands. These numbers come straight from
-          the {RULE_VERSION} rules file:
-        </p>
-        <ul className="list-disc pl-6">
-          <li>Headwind: below {HEADWIND_BELOW}</li>
-          <li>
-            Neutral: {HEADWIND_BELOW} up to (not including) {TAILWIND_FROM}
-          </li>
-          <li>Tailwind: {TAILWIND_FROM} or above</li>
-        </ul>
-        <p>
-          A band describes current conditions for a sector. It is not a forecast
-          of prices or returns.
-        </p>
-      </section>
+        <section id="bands" className={body} data-reveal="">
+          <h2 className={h2}>{t("bandsTitle")}</h2>
+          <p>{t("bandsIntro", v)}</p>
+          <ul className="list-disc pl-6">
+            <li>{t("headwind", { n: HEADWIND_BELOW })}</li>
+            <li>{t("neutral", { lo: HEADWIND_BELOW, hi: TAILWIND_FROM })}</li>
+            <li>{t("tailwind", { n: TAILWIND_FROM })}</li>
+          </ul>
+          <p>{t("bandsNote")}</p>
+        </section>
 
-      <section id="macro" className={body}>
-        <h2 className={h2}>How macro data feeds sector scores</h2>
-        <p>
-          Each sector group has a few rules. A rule links one indicator to the
-          group and says whether a rise helps (tailwind) or hurts (headwind).
-          The latest reading is compared with the last 36 months of the same
-          indicator, then the rules are combined using their weights.
-        </p>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-neutral-300 dark:border-neutral-700">
-                <th className="py-2 pr-4">Indicator</th>
-                <th className="py-2 pr-4">Series</th>
-                <th className="py-2">Effect</th>
-              </tr>
-            </thead>
-            <tbody>
-              {INDICATORS.map(([name, series, effect]) => (
-                <tr
-                  key={series}
-                  className="border-b border-neutral-200 align-top dark:border-neutral-800"
-                >
-                  <td className="py-2 pr-4">{name}</td>
-                  <td className="py-2 pr-4 font-mono text-xs break-all">
-                    {series}
-                  </td>
-                  <td className="py-2">{effect}</td>
+        <section id="macro" className={`${body} lg:col-span-2`} data-reveal="">
+          <h2 className={h2}>{t("macroTitle")}</h2>
+          <p>{t("macroBody")}</p>
+          {/* shortcut: indicator names and effects stay English (long rule text); translate with the rules file. */}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-line">
+                  <th className="py-2 pr-4">{c("indicator")}</th>
+                  <th className="py-2 pr-4">{t("series")}</th>
+                  <th className="py-2">{c("effect")}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p>
-          Factor weights in {RULE_VERSION}: macro 1.0. Other factors will be
-          added as their data becomes available.
-        </p>
-        <p>
-          Scores are point-in-time: a score for a given date only uses data
-          released on or before that date.
-        </p>
-      </section>
+              </thead>
+              <tbody>
+                {INDICATORS.map(([name, series, effect]) => (
+                  <tr key={series} className="border-b border-line align-top">
+                    <td className="py-2 pr-4">{name}</td>
+                    <td className="py-2 pr-4 font-mono text-xs break-all text-muted">
+                      {series}
+                    </td>
+                    <td className="py-2">{effect}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>{t("weights", v)}</p>
+          <p>{t("pointInTime")}</p>
+        </section>
 
-      <section id="data" className={body}>
-        <h2 className={h2}>Data sources and limits</h2>
-        <ul className="list-disc pl-6">
-          <li>
-            Macro data comes from State Bank of Pakistan and Pakistan Bureau of
-            Statistics open data.
-          </li>
-          <li>
-            There are no live PSX prices yet. We are waiting for a licensed feed
-            and do not scrape prices.
-          </li>
-          <li>
-            Scores stay hidden on the site until the backtest review is done.
-          </li>
-          <li>Times are shown in Pakistan time.</li>
-        </ul>
-      </section>
+        <section id="data" className={body} data-reveal="">
+          <h2 className={h2}>{t("dataTitle")}</h2>
+          <ul className="list-disc pl-6">
+            <li>{t("data1")}</li>
+            <li>{t("data2")}</li>
+            <li>{t("data3")}</li>
+            <li>{t("data4")}</li>
+          </ul>
+        </section>
+      </div>
 
-      <p className="text-sm">
-        Rule version: {RULE_VERSION}. Older rule versions are kept unchanged, so
-        past scores can always be traced to the rules that made them.
+      <p className="text-sm" data-reveal="">
+        {t("ruleVersion", v)}
       </p>
-      <p className="text-sm text-neutral-600 dark:text-neutral-400">
-        Educational information, not investment advice.
+      <p className="text-sm text-muted">
+        {d("text")} {d("local")}
       </p>
     </main>
   );

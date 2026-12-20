@@ -1,0 +1,184 @@
+/* The drawn path on /methodology. Scroll writes stroke offsets and the rider directly;
+   nothing here transitions a property the loop writes every frame. */
+.stage {
+  --a: var(--accent);
+  --ln: var(--line);
+  --mu: var(--muted);
+  --cd: var(--card);
+  position: relative;
+}
+.stage[data-live] {
+  height: 360svh;
+}
+.pin {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 2.4vh, 1.75rem);
+  padding-block: 1.5rem 2.5rem;
+}
+.stage[data-live] .pin {
+  position: sticky;
+  top: var(--bar, 0px);
+  height: calc(100svh - var(--bar, 0px));
+  justify-content: center;
+  overflow: hidden;
+}
+.head {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+}
+
+.svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ghost {
+  fill: none;
+  stroke: var(--mu);
+  stroke-opacity: 0.4;
+  stroke-width: 2;
+  stroke-dasharray: 3 8;
+}
+.leg {
+  fill: none;
+  stroke: var(--a);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+}
+.node circle {
+  fill: var(--cd);
+  stroke: var(--ln);
+  stroke-width: 2;
+  transition:
+    fill 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    stroke 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.node text {
+  font:
+    600 15px var(--font-jetbrains, ui-monospace),
+    monospace;
+  fill: var(--mu);
+}
+.node[data-lit] circle {
+  fill: var(--a);
+  stroke: var(--a);
+}
+.node[data-lit] text {
+  fill: var(--cd);
+}
+.rider circle {
+  fill: var(--a);
+  opacity: 0.22;
+}
+.stage:not([data-live]) .rider {
+  display: none;
+}
+
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ln);
+  border-radius: 6px;
+  font-family: var(--font-jetbrains, ui-monospace), monospace;
+  font-variant-numeric: tabular-nums;
+}
+.ex {
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mu);
+}
+.value {
+  font-size: 0.9375rem;
+}
+.value b {
+  font-weight: 600;
+}
+
+.list {
+  display: grid;
+  gap: 0.75rem;
+}
+.item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  gap: 0.125rem 0.75rem;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.num {
+  font-family: var(--font-jetbrains, ui-monospace), monospace;
+  font-size: 0.75rem;
+  color: var(--mu);
+  padding-top: 0.2rem;
+}
+.title {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.body {
+  grid-column: 2;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--mu);
+}
+.stage[data-live] .item:not([data-lit]) {
+  opacity: 0.4;
+}
+.stage[data-live] .item[data-on] .title {
+  color: var(--a);
+}
+
+@media (max-width: 1023px) {
+  .stage[data-live] .item:not([data-on]) .body {
+    display: none;
+  }
+  .leg {
+    stroke-width: 7;
+  }
+  .node circle {
+    r: 22px;
+  }
+  .node text {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .list {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.25rem;
+  }
+  .item {
+    grid-template-columns: 1fr;
+  }
+  .body {
+    grid-column: 1;
+  }
+}
+
+/* Reveals below the stage: visible without JS, hidden only once the script marks the page. */
+.page[data-js] [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.page[data-js] [data-reveal][data-in] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page[data-js] [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

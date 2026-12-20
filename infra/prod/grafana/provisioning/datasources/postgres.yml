@@ -1,0 +1,18 @@
+# shortcut: the API exposes no Prometheus metrics yet, so Grafana reads Postgres directly
+# (data freshness, signal volume). Add prometheus-fastapi-instrumentator + Prometheus when
+# request latency/error panels are needed.
+apiVersion: 1
+datasources:
+  - name: InvestIQ Postgres
+    uid: investiq-pg
+    type: grafana-postgresql-datasource
+    url: $PG_HOST
+    user: $PG_USER
+    jsonData:
+      database: $PG_DB
+      sslmode: disable
+      timescaledb: true
+      postgresVersion: 1600
+    secureJsonData:
+      password: $PG_PASSWORD
+    isDefault: true
