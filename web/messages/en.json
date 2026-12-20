@@ -36,7 +36,8 @@
     "sectors": "Sectors",
     "screener": "Screener",
     "compare": "Compare",
-    "watchlist": "Watchlist"
+    "watchlist": "Watchlist",
+    "ask": "Ask the economy"
   },
   "Market": {
     "title": "Market overview",
@@ -224,5 +225,17 @@
     "loading": "Loading explanation…",
     "unavailable": "Explanation not available yet.",
     "footer": "Generated explanation of the numbers above · as of {date}"
+  },
+  "Ask": {
+    "title": "Ask the economy",
+    "intro": "Ask about Pakistan's economy. Answers come only from indexed SBP and PBS documents, and each one lists its sources.",
+    "label": "Your question",
+    "placeholder": "e.g. What did the latest monetary policy statement say about inflation?",
+    "submit": "Ask",
+    "loading": "Searching the documents…",
+    "error": "Couldn't get an answer. Please try again.",
+    "answer": "Answer",
+    "sources": "Sources",
+    "noSources": "No matching source was found, so no answer was generated."
   }
 }

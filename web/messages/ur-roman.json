@@ -36,7 +36,8 @@
     "sectors": "Sectors",
     "screener": "Screener",
     "compare": "Muqabla",
-    "watchlist": "Watchlist"
+    "watchlist": "Watchlist",
+    "ask": "Maeeshat se poochein"
   },
   "Market": {
     "title": "Market ka jaiza",
@@ -224,5 +225,17 @@
     "loading": "Wazahat load ho rahi hai…",
     "unavailable": "Wazahat abhi dastiyab nahi.",
     "footer": "Oopar diye gaye numbers ki khudkar wazahat · {date} tak"
+  },
+  "Ask": {
+    "title": "Maeeshat se poochein",
+    "intro": "Pakistan ki maeeshat ke baare mein sawal karein. Jawab sirf index kiye gaye SBP aur PBS documents se aate hain, aur har jawab ke saath us ke sources diye jate hain.",
+    "label": "Aap ka sawal",
+    "placeholder": "Maslan: Taaza monetary policy statement mein mehngai ke baare mein kya kaha gaya?",
+    "submit": "Poochein",
+    "loading": "Documents mein dhoond rahe hain…",
+    "error": "Jawab nahi mil saka. Dobara koshish karein.",
+    "answer": "Jawab",
+    "sources": "Sources",
+    "noSources": "Koi milta julta source nahi mila, is liye jawab nahi banaya gaya."
   }
 }

@@ -9,6 +9,7 @@ const LINKS = [
   "screener",
   "compare",
   "watchlist",
+  "ask",
 ] as const;
 
 export default function Home() {
