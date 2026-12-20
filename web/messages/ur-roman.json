@@ -37,7 +37,21 @@
     "screener": "Screener",
     "compare": "Muqabla",
     "watchlist": "Watchlist",
-    "ask": "Maeeshat se poochein"
+    "ask": "Maeeshat se poochein",
+    "simulate": "Rate simulator",
+    "trackRecord": "Track record"
+  },
+  "Simulator": {
+    "title": "Rate simulator",
+    "intro": "Agar SBP policy rate badle to kya hoga? Dekhein hamare rules ke mutabiq har sector ka score kaise badlega, baaqi sab wesa hi rehte hue.",
+    "changeLabel": "Policy rate mein tabdeeli",
+    "option": "{pp} percentage points",
+    "note": "Yeh hamare scoring rules par ek what-if hai, forecast nahin.",
+    "caption": "Sector scores abhi aur policy rate {pp} pp ke saath",
+    "now": "Abhi",
+    "whatIf": "What-if",
+    "change": "Tabdeeli",
+    "bandSame": "{band} (koi tabdeeli nahin)"
   },
   "Market": {
     "title": "Market ka jaiza",
@@ -237,5 +251,38 @@
     "answer": "Jawab",
     "sources": "Sources",
     "noSources": "Koi milta julta source nahi mila, is liye jawab nahi banaya gaya."
+  },
+  "TrackRecord": {
+    "title": "Track record",
+    "intro": "Har shaya shuda signal, aur uske baad kya hua — sahi aur ghalat dono.",
+    "review": "Track record methodology review ke baad yahan nazar aayega.",
+    "loading": "Track record load ho raha hai…",
+    "error": "Track record load nahi ho saka. Dobara koshish ke liye refresh karein.",
+    "empty": "Is rule version ke liye abhi koi signal shaya nahi hua.",
+    "horizon": "Signal ke baad ka arsa",
+    "h1m": "1 mahina",
+    "h3m": "3 mahine",
+    "h6m": "6 mahine",
+    "hitRate": "Hit rate",
+    "hitsOf": "{total} directional signals mein se {hits}",
+    "misses": "Misses",
+    "missesNote": "Neeche poori fehrist mein",
+    "avgReturn": "Ausat return",
+    "signals": "{count} signals",
+    "definition": "Hit ka matlab: tailwind ke baad izafa, ya headwind ke baad kami, chune gaye arse mein. Neutral signals aur jin ka nateeja abhi baqi hai, hit rate mein shamil nahi.",
+    "caption": "Shaya shuda signals aur {horizon} baad ka return, naye pehle",
+    "date": "Tareekh",
+    "entity": "Sector",
+    "signal": "Signal",
+    "outcome": "Return",
+    "result": "Nateeja",
+    "tailwind": "Tailwind",
+    "headwind": "Headwind",
+    "neutral": "Neutral",
+    "r_hit": "Hit",
+    "r_miss": "Miss",
+    "r_neutral": "Shamil nahi",
+    "r_pending": "Baqi",
+    "note": "Guzishta signals mustaqbil ke nataij ka wada nahi karte."
   }
 }

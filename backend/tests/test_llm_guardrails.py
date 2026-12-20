@@ -1,4 +1,4 @@
-from app.llm.guardrails import check, guarded
+from app.llm.guardrails import check, guarded, normalize
 
 SRC = {"ticker": "HBL", "score": 61.37, "factors": [{"name": "momentum", "z": -1.25}]}
 
@@ -28,3 +28,17 @@ def test_guarded_retries_then_falls_back() -> None:
     bad = guarded(lambda: "Buy now.", SRC, fallback="No explanation available.")
     assert bad.used_fallback and bad.text == "No explanation available."
     assert bad.violations == ["banned_word"]
+
+
+def test_normalize_typographic_unicode() -> None:
+    raw = "KSE\u2011100 fell \u20113.1\u202f% in Nov\u00a02026 "
+    raw += "\u30101\u3011 \uff3b2\uff3d \u201cok\u201d"
+    assert normalize(raw) == 'KSE-100 fell -3.1 % in Nov 2026 [1] [2] "ok"'
+    assert not check(normalize("3.1\u202f%"), {"x": "3.1"})
+
+
+def test_prompts_have_no_banned_words() -> None:
+    from app.llm import ask, explain
+
+    for prompt in (ask.SYSTEM_PROMPT, explain.SYSTEM_PROMPT, *ask.LANG_INSTRUCTION.values()):
+        assert "banned_word" not in check(prompt, {})

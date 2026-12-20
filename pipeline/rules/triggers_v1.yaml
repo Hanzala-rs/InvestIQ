@@ -1,0 +1,16 @@
+# Live trigger rules (P5.2, ADR-018). Deterministic; every alert stores this `version`.
+# Released versions are never edited in place: copy to triggers_v2.yaml and bump `version`.
+version: "v1"
+rules:
+  - id: move_2pct
+    kind: price_move_pct # |price vs session open| >= pct
+    params: { pct: 2.0 }
+    cooldown_seconds: 900
+  - id: volume_3x
+    kind: volume_spike # volume >= multiple x mean of the last `window` ticks
+    params: { multiple: 3.0, window: 20 }
+    cooldown_seconds: 900
+  - id: level_cross
+    kind: cross_level # price crosses a configured level, per ticker
+    params: { levels: {} } # e.g. { LUCK: [800.0] }
+    cooldown_seconds: 900

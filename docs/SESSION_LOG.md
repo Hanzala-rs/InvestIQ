@@ -441,3 +441,15 @@
 - In progress: P4.2 web card; P4.4 RAG index. Push held until Hanzala asks.
 - Next: P4.5 "Ask the economy" chat, P4.6 eval set.
 - Blockers / questions for Hanzala: Azure OpenAI endpoint, key, deployment (put in local .env); confirm Roman Urdu disclaimer wording; P2.6 sign-off; fundamentals source; Docker down here so DB tests not run since the sector-history fix.
+
+## 2026-12-21 (Phase 4 done, Phase 5 started) — Claude
+- Done: P4.2 web card, P4.4 RAG index, P4.5 "Ask the economy" (`/ask`), P4.6 eval set (54 cases, CI offline); Groq provider (Hanzala: use Groq until Azure; key in local .env only; model openai/gpt-oss-120b) + reasoning tuning; explain prompt v2; P5.1 mock feed. Full suite incl. DB green (349).
+- In progress: P5.2 Redis Streams + triggers, P5.5 track record, P5.7 rate simulator; live eval run against Groq.
+- Next: P5.3 SSE prices, P5.4 notifications, P5.6 calendar (needs a portfolio concept), P5.8 deploy.
+- Blockers / questions for Hanzala: Azure endpoint/key/deployments (then set LLM_PROVIDER=azure and EMBED_PROVIDER=azure); rotate the Groq key (it was pasted in chat); SBP/PBS report files for `data/rag/`; confirm Roman Urdu wording; P2.6 sign-off; branch is very large — consider splitting the push.
+
+## 2026-12-21 (push prepared) — Claude
+- Done: P5.2 Redis Streams + triggers, P5.5 track record, P5.7 rate simulator, live-eval fixes (output normalisation, ask prompt v2). Full suite at the tip: pytest 361 with DB, evals 54 OK, vitest 43, Playwright 20 + 2 skipped.
+- Push: split into three stacked PRs (A `feat/p3-pages` → develop, B `feat/p4-ai-layer` → A, C `feat/p5-live-and-evals` → B); instructions in handoff §13.
+- Next: after merges — P5.3 SSE prices, P5.4 notifications, P5.6 calendar, P5.8 deploy; one live eval run when Groq's limit resets.
+- Blockers / questions for Hanzala: Azure details; rotate the Groq key; is `signal_outcomes.value` already a percent?; SBP/PBS files for `data/rag/`; Roman Urdu wording; P2.6 sign-off.

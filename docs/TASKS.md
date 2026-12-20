@@ -48,16 +48,16 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 | P4.3 | Output guardrails | in-review | `feat/p3-sector-heatmap` |
 | P4.4 | RAG index | in-review | `feat/p3-sector-heatmap` |
 | P4.5 | "Ask the economy" chat | in-review | `feat/p3-sector-heatmap` |
-| P4.6 | LLM eval set + script | in-progress | `feat/p3-sector-heatmap` |
+| P4.6 | LLM eval set + script | in-review | `feat/p3-sector-heatmap` |
 
 ## Phase 5 — Live layer + extras
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
-| P5.1 | Live feed adapter + mock feed | in-progress | `feat/p3-sector-heatmap` |
-| P5.2 | Redis Streams + trigger rules | todo | |
+| P5.1 | Live feed adapter + mock feed | in-review | `feat/p3-sector-heatmap` |
+| P5.2 | Redis Streams + trigger rules | in-review | `feat/p3-sector-heatmap` |
 | P5.3 | SSE price updates in UI | todo | |
 | P5.4 | Web push + email, morning brief | todo | |
-| P5.5 | Public track record page | todo | |
+| P5.5 | Public track record page | in-review | `feat/p3-sector-heatmap` |
 | P5.6 | Event calendar | todo | |
-| P5.7 | Rate simulator | todo | |
+| P5.7 | Rate simulator | in-review | `feat/p3-sector-heatmap` |
 | P5.8 | Production deploy | todo | |

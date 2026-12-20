@@ -10,6 +10,8 @@ const LINKS = [
   "compare",
   "watchlist",
   "ask",
+  "simulate",
+  "trackRecord",
 ] as const;
 
 export default function Home() {
@@ -22,7 +24,10 @@ export default function Home() {
         {LINKS.map((k, i) => (
           <span key={k}>
             {i > 0 && " · "}
-            <Link href={`/${k}`} className={LINK}>
+            <Link
+              href={`/${k === "trackRecord" ? "track-record" : k}`}
+              className={LINK}
+            >
               {t(k)}
             </Link>
           </span>

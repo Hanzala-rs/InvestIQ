@@ -49,6 +49,32 @@ _PREDICTION = re.compile(
 _NUMBER = re.compile(r"(?<![A-Za-z\d.])[-+]?\d[\d,]*(?:\.\d+)?")
 
 
+# Models emit typographic Unicode (narrow nbsp, non-breaking hyphens, fullwidth brackets) that
+# would hide numbers and [n] markers from the checks; map it to ASCII before checking/storing.
+_TYPO = str.maketrans(
+    {
+        "\u00a0": " ",
+        "\u2009": " ",
+        "\u202f": " ",
+        "\u2010": "-",
+        "\u2011": "-",
+        "\u2012": "-",
+        "\u2013": "-",
+        "\u2212": "-",
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+    }
+)
+_ODD_CITE = re.compile(r"[\u3010\uff3b\u3016\u3014]\s*(\d+)\s*[\u3011\uff3d\u3017\u3015]")
+
+
+def normalize(text: str) -> str:
+    """ASCII-fy typographic spaces, dashes and quotes; turn 【1】/［1］ into [1]."""
+    return _ODD_CITE.sub(r"[\1]", text.translate(_TYPO))
+
+
 def _numbers_in(text: str) -> Iterator[str]:
     for m in _NUMBER.finditer(text):
         yield m.group().lstrip("+-").replace(",", "")
