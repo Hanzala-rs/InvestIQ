@@ -97,3 +97,15 @@ Short ADRs. Claude writes, Hanzala approves.
 - **Reason:** handoff P5.1 and the hard rule against scraping live PSX prices: the rest of P5 (Redis Streams, alerts) is built against the interface so a licensed feed plugs in without changes.
 - **Limits:** mock prices are synthetic and must never be shown as real quotes. No market-hours calendar. The CLI does not read the DB (starts at 100.00). Publishing to Redis Streams is P5.2.
 - **Status:** proposed.
+
+## ADR-019 — Rate simulator reuses pipeline scoring in the API (2026-12-20)
+- **Decision:** `GET /api/simulate/policy-rate` (`backend/app/api/simulate.py`) imports `pipeline.rules.loader`, `pipeline.scoring.macro`, `composer` and `signals` directly — the first backend module to import `pipeline.*`. It loads `macro_series` rows with `release_date <= as_of`, shifts the latest published policy-rate value by `change_bp/100` pp (all else equal), and runs the real `macro_factor` + `compose` twice (base and what-if). `change_bp` is bounded to −500…+500 in steps of 25 (422 otherwise); the response carries `rule_version` and a "not a forecast" note. The pipeline already imports `app.models`, so both packages run from the repo root with `backend` on the path (pytest: root `conftest.py`; uvicorn: run from the repo root with `PYTHONPATH=backend`).
+- **Reason:** handoff §1/§4 — scores are deterministic and come from config; a second implementation of the scoring math in the API could drift from the live scores.
+- **Limits:** base totals are recomputed, not read from `sector_scores`, so they equal the stored scores only when the macro data hasn't changed since the scoring run. Macro factor only (the only factor in v1). Recomputes on every request (cheap: one small query, pure Python).
+- **Status:** proposed.
+
+## ADR-018 — Redis Streams + live trigger rules (2026-12-20)
+- **Decision:** `pipeline/live/`: ticks from `get_feed()` (mock only) are XADDed to stream `ticks` (MAXLEN ~10000). `consume()` reads with a consumer group (XREADGROUP), runs `TriggerEngine`, XADDs each alert to stream `alerts` as `{rule_id, rule_version, ticker, ts, value, message}`, then XACKs the tick. Rules come from `pipeline/rules/triggers_<TRIGGER_RULES_VERSION>.yaml` (kinds `price_move_pct`, `volume_spike`, `cross_level`; each with `cooldown_seconds` per ticker+rule, measured on tick time so runs are deterministic). Messages are neutral facts and end "(mock feed)." for mock ticks. Deps: `redis`; dev `fakeredis` for tests.
+- **Reason:** handoff P5.2 / §4 live triggers; Streams give replay and at-least-once delivery without a new broker.
+- **Limits:** trigger state (session open, volume window, cooldowns) is in memory per consumer, and "open" is the first tick seen; no market-hours calendar. Alerts are not persisted or delivered to users yet (P5.4 reads the `alerts` stream). Crash between XADD alert and XACK can duplicate an alert.
+- **Status:** proposed.

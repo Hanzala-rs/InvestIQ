@@ -37,7 +37,21 @@
     "screener": "Screener",
     "compare": "Compare",
     "watchlist": "Watchlist",
-    "ask": "Ask the economy"
+    "ask": "Ask the economy",
+    "simulate": "Rate simulator",
+    "trackRecord": "Track record"
+  },
+  "Simulator": {
+    "title": "Rate simulator",
+    "intro": "What if SBP moves the policy rate? See how each sector score would shift under our rules, with everything else unchanged.",
+    "changeLabel": "Change in policy rate",
+    "option": "{pp} percentage points",
+    "note": "A what-if on our scoring rules, not a forecast.",
+    "caption": "Sector scores now and with the policy rate {pp} pp",
+    "now": "Now",
+    "whatIf": "What-if",
+    "change": "Change",
+    "bandSame": "{band} (no change)"
   },
   "Market": {
     "title": "Market overview",
@@ -237,5 +251,38 @@
     "answer": "Answer",
     "sources": "Sources",
     "noSources": "No matching source was found, so no answer was generated."
+  },
+  "TrackRecord": {
+    "title": "Track record",
+    "intro": "Every signal we have published, with what happened next — hits and misses alike.",
+    "review": "The track record will appear here after the methodology review.",
+    "loading": "Loading track record…",
+    "error": "Couldn't load the track record. Refresh to try again.",
+    "empty": "No signals published yet for this rule version.",
+    "horizon": "Period after the signal",
+    "h1m": "1 month",
+    "h3m": "3 months",
+    "h6m": "6 months",
+    "hitRate": "Hit rate",
+    "hitsOf": "{hits} of {total} directional signals",
+    "misses": "Misses",
+    "missesNote": "Shown in full below",
+    "avgReturn": "Average return",
+    "signals": "{count} signals listed",
+    "definition": "A hit is a tailwind followed by a rise, or a headwind followed by a fall, over the chosen period. Neutral signals and signals still waiting for an outcome are not counted in the hit rate.",
+    "caption": "Published signals and their return after {horizon}, newest first",
+    "date": "Date",
+    "entity": "Sector",
+    "signal": "Signal",
+    "outcome": "Return",
+    "result": "Result",
+    "tailwind": "Tailwind",
+    "headwind": "Headwind",
+    "neutral": "Neutral",
+    "r_hit": "Hit",
+    "r_miss": "Miss",
+    "r_neutral": "Not counted",
+    "r_pending": "Pending",
+    "note": "Past signals do not promise future results."
   }
 }
