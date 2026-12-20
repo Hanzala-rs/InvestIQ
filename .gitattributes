@@ -1,0 +1,2 @@
+# Shell scripts run inside Linux containers / on the VPS: keep LF on every checkout
+*.sh text eol=lf
