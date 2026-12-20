@@ -5,10 +5,13 @@
 Logs metadata only (ids, tokens, latency, cost, outcome); never prompt text, output or keys.
 """
 
+import hashlib
 import logging
+import math
 import os
 import time
 from dataclasses import dataclass
+from typing import Any
 
 import httpx
 
@@ -82,18 +85,58 @@ def complete(
     if provider != "azure":
         raise LLMError(f"unknown LLM_PROVIDER {provider!r} (use 'azure' or 'fake')")
 
+    deployment = _env("AZURE_OPENAI_DEPLOYMENT")
+    body = {"messages": messages, "max_tokens": max_tokens, "temperature": temperature}
+    start = time.monotonic()
+    data, attempts = _azure_post(
+        deployment, "chat/completions", body, prompt_id, prompt_version, transport
+    )
+    usage = data.get("usage", {})
+    in_tok = int(usage.get("prompt_tokens", 0))
+    out_tok = int(usage.get("completion_tokens", 0))
+    latency_ms = int((time.monotonic() - start) * 1000)
+    result = LLMResult(
+        text=data["choices"][0]["message"]["content"] or "",
+        model=str(data.get("model", deployment)),
+        prompt_id=prompt_id,
+        prompt_version=prompt_version,
+        input_tokens=in_tok,
+        output_tokens=out_tok,
+        latency_ms=latency_ms,
+        cost_usd=_cost(in_tok, out_tok),
+    )
+    _log(
+        prompt_id,
+        prompt_version,
+        result.model,
+        "ok",
+        input_tokens=in_tok,
+        output_tokens=out_tok,
+        latency_ms=latency_ms,
+        cost_usd=result.cost_usd,
+        attempts=attempts,
+    )
+    return result
+
+
+def _azure_post(
+    deployment: str,
+    op: str,
+    body: dict[str, Any],
+    log_id: str,
+    log_version: str,
+    transport: httpx.BaseTransport | None,
+) -> tuple[dict[str, Any], int]:
+    """POST to an Azure OpenAI deployment with retries on 429/5xx/timeouts (ADR-013)."""
     endpoint = _env("AZURE_OPENAI_ENDPOINT").rstrip("/")
     key = _env("AZURE_OPENAI_API_KEY")
-    deployment = _env("AZURE_OPENAI_DEPLOYMENT")
     if not (endpoint and key and deployment):
         raise LLMError("Azure OpenAI is not configured (endpoint, key, deployment)")
     api_version = _env("AZURE_OPENAI_API_VERSION", "2024-10-21")
-    url = f"{endpoint}/openai/deployments/{deployment}/chat/completions"
-    body = {"messages": messages, "max_tokens": max_tokens, "temperature": temperature}
+    url = f"{endpoint}/openai/deployments/{deployment}/{op}"
     retries = int(_env("LLM_MAX_RETRIES", "2"))
     timeout = float(_env("LLM_TIMEOUT_SECONDS", "20"))
 
-    start = time.monotonic()
     with httpx.Client(timeout=timeout, transport=transport) as http:
         for attempt in range(retries + 1):
             response: httpx.Response | None = None
@@ -109,37 +152,46 @@ def complete(
                 if response.status_code == 429 or response.status_code >= 500:
                     reason = f"http_{response.status_code}"
                 elif response.is_error:
-                    _log(prompt_id, prompt_version, deployment, f"http_{response.status_code}")
+                    _log(log_id, log_version, deployment, f"http_{response.status_code}")
                     raise LLMError(f"Azure OpenAI rejected the request: {response.status_code}")
                 else:
-                    data = response.json()
-                    usage = data.get("usage", {})
-                    in_tok = int(usage.get("prompt_tokens", 0))
-                    out_tok = int(usage.get("completion_tokens", 0))
-                    latency_ms = int((time.monotonic() - start) * 1000)
-                    result = LLMResult(
-                        text=data["choices"][0]["message"]["content"] or "",
-                        model=str(data.get("model", deployment)),
-                        prompt_id=prompt_id,
-                        prompt_version=prompt_version,
-                        input_tokens=in_tok,
-                        output_tokens=out_tok,
-                        latency_ms=latency_ms,
-                        cost_usd=_cost(in_tok, out_tok),
-                    )
-                    _log(
-                        prompt_id,
-                        prompt_version,
-                        result.model,
-                        "ok",
-                        input_tokens=in_tok,
-                        output_tokens=out_tok,
-                        latency_ms=latency_ms,
-                        cost_usd=result.cost_usd,
-                        attempts=attempt + 1,
-                    )
-                    return result
-            _log(prompt_id, prompt_version, deployment, reason, attempt=attempt + 1)
+                    data: dict[str, Any] = response.json()
+                    return data, attempt + 1
+            _log(log_id, log_version, deployment, reason, attempt=attempt + 1)
             if attempt < retries:
                 time.sleep(_retry_wait(attempt, response))
     raise LLMError(f"Azure OpenAI failed after {retries + 1} attempts ({reason})")
+
+
+def embed_dim() -> int:
+    return int(_env("EMBED_DIM", "1536"))
+
+
+def embed(
+    texts: list[str],
+    *,
+    model_id: str | None = None,
+    transport: httpx.BaseTransport | None = None,
+) -> list[list[float]]:
+    """Embed texts. fake = deterministic unit vectors from a hash (no network);
+    azure = Embeddings REST on `model_id` or AZURE_OPENAI_EMBED_DEPLOYMENT."""
+    provider = _env("LLM_PROVIDER", "fake")
+    if provider == "fake":
+        return [_fake_vector(t, embed_dim()) for t in texts]
+    if provider != "azure":
+        raise LLMError(f"unknown LLM_PROVIDER {provider!r} (use 'azure' or 'fake')")
+    deployment = model_id or _env("AZURE_OPENAI_EMBED_DEPLOYMENT")
+    data, attempts = _azure_post(
+        deployment, "embeddings", {"input": texts}, "embed", "-", transport
+    )
+    rows = sorted(data["data"], key=lambda r: int(r["index"]))
+    tokens = int(data.get("usage", {}).get("prompt_tokens", 0))
+    _log("embed", "-", deployment, "ok", input_tokens=tokens, items=len(texts), attempts=attempts)
+    return [[float(x) for x in r["embedding"]] for r in rows]
+
+
+def _fake_vector(text: str, dim: int) -> list[float]:
+    raw = hashlib.shake_256(text.encode()).digest(dim * 2)
+    vec = [int.from_bytes(raw[i : i + 2], "big") / 32767.5 - 1 for i in range(0, dim * 2, 2)]
+    norm = math.sqrt(sum(x * x for x in vec)) or 1.0
+    return [x / norm for x in vec]

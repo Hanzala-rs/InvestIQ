@@ -312,7 +312,7 @@ Each task has an ID (`P<phase>.<n>`). Claude copies these into `TASKS.md` at the
 | `sector_scores` / `stock_scores` | date, entity, total, factor components (json), rule_version |
 | `signals_log` (append-only) | id, created_at, entity, signal, score, rule_version, outcome_1m/3m/6m |
 | `users`, `profiles`, `watchlists`, `alerts` | user side |
-| `doc_chunks` | source_url, title, chunk, embedding (pgvector), ingested_at |
+| `rag_documents` + `rag_chunks` | documents: source, path, title, url, sha256, published, ingested_at; chunks: document_id, ord, text, embedding (pgvector, HNSW cosine) — replaced `doc_chunks` in migration 0006 (ADR-015) |
 | `ingestion_runs` | source, run_at, status, rows, error |
 
 ---
