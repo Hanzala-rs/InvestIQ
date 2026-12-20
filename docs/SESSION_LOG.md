@@ -429,3 +429,9 @@
 - In progress: P3.4 P1 in REVIEW.md. Filter by version before limiting history. No open P0 identified in this pass.
 - Next: Verify concurrency on the test database and review the combined branch when ready.
 - Blockers / questions for Hanzala: Push remains on hold until requested.
+
+## 2026-12-21 — Claude
+- Done: Codex's preliminary P1 (sector history filtered by version before the limit); P3.7 comparator page and P3.8 watchlist page + add-to-watchlist button, all on `feat/p3-sector-heatmap`.
+- In progress: push held until Hanzala asks. DB suite not re-run after the history fix (Docker down locally).
+- Next: P3.9 methodology page + shared disclaimer component.
+- Blockers / questions for Hanzala: P2.6 sign-off before scores go public; fundamentals source (P/E, dividend yield); KSE-100 needs the licensed feed; production email service.

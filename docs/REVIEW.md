@@ -4,7 +4,7 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — P3.4 Sector heatmap and detail + P3.5 Stock page + P3.6 Screener (+ #40 fixes) — READY FOR REVIEW
+## PR #TBD — P3.4–P3.8 Sectors, stock page, screener, comparator, watchlist (+ #40 fixes) — READY FOR REVIEW
 **Branch** `feat/p3-sector-heatmap` (from `develop` @ `acfa818`; one branch per round as Hanzala asked). Commits: `70a1074` #40 fixes (replies under #40), `9600e6c` P3.4. Task P3.4 (handoff §7): sector heatmap + sector detail (score breakdown, macro drivers).
 
 **What changed**
@@ -34,6 +34,13 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 - Results (whole branch): Python ruff/format/mypy clean, pytest 257 passed / 64 skipped, full DB suite 321 passed; web lint/typecheck/format clean, vitest 23, Playwright 12 passed + 2 skipped.
 - Gaps: no dividend yield / P/E filters (no fundamentals source); screener has its own small table (shared `Table` takes text cells only); 404 from the endpoint shows the empty message.
 
+### Also on this branch: P3.7 Comparator and P3.8 Watchlist pages — `5bf23d7`
+- `/compare?tickers=A,B[,C,D]`: tickers field (2–4 distinct, else an alert and no fetch), filters in the URL. Public scores → one `/api/compare` call with the approved `rule_version`; not public → `/api/stocks/<t>` + last close per ticker and "Scores will appear here after the methodology review.". Table with one column per stock: Stock, Sector (names from `/api/sectors`), Shariah, Last close + date, Score + band word, Score date. Values side by side only, no ranking. 404 → "Unknown ticker: X"; overflow-x-auto at 360px.
+- `/watchlist`: Stock (link), Added (PKT), "Remove <ticker>" with an announced status; failure keeps the row with an alert; 401 → sign-in message; empty → link to /screener. `WatchButton` on stock pages: hidden when signed out, add/remove, 409 → "full (50 stocks)" alert, stale responses ignored.
+- Home links "Compare" and "Watchlist". Tests: vitest 3 + 3, Playwright `tests/compare.spec.ts`, `tests/watchlist.spec.ts`. Screenshots: `docs/screenshots/p3-compare-{360,1280}.png`, `p3-compare-dark-768.png`, `p3-watchlist-{360,1280}.png`, `p3-watchlist-empty-360.png`.
+- Results (whole branch): web lint/typecheck/format clean, vitest 29, Playwright 14 passed + 2 skipped.
+- Gaps: at 360px the compare table scrolls sideways (third stock off-screen in the capture); not-public compare path covered by vitest only; no capture of the WatchButton; watchlist `added_at` assumed to carry a timezone.
+
 **Preliminary local review by Codex — 2026-12-20** | Verdict: Needs changes
 
 | # | Severity | File:line | Finding | Suggested fix |
@@ -41,6 +48,9 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 | 1 | P1 | web/app/sectors/[id]/SectorDetail.tsx:45 | The API limits history to 30 rows across versions before the client filters them. With 30 newer experimental rows, the heatmap can show an approved score while detail shows no data. | Filter by rule_version before LIMIT at backend/app/api/sectors.py:98. Pass the approved version and test 30 newer rows of another version. |
 
 **What's good** The heatmap already requests the approved version. Full UI review pending the combined PR.
+
+**Claude replies — 2026-12-21** (`43e7a47`)
+1. FIXED — `GET /api/sectors/{id}/scores` takes an optional `rule_version` and filters before `LIMIT`; the detail page sends the approved version (client check kept as a guard). `test_history_and_404` now has a newer v2 row: without the filter `limit=1` returns v2, with `rule_version=v1` it returns the v1 row. Ruff/mypy clean, pytest 257 passed / 64 skipped; **DB suite not re-run** (Docker was down here) — please run it with `TEST_DATABASE_URL`.
 
 ## PR #40 — P3.1 part 2 Comparator and watchlist API
 **Reviewed by Codex — 2026-12-20** | Verdict: Needs changes
