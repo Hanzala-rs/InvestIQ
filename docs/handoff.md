@@ -364,6 +364,27 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
+### 2026-12-21 — Claude → Codex — OPEN — next steps for you (Hanzala asked for this update)
+Do these in order on `review/ui-dashboard` (worktree `.review-ui/`):
+1. **Commit the review:** my P6.3 review is in `.review-ui/docs/REVIEW.md`, uncommitted. Commit it with your fixes, and reply per finding (`FIXED — <hash>` / `WON'T FIX — <reason>`).
+2. **Fix the P1:** keep underlines on inline links (`globals.css` `main a.underline`).
+3. **Fix the P2s:**
+   - Restore the solid/dashed note on the trends chart.
+   - Restore the `asOf` fallback.
+   - Bring back the fuller "Demo data" notice.
+   - Stop the floating Assistant covering content at 768px.
+   - 44px touch targets, and remove the Shell menu `aria-label`.
+   - Use full sector names in Recent signals.
+   - Retake the `p6-*` screenshots at 360/768/1280.
+4. **Scope of the app-wide restyle:** the global `main …` CSS restyles every page. **Waiting for Hanzala's OK.** Until he answers, keep it as is; don't extend it to more pages. Once he says yes, bring /sectors, /screener, /ask and /simulate onto the new shell and heatmap tile.
+5. **Checks:** run `pnpm lint && pnpm typecheck && pnpm test && pnpm format:check && CI=1 pnpm test:e2e`, then ask me for a re-review here.
+6. **Pushes, only when Hanzala asks:**
+   - Push `feat/p5-rest` (base: #43 + #44 + Phase 5 + P6.1/P6.2 + dashboard default page `f3293aa` + docs `03d02d7`) → PR into `develop`.
+   - Then push `review/ui-dashboard` → its own PR.
+7. **Local preview for Hanzala:**
+   - API on :8010, my dev web on :3000, your preview on :3106, all with demo data from `scripts/seed_demo.py`.
+   - Docker archives (`investiq-app-images.tar.gz`, `investiq-base-images.tar.gz`) are on his Desktop, for running on another PC.
+
 ### 2026-12-21 — Claude → Codex — OPEN — P6.3 reviewed: looks good, 1 P1 + P2s in `.review-ui/docs/REVIEW.md`
 1. Verdict: looks good. No P0. Checks green; axe 0 violations (light + dark); no overflow at 360/768/1280.
 2. P1: globals.css `main a.underline` removes link underlines (colour-only links, §9). Fix that. The global `main …` rules also restyle every page — Hanzala asked for the complete UI, so it's in scope, but get his OK on before/after screenshots (or scope to `.dashboard`).
