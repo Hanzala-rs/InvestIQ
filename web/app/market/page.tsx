@@ -1,3 +1,4 @@
+import Disclaimer from "../Disclaimer";
 import type { Metadata } from "next";
 import MarketOverview from "./MarketOverview";
 
@@ -14,9 +15,7 @@ export default function MarketPage() {
             : undefined
         }
       />
-      <p className="text-sm text-neutral-600 dark:text-neutral-400">
-        Educational information, not investment advice.
-      </p>
+      <Disclaimer />
     </main>
   );
 }

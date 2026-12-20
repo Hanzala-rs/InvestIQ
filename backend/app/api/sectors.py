@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.api import today_pkt
 from app.db import get_session
-from app.models.market import Sector
+from app.models.market import FlowDaily, Sector
 from app.models.scores import SectorScore
 
 router = APIRouter(prefix="/api")
@@ -41,6 +41,13 @@ class SectorScorePoint(BaseModel):
     rule_version: str
     total: float
     components: dict[str, Any]
+
+
+class FlowPoint(BaseModel):
+    date: dt.date
+    investor_type: str
+    net_usd: float
+    net_pkr: float | None
 
 
 @router.get("/sectors", response_model=list[SectorOut])
@@ -81,13 +88,19 @@ def latest_sector_scores(
 
 @router.get("/sectors/{sector_id}/scores", response_model=list[SectorScorePoint])
 def sector_score_history(
-    sector_id: int, session: SessionDep, limit: Annotated[int, Query(ge=1, le=365)] = 30
+    sector_id: int,
+    session: SessionDep,
+    limit: Annotated[int, Query(ge=1, le=365)] = 30,
+    rule_version: str | None = None,
 ) -> list[SectorScorePoint]:
     if session.get(Sector, sector_id) is None:
         raise HTTPException(404, "sector not found")
+    filters = [SectorScore.sector_id == sector_id]
+    if rule_version:  # filter before LIMIT, so other versions can't crowd out the approved one
+        filters.append(SectorScore.rule_version == rule_version)
     rows = session.scalars(
         select(SectorScore)
-        .where(SectorScore.sector_id == sector_id)
+        .where(*filters)
         .order_by(SectorScore.date.desc(), SectorScore.rule_version)
         .limit(limit)
     )
@@ -96,4 +109,39 @@ def sector_score_history(
             date=s.date, rule_version=s.rule_version, total=float(s.total), components=s.components
         )
         for s in rows
+    ]
+
+
+@router.get(
+    "/sectors/{sector_id}/flows",
+    response_model=list[FlowPoint],
+    summary="Daily net investor flows for one sector",
+    responses={404: {"description": "Unknown sector"}},
+)
+def sector_flows(
+    sector_id: int,
+    session: SessionDep,
+    days: Annotated[int, Query(ge=1, le=365)] = 30,
+    as_of: dt.date | None = None,
+) -> list[FlowPoint]:
+    if session.get(Sector, sector_id) is None:
+        raise HTTPException(404, "sector not found")
+    end = as_of or today_pkt()
+    rows = session.scalars(
+        select(FlowDaily)
+        .where(
+            FlowDaily.sector_id == sector_id,
+            FlowDaily.date > end - dt.timedelta(days=days),
+            FlowDaily.date <= end,
+        )
+        .order_by(FlowDaily.date.desc(), FlowDaily.investor_type)
+    )
+    return [
+        FlowPoint(
+            date=f.date,
+            investor_type=f.investor_type,
+            net_usd=float(f.net_usd),
+            net_pkr=None if f.net_pkr is None else float(f.net_pkr),
+        )
+        for f in rows
     ]

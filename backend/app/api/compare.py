@@ -44,7 +44,12 @@ class Comparison(BaseModel):
     items: list[CompareItem]
 
 
-@router.get("/compare", response_model=Comparison, summary="Compare 2–4 stocks side by side")
+@router.get(
+    "/compare",
+    response_model=Comparison,
+    summary="Compare 2–4 stocks side by side",
+    responses={404: {"description": "Unknown ticker"}},
+)
 def compare(
     session: SessionDep,
     tickers: Annotated[str, Query(description="2–4 comma-separated tickers")],
