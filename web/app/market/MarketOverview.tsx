@@ -1,16 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import {
-  DAY,
-  STALE,
-  Section,
-  Table,
-  daysAgo,
-  fmtDate,
-  getJson,
-  todayPkt,
-} from "./ui";
+import { DAY, Section, Table, daysAgo, fmtDate, getJson, todayPkt } from "./ui";
 
 type Point = {
   period: string;
@@ -33,38 +25,46 @@ type Move = { name: string; total: number; change: number | null };
 type Prev = "ok" | "first" | "error" | "nomatch";
 
 const SERIES = [
-  ["SBP_POLICY_RATE", "Policy rate"],
-  ["PBS_CPI_INDEX", "CPI index"],
-  ["SBP_USDPKR", "USD/PKR"],
-  ["SBP_FX_RESERVES", "FX reserves"],
+  ["SBP_POLICY_RATE", "policyRate"],
+  ["PBS_CPI_INDEX", "cpiIndex"],
+  ["SBP_USDPKR", "usdPkr"],
+  ["SBP_FX_RESERVES", "fxReserves"],
 ] as const;
+type T = (key: string) => string;
 const num = new Intl.NumberFormat("en-PK", { maximumFractionDigits: 2 });
 
-function fmtChange(diff: number, fmt: (n: number) => string) {
+function fmtChange(t: T, diff: number, fmt: (n: number) => string) {
   const shown = fmt(Math.abs(diff));
   // Judge direction on the shown value, so 0.04 at 1 decimal reads "0.0 no change".
   const d = /[1-9]/.test(shown) ? diff : 0;
-  const word = d > 0 ? "up" : d < 0 ? "down" : "no change";
+  const word = t(d > 0 ? "up" : d < 0 ? "down" : "noChange");
   const sign = d > 0 ? "+" : d < 0 ? "−" : "";
   return `${sign}${shown} ${word}`;
 }
 
-function macroRow(label: string, m: Macro | null | "error"): string[] {
-  if (m === "error") return [label, "Couldn't load", "—", "—", "—"];
+function macroRow(
+  t: T,
+  stale: string,
+  label: string,
+  m: Macro | null | "error",
+): string[] {
+  if (m === "error") return [label, t("couldntLoad"), "—", "—", "—"];
   const last = m?.points.at(-1);
-  if (!last) return [label, "Not released yet", "—", "—", "—"];
+  if (!last) return [label, t("notReleased"), "—", "—", "—"];
   const pts = m!.points;
   const prev = pts.at(-2);
   return [
     label,
     `${num.format(last.value)} ${last.unit}`,
-    prev ? fmtChange(last.value - prev.value, (n) => num.format(n)) : "—",
+    prev ? fmtChange(t, last.value - prev.value, (n) => num.format(n)) : "—",
     fmtDate(last.period),
-    fmtDate(last.release_date) + (daysAgo(last.release_date) > 60 ? STALE : ""),
+    fmtDate(last.release_date) + (daysAgo(last.release_date) > 60 ? stale : ""),
   ];
 }
 
 function KeyMacro() {
+  const t = useTranslations("Market");
+  const c = useTranslations("Common");
   const [rows, setRows] = useState<
     (Macro | null | "error")[] | "loading" | "error"
   >("loading");
@@ -79,22 +79,29 @@ function KeyMacro() {
       ),
     );
   }, []);
-  if (rows === "loading") return <p role="status">Loading macro data…</p>;
-  if (rows === "error")
-    return (
-      <p role="alert">Couldn&apos;t load macro data. Refresh to try again.</p>
-    );
+  if (rows === "loading") return <p role="status">{t("loadingMacro")}</p>;
+  if (rows === "error") return <p role="alert">{t("macroError")}</p>;
   return (
     <Table
-      caption={`Latest released values, as of ${fmtDate(todayPkt())}`}
-      head={["Indicator", "Latest", "Change", "Period", "Released"]}
-      rows={SERIES.map(([, label], i) => macroRow(label, rows[i]))}
+      caption={t("macroCaption", { date: fmtDate(todayPkt()) })}
+      head={[
+        c("indicator"),
+        t("latest"),
+        t("change"),
+        t("period"),
+        t("released"),
+      ]}
+      rows={SERIES.map(([, key], i) =>
+        macroRow(t, c("stale"), t(key), rows[i]),
+      )}
       mobileHidden={3}
     />
   );
 }
 
 function SectorMoves({ ruleVersion }: { ruleVersion: string }) {
+  const t = useTranslations("Market");
+  const c = useTranslations("Common");
   const [state, setState] = useState<
     { date: string; moves: Move[]; prev: Prev } | "loading" | "none" | "error"
   >("loading");
@@ -153,43 +160,38 @@ function SectorMoves({ ruleVersion }: { ruleVersion: string }) {
       setState({ date: latest.date, moves, prev });
     })().catch(() => setState("error"));
   }, [ruleVersion]);
-  if (state === "loading") return <p role="status">Loading sector scores…</p>;
-  if (state === "none") return <p>No sector scores yet.</p>;
-  if (state === "error")
-    return (
-      <p role="alert">
-        Couldn&apos;t load sector scores. Refresh to try again.
-      </p>
-    );
-  const asOf = `as of ${fmtDate(state.date)}${daysAgo(state.date) > 3 ? STALE : ""}`;
+  if (state === "loading")
+    return <p role="status">{c("loadingSectorScores")}</p>;
+  if (state === "none") return <p>{c("noSectorScores")}</p>;
+  if (state === "error") return <p role="alert">{c("sectorScoresError")}</p>;
+  const asOf =
+    t("asOf", { date: fmtDate(state.date) }) +
+    (daysAgo(state.date) > 3 ? c("stale") : "");
   if (state.prev !== "ok")
     return (
       <>
         {state.prev === "first" ? (
-          <p>No earlier run to compare with yet.</p>
+          <p>{t("firstRun")}</p>
         ) : state.prev === "nomatch" ? (
-          <p>No sectors match the earlier run, so changes aren&apos;t shown.</p>
+          <p>{t("noMatch")}</p>
         ) : (
-          <p role="alert">
-            Couldn&apos;t load the earlier run, so changes aren&apos;t shown.
-            Refresh to try again.
-          </p>
+          <p role="alert">{t("prevError")}</p>
         )}
         <Table
-          caption={`Sector scores, ${asOf}`}
-          head={["Sector", "Score"]}
+          caption={t("scoresCaption", { asOf })}
+          head={[c("sector"), c("score")]}
           rows={state.moves.map((m) => [m.name, m.total.toFixed(1)])}
         />
       </>
     );
   return (
     <Table
-      caption={`Biggest score changes, ${asOf}`}
-      head={["Sector", "Score", "Change"]}
+      caption={t("movesCaption", { asOf })}
+      head={[c("sector"), c("score"), t("change")]}
       rows={state.moves.map((m) => [
         m.name,
         m.total.toFixed(1),
-        m.change === null ? "—" : fmtChange(m.change, (n) => n.toFixed(1)),
+        m.change === null ? "—" : fmtChange(t, m.change, (n) => n.toFixed(1)),
       ])}
     />
   );
@@ -200,20 +202,22 @@ export default function MarketOverview({
 }: {
   ruleVersion?: string; // set only when scores are public; the approved rule version
 }) {
+  const t = useTranslations("Market");
+  const c = useTranslations("Common");
   return (
     <div className="flex flex-col gap-8">
       <Section id="kse100" title="KSE-100">
         {/* shortcut: no index feed yet (no scraping), wire it when the licensed PSX feed lands (P2.5). */}
-        <p>KSE-100 data will appear once a licensed price feed is connected.</p>
+        <p>{t("kse100Pending")}</p>
       </Section>
-      <Section id="macro" title="Key macro">
+      <Section id="macro" title={t("keyMacro")}>
         <KeyMacro />
       </Section>
-      <Section id="sectors" title="Sector moves">
+      <Section id="sectors" title={t("sectorMoves")}>
         {ruleVersion ? (
           <SectorMoves ruleVersion={ruleVersion} />
         ) : (
-          <p>Sector scores will appear here after the methodology review.</p>
+          <p>{c("sectorReview")}</p>
         )}
       </Section>
     </div>

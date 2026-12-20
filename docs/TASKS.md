@@ -38,22 +38,22 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 | P3.7 | Comparator | in-review | `feat/p3-sector-heatmap` |
 | P3.8 | Watchlist | in-review | `feat/p3-sector-heatmap` |
 | P3.9 | Methodology page + disclaimer component | in-review | `feat/p3-sector-heatmap` |
-| P3.10 | English / Roman Urdu toggle | in-progress | `feat/p3-sector-heatmap` |
+| P3.10 | English / Roman Urdu toggle | in-review | `feat/p3-sector-heatmap` |
 
 ## Phase 4 — AI layer
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
-| P4.1 | `llm/` wrapper | todo | |
-| P4.2 | Explanation cards | todo | |
-| P4.3 | Output guardrails | todo | |
-| P4.4 | RAG index | todo | |
-| P4.5 | "Ask the economy" chat | todo | |
-| P4.6 | LLM eval set + script | todo | |
+| P4.1 | `llm/` wrapper | in-review | `feat/p3-sector-heatmap` |
+| P4.2 | Explanation cards | in-review | backend `97ead59`, web `8af186d` |
+| P4.3 | Output guardrails | in-review | `feat/p3-sector-heatmap` |
+| P4.4 | RAG index | in-review | `feat/p3-sector-heatmap` |
+| P4.5 | "Ask the economy" chat | in-review | `feat/p3-sector-heatmap` |
+| P4.6 | LLM eval set + script | in-progress | `feat/p3-sector-heatmap` |
 
 ## Phase 5 — Live layer + extras
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
-| P5.1 | Live feed adapter + mock feed | todo | |
+| P5.1 | Live feed adapter + mock feed | in-progress | `feat/p3-sector-heatmap` |
 | P5.2 | Redis Streams + trigger rules | todo | |
 | P5.3 | SSE price updates in UI | todo | |
 | P5.4 | Web push + email, morning brief | todo | |

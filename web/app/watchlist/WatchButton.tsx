@@ -1,12 +1,13 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import type { Item } from "./WatchlistTable";
 
-const FULL = "Your watchlist is full (50 stocks). Remove one first.";
-
 // Hidden unless the signed-in watchlist loads, so signed-out visitors see nothing.
 export default function WatchButton({ ticker }: { ticker: string }) {
+  const t = useTranslations("Stock");
+  const c = useTranslations("Common");
   const [on, setOn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [alert, setAlert] = useState("");
@@ -28,14 +29,13 @@ export default function WatchButton({ ticker }: { ticker: string }) {
     const sent = ++version.current;
     setBusy(true);
     setAlert("");
-    let msg = "Couldn't update your watchlist. Try again.";
+    let msg = t("watchError");
     const res = await fetch(`/api/me/watchlist/${encodeURIComponent(ticker)}`, {
       method: on ? "DELETE" : "PUT",
     }).catch(() => null);
     if (res?.ok) msg = "";
-    else if (res?.status === 409) msg = FULL;
-    else if (res?.status === 401)
-      msg = "Your session has ended. Please sign in again.";
+    else if (res?.status === 409) msg = t("watchFull");
+    else if (res?.status === 401) msg = c("sessionEnded");
     setBusy(false);
     if (sent !== version.current) return;
     if (!msg) setOn(!on);
@@ -51,7 +51,7 @@ export default function WatchButton({ ticker }: { ticker: string }) {
         disabled={busy}
         className="rounded-md border border-blue-700 px-4 py-2 font-medium text-blue-800 hover:bg-blue-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-blue-300 dark:hover:bg-neutral-800 dark:focus-visible:outline-blue-300"
       >
-        {on ? "On your watchlist — remove" : "Add to watchlist"}
+        {on ? t("watchOn") : t("watchAdd")}
       </button>
       {alert && <p role="alert">{alert}</p>}
     </div>

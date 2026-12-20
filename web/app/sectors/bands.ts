@@ -24,9 +24,6 @@ export type SectorScores = {
   }[];
 };
 
-export const REVIEW =
-  "Sector scores will appear here after the methodology review.";
-export const LOAD_ERROR = "Couldn't load sector scores. Refresh to try again.";
 export const LINK =
   "font-medium text-blue-800 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:text-blue-300 dark:focus-visible:outline-blue-300";
 export const ruleVersion = () =>

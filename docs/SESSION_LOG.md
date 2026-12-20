@@ -435,3 +435,9 @@
 - In progress: push held until Hanzala asks. DB suite not re-run after the history fix (Docker down locally).
 - Next: P3.9 methodology page + shared disclaimer component.
 - Blockers / questions for Hanzala: P2.6 sign-off before scores go public; fundamentals source (P/E, dividend yield); KSE-100 needs the licensed feed; production email service.
+
+## 2026-12-21 (Phase 3 done, Phase 4 started) — Claude
+- Done: P3.9 methodology + shared disclaimer; P3.10 English / Roman Urdu (next-intl); P4.1 LLM client (fake default, Azure by env); P4.3 guardrails; P4.2 explanations backend. All on `feat/p3-sector-heatmap`.
+- In progress: P4.2 web card; P4.4 RAG index. Push held until Hanzala asks.
+- Next: P4.5 "Ask the economy" chat, P4.6 eval set.
+- Blockers / questions for Hanzala: Azure OpenAI endpoint, key, deployment (put in local .env); confirm Roman Urdu disclaimer wording; P2.6 sign-off; fundamentals source; Docker down here so DB tests not run since the sector-history fix.

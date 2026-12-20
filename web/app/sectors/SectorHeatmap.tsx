@@ -1,18 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { STALE, daysAgo, fmtDate, getJson } from "../market/ui";
-import {
-  BAND_CLASS,
-  LINK,
-  LOAD_ERROR,
-  REVIEW,
-  band,
-  type SectorScores,
-} from "./bands";
+import { daysAgo, fmtDate, getJson } from "../market/ui";
+import { BAND_CLASS, LINK, band, type SectorScores } from "./bands";
 
 function Heatmap({ ruleVersion }: { ruleVersion: string }) {
+  const t = useTranslations("Sectors");
+  const c = useTranslations("Common");
   const [state, setState] = useState<
     SectorScores | "loading" | "none" | "error"
   >("loading");
@@ -28,17 +24,18 @@ function Heatmap({ ruleVersion }: { ruleVersion: string }) {
       })
       .catch(() => setState("error"));
   }, [ruleVersion]);
-  if (state === "loading") return <p role="status">Loading sector scores…</p>;
-  if (state === "none") return <p>No sector scores yet.</p>;
-  if (state === "error") return <p role="alert">{LOAD_ERROR}</p>;
+  if (state === "loading")
+    return <p role="status">{c("loadingSectorScores")}</p>;
+  if (state === "none") return <p>{c("noSectorScores")}</p>;
+  if (state === "error") return <p role="alert">{c("sectorScoresError")}</p>;
   return (
     <section aria-labelledby="heatmap" className="flex flex-col gap-3">
       <h2 id="heatmap" className="text-neutral-700 dark:text-neutral-300">
-        Sector scores, as of {fmtDate(state.date)}
-        {daysAgo(state.date) > 3 ? STALE : ""}
+        {t("heatmapHeading", { date: fmtDate(state.date) })}
+        {daysAgo(state.date) > 3 ? c("stale") : ""}
       </h2>
       <Link href="/methodology#bands" className={`self-start ${LINK}`}>
-        How the bands work
+        {t("howBands")}
       </Link>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {state.items.map((s) => {
@@ -67,5 +64,10 @@ export default function SectorHeatmap({
 }: {
   ruleVersion?: string;
 }) {
-  return ruleVersion ? <Heatmap ruleVersion={ruleVersion} /> : <p>{REVIEW}</p>;
+  const c = useTranslations("Common");
+  return ruleVersion ? (
+    <Heatmap ruleVersion={ruleVersion} />
+  ) : (
+    <p>{c("sectorReview")}</p>
+  );
 }

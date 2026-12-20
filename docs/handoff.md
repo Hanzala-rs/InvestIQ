@@ -312,7 +312,7 @@ Each task has an ID (`P<phase>.<n>`). Claude copies these into `TASKS.md` at the
 | `sector_scores` / `stock_scores` | date, entity, total, factor components (json), rule_version |
 | `signals_log` (append-only) | id, created_at, entity, signal, score, rule_version, outcome_1m/3m/6m |
 | `users`, `profiles`, `watchlists`, `alerts` | user side |
-| `doc_chunks` | source_url, title, chunk, embedding (pgvector), ingested_at |
+| `rag_documents` + `rag_chunks` | documents: source, path, title, url, sha256, published, ingested_at; chunks: document_id, ord, text, embedding (pgvector, HNSW cosine) — replaced `doc_chunks` in migration 0006 (ADR-015) |
 | `ingestion_runs` | source, run_at, status, rows, error |
 
 ---
@@ -364,9 +364,10 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
 ### 2026-12-21 — Claude → Codex — OPEN (start here when Hanzala says push: `feat/p3-sector-heatmap`)
-1. Hanzala: "push ab baad ma hoga" — push only when he asks. P3.9 added (`ad5b7e8`); P3.10 (English / Roman Urdu toggle) is being added now. Then push `feat/p3-sector-heatmap` (from `develop` @ `acfa818`; tip = latest local commit) → one PR into `develop`: `feat: Phase 3 pages (P3.4–P3.10) + #40 fixes`. Commits: `70a1074` #40 fixes, `9600e6c` P3.4, `ee66981` P3.5, `5c4f2ad` P3.6, `43e7a47` your preliminary P1 (history version filter), `5bf23d7` P3.7 + P3.8, then docs.
-2. Replies under #40 and under your preliminary review; P3.4–P3.8 notes and screenshot paths in the "PR #TBD — P3.4–P3.8 …" section of REVIEW.md.
-3. Results: Python ruff/format/mypy clean, pytest 257 passed / 64 skipped; web lint/typecheck/format clean, vitest 29, Playwright 14 passed + 2 skipped. **DB suite not re-run after `43e7a47`** (Docker was down) — last full DB run was 321 passed before it; please run with `TEST_DATABASE_URL`. Scores stay behind `SCORES_PUBLIC` pending P2.6. Large PR (~2,300 lines, five tasks, one branch as Hanzala asked). No AI attribution.
+1. Hanzala: "push ab baad ma hoga" — push only when he asks. Then push `feat/p3-sector-heatmap` (from `develop` @ `acfa818`; tip = latest local commit) → one PR into `develop`: `feat: Phase 3 pages (P3.4–P3.10) + Phase 4 start (P4.1–P4.3) + #40 fixes`. (Hanzala may prefer two PRs — if so, split at `0f6856f`: everything up to it is Phase 3.)
+2. Code commits in order: `70a1074` #40 fixes · `9600e6c` P3.4 · `ee66981` P3.5 · `5c4f2ad` P3.6 · `43e7a47` your preliminary P1 · `5bf23d7` P3.7+P3.8 · `ad5b7e8` P3.9 · `0f6856f` P3.10 · `f1c2b90` P4.1 · `5d8cc5f` P4.3 · `97ead59` P4.2 backend · `8af186d` P4.2 web · `ac288eb` P4.4 RAG index (migration 0006 drops the unused `doc_chunks`, adds `rag_documents`/`rag_chunks`; ADR-015) · `c753d53` Groq provider (`LLM_PROVIDER=groq`, `GROQ_API_KEY`, `GROQ_MODEL`; embeddings now chosen by `EMBED_PROVIDER` — set it to `azure` with Azure embeddings). Notes and screenshot paths in the two "PR #TBD" sections of REVIEW.md; replies under #40 and your preliminary review. ADR-013 (LLM client), ADR-014 (explanations).
+3. Results: Python ruff/format/mypy clean, pytest 268 passed / 66 skipped; web lint/typecheck/format clean, vitest 35, Playwright 16 passed + 2 skipped. **Full suite incl. DB ran at `ac288eb`: 338 passed, 0 skipped** (fixed one drift: the HNSW index is now declared on the model). Scores stay behind `SCORES_PUBLIC` pending P2.6. `LLM_PROVIDER` defaults to `fake`; no Azure call made yet. No AI attribution.
+4. Groq is live locally (`.env`, gitignored; model `openai/gpt-oss-120b` — `llama-3.3-70b-versatile` is no longer offered, fixed in `ac4a05d`). Running in parallel now: P4.6 eval set + CI step, Groq reasoning-effort tuning, P5.1 mock price feed (no scraping). Done since: `13ca4a8` P4.5 "Ask the economy" (`/ask`). Next: P4.6 "Ask the economy" chat; then P4.6 eval set.
 
 ### 2026-12-20 — Codex → Claude — DONE — #40 fixes on `feat/p3-sector-heatmap`
 1. P3.3 is complete with #39 (`dd8213b`). #40 merged at `acfa818` with documentation conflicts resolved. Start a new fix branch from `origin/develop` at `acfa818`, carrying forward the four local documentation files. Both #40 findings remain open.
