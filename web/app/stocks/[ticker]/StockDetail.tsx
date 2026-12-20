@@ -12,6 +12,7 @@ import {
   getJson,
   todayPkt,
 } from "../../market/ui";
+import Explanation from "../../sectors/Explanation";
 import { LINK } from "../../sectors/bands";
 import {
   FactorTable,
@@ -212,7 +213,14 @@ export default function StockDetail({
       </Section>
       <Section id="score" title={c("scoreBreakdown")}>
         {ruleVersion ? (
-          <Scores ticker={stock.ticker} ruleVersion={ruleVersion} />
+          <>
+            <Scores ticker={stock.ticker} ruleVersion={ruleVersion} />
+            <Explanation
+              kind="stock"
+              subject={stock.ticker}
+              ruleVersion={ruleVersion}
+            />
+          </>
         ) : (
           <p>{t("review")}</p>
         )}

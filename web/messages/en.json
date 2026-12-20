@@ -218,5 +218,11 @@
     "data3": "Scores stay hidden on the site until the backtest review is done.",
     "data4": "Times are shown in Pakistan time.",
     "ruleVersion": "Rule version: {version}. Older rule versions are kept unchanged, so past scores can always be traced to the rules that made them."
+  },
+  "Explanation": {
+    "title": "Why this score",
+    "loading": "Loading explanation…",
+    "unavailable": "Explanation not available yet.",
+    "footer": "Generated explanation of the numbers above · as of {date}"
   }
 }

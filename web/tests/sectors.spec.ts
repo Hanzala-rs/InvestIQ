@@ -56,6 +56,20 @@ async function mock(page: Page) {
       missing: "insufficient history (12 < 24)",
     },
   };
+  await page.route("**/api/explanations/**", (route) =>
+    route.fulfill({
+      json: {
+        kind: "sector",
+        subject: "1",
+        date: day(0),
+        rule_version: "v1",
+        lang: "en",
+        text: WHY,
+        used_fallback: false,
+        prompt_version: "p1",
+      },
+    }),
+  );
   await page.route("**/api/sectors/1/scores*", (route) =>
     route.fulfill({
       json: [0, 1, 2, 3].map((n) => ({
@@ -69,6 +83,9 @@ async function mock(page: Page) {
     }),
   );
 }
+
+const WHY =
+  "Commercial Banks scores 72.4 today. Policy rate adds +0.62 and private credit adds +0.31.";
 
 async function shot(page: Page, name: string, widths: number[]) {
   for (const width of widths) {
@@ -111,4 +128,12 @@ test("sector heatmap and detail", async ({ page }) => {
       .getByText("Educational information, not investment advice."),
   ).toBeVisible();
   await shot(page, "detail", [360, 1280]);
+  await expect(page.getByRole("main").getByText(WHY)).toBeVisible();
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.screenshot({
+      path: `../docs/screenshots/p4-explanation-${width}.png`,
+      fullPage: true,
+    });
+  }
 });

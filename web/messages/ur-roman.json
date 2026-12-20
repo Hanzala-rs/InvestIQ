@@ -218,5 +218,11 @@
     "data3": "Backtest review mukammal hone tak scores site par chhupe rahenge.",
     "data4": "Waqt Pakistan time mein dikhaya jata hai.",
     "ruleVersion": "Rule version: {version}. Purane rule versions bina tabdeeli ke rakhe jate hain, taake purane scores hamesha un ke rules tak trace ho sakein."
+  },
+  "Explanation": {
+    "title": "Yeh score kyun",
+    "loading": "Wazahat load ho rahi hai…",
+    "unavailable": "Wazahat abhi dastiyab nahi.",
+    "footer": "Oopar diye gaye numbers ki khudkar wazahat · {date} tak"
   }
 }

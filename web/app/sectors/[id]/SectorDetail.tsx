@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Section, Table, fmtDate, getJson } from "../../market/ui";
 import { LINK } from "../bands";
+import Explanation from "../Explanation";
 import {
   FactorTable,
   RecentTable,
@@ -82,6 +83,7 @@ function Detail({ id, ruleVersion }: { id: string; ruleVersion: string }) {
           <ScoreBadge latest={latest} />
           <Section id="breakdown" title={c("scoreBreakdown")}>
             <FactorTable latest={latest} />
+            <Explanation kind="sector" subject={id} ruleVersion={ruleVersion} />
             <Link href="/methodology#scores" className={`self-start ${LINK}`}>
               {c("howThisScore")}
             </Link>
