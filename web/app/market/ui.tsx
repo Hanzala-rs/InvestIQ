@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 // Shared by the market and sector pages.
 const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 export const DAY = 86_400_000;
-export const STALE = " (may be out of date)";
 
 export const todayPkt = () =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(

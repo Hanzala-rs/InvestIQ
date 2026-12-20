@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Section, Table, fmtDate, getJson } from "../../market/ui";
-import { LINK, LOAD_ERROR, REVIEW } from "../bands";
+import { LINK } from "../bands";
 import {
   FactorTable,
   RecentTable,
@@ -29,14 +30,16 @@ const SIGNALS: Record<string, string> = {
 const signed = (n: number) =>
   (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(2);
 
-function driverRow(d: Driver): string[] {
+function driverRow(noData: (reason: string) => string, d: Driver): string[] {
   const label = SIGNALS[d.signal] ?? d.signal;
-  if (d.missing) return [label, "—", `No data (${d.missing})`, "—"];
+  if (d.missing) return [label, "—", noData(d.missing), "—"];
   const month = d.as_of_month ? fmtDate(`${d.as_of_month}-01`).slice(2) : "—";
   return [label, cap(d.direction ?? "—"), signed(d.contribution ?? 0), month];
 }
 
 function Detail({ id, ruleVersion }: { id: string; ruleVersion: string }) {
+  const t = useTranslations("Sectors");
+  const c = useTranslations("Common");
   const [state, setState] = useState<State>("loading");
   useEffect(() => {
     Promise.all([
@@ -56,12 +59,13 @@ function Detail({ id, ruleVersion }: { id: string; ruleVersion: string }) {
       })
       .catch(() => setState("error"));
   }, [id, ruleVersion]);
-  if (state === "loading") return <p role="status">Loading sector scores…</p>;
-  if (state === "error") return <p role="alert">{LOAD_ERROR}</p>;
+  if (state === "loading")
+    return <p role="status">{c("loadingSectorScores")}</p>;
+  if (state === "error") return <p role="alert">{c("sectorScoresError")}</p>;
   if (state === "notfound")
     return (
       <>
-        <h1 className="text-3xl font-bold tracking-tight">Sector not found.</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{t("notFound")}</h1>
         <BackLink />
       </>
     );
@@ -72,30 +76,37 @@ function Detail({ id, ruleVersion }: { id: string; ruleVersion: string }) {
       <h1 className="text-3xl font-bold tracking-tight">{state.name}</h1>
       <BackLink />
       {!latest ? (
-        <p>No sector scores yet.</p>
+        <p>{c("noSectorScores")}</p>
       ) : (
         <>
           <ScoreBadge latest={latest} />
-          <Section id="breakdown" title="Score breakdown">
+          <Section id="breakdown" title={c("scoreBreakdown")}>
             <FactorTable latest={latest} />
             <Link href="/methodology#scores" className={`self-start ${LINK}`}>
-              How this score works
+              {c("howThisScore")}
             </Link>
           </Section>
-          <Section id="drivers" title="Macro drivers">
+          <Section id="drivers" title={t("macroDrivers")}>
             {Object.keys(macro).length ? (
               <Table
-                caption={`Each indicator's pull on the macro score (−1 to +1), as of ${fmtDate(latest.date)}`}
-                head={["Indicator", "Effect", "Contribution", "Data month"]}
-                rows={Object.values(macro).map(driverRow)}
+                caption={t("driversCaption", { date: fmtDate(latest.date) })}
+                head={[
+                  c("indicator"),
+                  c("effect"),
+                  t("contribution"),
+                  t("dataMonth"),
+                ]}
+                rows={Object.values(macro).map((d) =>
+                  driverRow((reason) => t("noData", { reason }), d),
+                )}
                 mobileHidden={3}
               />
             ) : (
-              <p>No macro drivers for this score.</p>
+              <p>{t("noDrivers")}</p>
             )}
           </Section>
           {/* shortcut: table only, no chart; add a line chart when charting lands. */}
-          <Section id="recent" title="Recent scores">
+          <Section id="recent" title={c("recentScores")}>
             <RecentTable points={state.points} />
           </Section>
         </>
@@ -105,10 +116,11 @@ function Detail({ id, ruleVersion }: { id: string; ruleVersion: string }) {
 }
 
 function BackLink() {
+  const t = useTranslations("Sectors");
   return (
     <p>
       <Link href="/sectors" className={LINK}>
-        Back to all sectors
+        {t("back")}
       </Link>
     </p>
   );
@@ -121,11 +133,12 @@ export default function SectorDetail({
   id: string;
   ruleVersion?: string;
 }) {
+  const c = useTranslations("Common");
   if (ruleVersion) return <Detail id={id} ruleVersion={ruleVersion} />;
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight">Sector</h1>
-      <p>{REVIEW}</p>
+      <h1 className="text-3xl font-bold tracking-tight">{c("sector")}</h1>
+      <p>{c("sectorReview")}</p>
     </>
   );
 }

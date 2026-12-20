@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { fmtDate } from "../market/ui";
 import { LINK } from "../sectors/bands";
@@ -16,6 +17,8 @@ const pktDate = (iso: string) =>
 const cell = "border-b border-neutral-200 px-2 py-2 dark:border-neutral-700";
 
 export default function WatchlistTable() {
+  const t = useTranslations("Watchlist");
+  const c = useTranslations("Common");
   const [items, setItems] = useState<
     Item[] | "loading" | "signedOut" | "error"
   >("loading");
@@ -38,31 +41,25 @@ export default function WatchlistTable() {
     const res = await fetch(`/api/me/watchlist/${encodeURIComponent(ticker)}`, {
       method: "DELETE",
     }).catch(() => null);
-    if (res?.status === 401)
-      return setAlert("Your session has ended. Please sign in again.");
-    if (!res?.ok) return setAlert(`Couldn't remove ${ticker}. Try again.`);
+    if (res?.status === 401) return setAlert(c("sessionEnded"));
+    if (!res?.ok) return setAlert(t("removeError", { ticker }));
     setItems((cur) =>
       Array.isArray(cur) ? cur.filter((i) => i.ticker !== ticker) : cur,
     );
-    setStatus(`Removed ${ticker}.`);
+    setStatus(t("removed", { ticker }));
   }
 
-  if (items === "loading") return <p role="status">Loading your watchlist…</p>;
+  if (items === "loading") return <p role="status">{t("loading")}</p>;
   if (items === "signedOut")
     return (
       <p>
-        Please sign in to see your watchlist.{" "}
+        {t("signedOut")}{" "}
         <Link href="/signin" className={LINK}>
-          Sign in
+          {c("signIn")}
         </Link>
       </p>
     );
-  if (items === "error")
-    return (
-      <p role="alert">
-        Couldn&apos;t load your watchlist. Refresh to try again.
-      </p>
-    );
+  if (items === "error") return <p role="alert">{t("error")}</p>;
 
   return (
     <>
@@ -72,19 +69,21 @@ export default function WatchlistTable() {
       {alert && <p role="alert">{alert}</p>}
       {items.length === 0 ? (
         <p>
-          Your watchlist is empty. Add stocks from their pages or the{" "}
-          <Link href="/screener" className={LINK}>
-            screener
-          </Link>
-          .
+          {t.rich("empty", {
+            link: (chunks) => (
+              <Link href="/screener" className={LINK}>
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       ) : (
         <table className="w-full text-left text-sm">
           <thead>
             <tr>
-              {["Stock", "Added", ""].map((h, i) => (
+              {[c("stock"), t("added"), ""].map((h, i) => (
                 <th key={i} scope="col" className={`${cell} font-semibold`}>
-                  {h || <span className="sr-only">Actions</span>}
+                  {h || <span className="sr-only">{t("actions")}</span>}
                 </th>
               ))}
             </tr>
@@ -108,10 +107,10 @@ export default function WatchlistTable() {
                   <button
                     type="button"
                     onClick={() => remove(i.ticker)}
-                    aria-label={`Remove ${i.ticker}`}
+                    aria-label={t("removeLabel", { ticker: i.ticker })}
                     className="rounded-md border border-neutral-400 px-3 py-1.5 font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-blue-300"
                   >
-                    Remove
+                    {t("remove")}
                   </button>
                 </td>
               </tr>

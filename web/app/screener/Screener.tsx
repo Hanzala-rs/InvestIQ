@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { fmtDate, getJson } from "../market/ui";
@@ -26,7 +27,6 @@ const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300";
 const input = `rounded-md border border-neutral-400 bg-white px-2 py-2 dark:border-neutral-500 dark:bg-neutral-900 ${focus}`;
 const cell = "border-b border-neutral-200 px-2 py-2 dark:border-neutral-700";
-const ERROR = "Couldn't load the screener. Refresh to try again.";
 
 // Score params only exist once scores are public; the API rejects them without rule_version.
 function query(f: Filters, rv?: string) {
@@ -47,6 +47,8 @@ export default function Screener({
   initial: Filters;
   ruleVersion?: string;
 }) {
+  const t = useTranslations("Screener");
+  const c = useTranslations("Common");
   const router = useRouter();
   const [form, setForm] = useState(initial);
   const [applied, setApplied] = useState(initial);
@@ -103,13 +105,13 @@ export default function Screener({
         className="grid grid-cols-1 gap-4 sm:grid-cols-2"
       >
         {field(
-          "Sector",
+          c("sector"),
           <select
             value={form.sector_id}
             onChange={set("sector_id")}
             className={input}
           >
-            <option value="">All sectors</option>
+            <option value="">{t("allSectors")}</option>
             {sectors.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -118,63 +120,65 @@ export default function Screener({
           </select>,
         )}
         {field(
-          "Shariah",
+          c("shariah"),
           <select
             value={form.shariah}
             onChange={set("shariah")}
             className={input}
           >
-            <option value="">Any</option>
-            <option value="true">Shariah-compliant only</option>
-            <option value="false">Not Shariah-compliant</option>
+            <option value="">{t("any")}</option>
+            <option value="true">{t("shariahOnly")}</option>
+            <option value="false">{t("notShariah")}</option>
           </select>,
         )}
         {ruleVersion ? (
           <>
-            {field("Min score", score("min_score"))}
-            {field("Max score", score("max_score"))}
+            {field(t("minScore"), score("min_score"))}
+            {field(t("maxScore"), score("max_score"))}
           </>
         ) : (
           <p className="text-sm text-neutral-700 sm:col-span-2 dark:text-neutral-300">
-            Score filters will appear after the methodology review.
+            {t("scorePending")}
           </p>
         )}
         {/* shortcut: no fundamentals source yet; add the filters when one is connected */}
         <p className="text-sm text-neutral-700 sm:col-span-2 dark:text-neutral-300">
-          Dividend yield and P/E filters will appear once a fundamentals data
-          source is connected.
+          {t("fundamentalsPending")}
         </p>
         <button
           type="submit"
           className={`self-start justify-self-start rounded-md bg-blue-700 px-5 py-2.5 font-medium text-white hover:bg-blue-800 ${focus}`}
         >
-          Apply filters
+          {t("apply")}
         </button>
       </form>
       {result === "loading" ? (
-        <p role="status">Loading stocks…</p>
+        <p role="status">{t("loadingStocks")}</p>
       ) : result === "error" ? (
-        <p role="alert">{ERROR}</p>
+        <p role="alert">{t("error")}</p>
       ) : result.items.length === 0 ? (
-        <p>No stocks match these filters.</p>
+        <p>{t("noMatch")}</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <caption className="mb-2 text-left text-neutral-700 dark:text-neutral-300">
-              {result.items.length} stocks, as of {fmtDate(result.as_of)}
+              {t("caption", {
+                count: result.items.length,
+                date: fmtDate(result.as_of),
+              })}
             </caption>
             <thead>
               <tr>
                 {[
-                  "Stock",
-                  "Sector",
-                  "Shariah",
-                  ...(ruleVersion ? ["Score"] : []),
-                ].map((h) => (
+                  c("stock"),
+                  c("sector"),
+                  c("shariah"),
+                  ...(ruleVersion ? [c("score")] : []),
+                ].map((h, i) => (
                   <th
-                    key={h}
+                    key={i}
                     scope="col"
-                    className={`${cell} font-semibold${h === "Sector" ? " hidden sm:table-cell" : ""}`}
+                    className={`${cell} font-semibold${i === 1 ? " hidden sm:table-cell" : ""}`}
                   >
                     {h}
                   </th>
@@ -195,7 +199,7 @@ export default function Screener({
                   <td className={`${cell} hidden sm:table-cell`}>
                     {s.sector_name}
                   </td>
-                  <td className={cell}>{s.is_shariah ? "Yes" : "No"}</td>
+                  <td className={cell}>{s.is_shariah ? c("yes") : c("no")}</td>
                   {ruleVersion && (
                     <td className={cell}>
                       {s.score == null ? (

@@ -4,7 +4,8 @@ import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { signIn } from "@/auth";
 
-export type SignInState = { error?: string; email?: string };
+// error is set only when the email could not be sent; the form shows the text.
+export type SignInState = { error?: boolean; email?: string };
 
 export async function emailSignIn(
   _prev: SignInState,
@@ -13,8 +14,7 @@ export async function emailSignIn(
   const email = String(formData.get("email") ?? "");
   const failed = {
     email,
-    error:
-      "We couldn't send a sign-in email. Wait a few minutes and try again.",
+    error: true,
   };
   let url: string;
   try {

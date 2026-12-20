@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { DAY, fmtDate, todayPkt } from "../market/ui";
@@ -20,8 +21,6 @@ type State = "idle" | "loading" | { error: string } | Result;
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300";
 const cell = "border-b border-neutral-200 px-2 py-2 dark:border-neutral-700";
-const INVALID = "Enter 2 to 4 different tickers, separated by commas.";
-const ERROR = "Couldn't load the comparison. Submit again to retry.";
 
 const parse = (s: string) =>
   s
@@ -31,15 +30,14 @@ const parse = (s: string) =>
 const valid = (t: string[]) =>
   t.length >= 2 && t.length <= 4 && new Set(t).size === t.length;
 
+// message is "invalid" or the unknown ticker; the component turns it into text.
 class ApiError extends Error {}
 async function get<T>(url: string): Promise<T> {
   const res = await fetch(url);
   if (res.status === 404 || res.status === 422) {
     const { detail } = await res.json().catch(() => ({ detail: "" }));
     const unknown = /^unknown ticker (.+)$/.exec(String(detail));
-    throw new ApiError(
-      res.status === 404 ? `Unknown ticker: ${unknown?.[1] ?? ""}` : INVALID,
-    );
+    throw new ApiError(res.status === 404 ? (unknown?.[1] ?? "") : "invalid");
   }
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
   return (await res.json()) as T;
@@ -74,11 +72,17 @@ export default function Compare({
   initial: string;
   ruleVersion?: string;
 }) {
+  const t = useTranslations("Compare");
+  const c = useTranslations("Common");
   const router = useRouter();
   const [text, setText] = useState(initial);
   const [applied, setApplied] = useState(parse(initial));
   const [state, setState] = useState<State>(
-    !applied.length ? "idle" : valid(applied) ? "loading" : { error: INVALID },
+    !applied.length
+      ? "idle"
+      : valid(applied)
+        ? "loading"
+        : { error: t("invalid") },
   );
   const [sectors, setSectors] = useState<Record<number, string>>({});
 
@@ -87,7 +91,13 @@ export default function Compare({
     load(applied, ruleVersion)
       .then(setState)
       .catch((e) =>
-        setState({ error: e instanceof ApiError ? e.message : ERROR }),
+        setState({
+          error: !(e instanceof ApiError)
+            ? t("error")
+            : e.message === "invalid"
+              ? t("invalid")
+              : t("unknown", { ticker: e.message }),
+        }),
       );
     // Sector names are a nicety; on failure the link shows the id.
     fetch("/api/sectors")
@@ -96,15 +106,15 @@ export default function Compare({
         setSectors(Object.fromEntries(s.map((x) => [x.id, x.name]))),
       )
       .catch(() => {});
-  }, [applied, ruleVersion]);
+  }, [applied, ruleVersion, t]);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const t = parse(text);
-    if (!valid(t)) return setState({ error: INVALID });
-    router.replace(`/compare?tickers=${t.join(",")}`);
+    const list = parse(text);
+    if (!valid(list)) return setState({ error: t("invalid") });
+    router.replace(`/compare?tickers=${list.join(",")}`);
     setState("loading");
-    setApplied(t);
+    setApplied(list);
   }
 
   const row = (label: string, cells: (s: Item) => ReactNode) => (
@@ -124,7 +134,7 @@ export default function Compare({
     <>
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-sm font-medium">
-          Tickers (2 to 4, comma-separated)
+          {t("label")}
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -136,30 +146,30 @@ export default function Compare({
           type="submit"
           className={`self-start rounded-md bg-blue-700 px-5 py-2.5 font-medium text-white hover:bg-blue-800 ${focus}`}
         >
-          Compare
+          {t("submit")}
         </button>
       </form>
       {!ruleVersion && (
         <p className="text-sm text-neutral-700 dark:text-neutral-300">
-          Scores will appear here after the methodology review.
+          {t("review")}
         </p>
       )}
       {state === "idle" ? (
-        <p>Enter two to four tickers to see them side by side.</p>
+        <p>{t("idle")}</p>
       ) : state === "loading" ? (
-        <p role="status">Loading comparison…</p>
+        <p role="status">{t("loading")}</p>
       ) : "error" in state ? (
         <p role="alert">{state.error}</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <caption className="mb-2 text-left text-neutral-700 dark:text-neutral-300">
-              Side by side, as of {fmtDate(state.as_of)}
+              {t("caption", { date: fmtDate(state.as_of) })}
             </caption>
             <thead>
               <tr>
                 <th scope="col" className={`${cell} font-semibold`}>
-                  Stock
+                  {c("stock")}
                 </th>
                 {state.items.map((s) => (
                   <th key={s.ticker} scope="col" className={cell}>
@@ -174,13 +184,13 @@ export default function Compare({
               </tr>
             </thead>
             <tbody>
-              {row("Sector", (s) => (
+              {row(c("sector"), (s) => (
                 <Link href={`/sectors/${s.sector_id}`} className={LINK}>
-                  {sectors[s.sector_id] ?? `Sector ${s.sector_id}`}
+                  {sectors[s.sector_id] ?? t("sectorId", { id: s.sector_id })}
                 </Link>
               ))}
-              {row("Shariah", (s) => (s.is_shariah ? "Yes" : "No"))}
-              {row("Last close", (s) =>
+              {row(c("shariah"), (s) => (s.is_shariah ? c("yes") : c("no")))}
+              {row(t("lastClose"), (s) =>
                 s.close ? (
                   <>
                     {s.close.close.toFixed(2)}{" "}
@@ -194,7 +204,7 @@ export default function Compare({
               )}
               {ruleVersion && (
                 <>
-                  {row("Score", (s) =>
+                  {row(c("score"), (s) =>
                     s.score ? (
                       <span
                         className={`rounded px-2 py-1 whitespace-nowrap ${BAND_CLASS[band(s.score.total)]}`}
@@ -205,7 +215,7 @@ export default function Compare({
                       "—"
                     ),
                   )}
-                  {row("Score date", (s) =>
+                  {row(t("scoreDate"), (s) =>
                     s.score ? fmtDate(s.score.date) : "—",
                   )}
                 </>

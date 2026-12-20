@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type Profile = {
@@ -10,33 +11,29 @@ type Profile = {
 };
 type Me = { email: string; profile: Profile };
 
-const RISK = [
-  { value: "low", label: "Low" },
-  { value: "medium", label: "Medium" },
-  { value: "high", label: "High" },
-] as const;
-const HORIZON = [
-  { value: "short", label: "Short", hint: "under 1 year" },
-  { value: "medium", label: "Medium", hint: "1–5 years" },
-  { value: "long", label: "Long", hint: "over 5 years" },
-] as const;
+// Values double as message keys (Profile.low, Profile.shortHint, …).
+const RISK = ["low", "medium", "high"] as const;
+const HORIZON = ["short", "medium", "long"] as const;
 
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-300";
-const EXPIRED = "Your session has ended. Please sign in again.";
 
 function SignInLink() {
+  const c = useTranslations("Common");
   return (
     <Link
       href="/signin"
       className={`font-medium text-blue-800 underline dark:text-blue-300 ${focus}`}
     >
-      Sign in
+      {c("signIn")}
     </Link>
   );
 }
 
 export default function ProfileForm() {
+  const t = useTranslations("Profile");
+  const c = useTranslations("Common");
+  const EXPIRED = c("sessionEnded");
   const [state, setState] = useState<
     "loading" | "ready" | "signedOut" | "error"
   >("loading");
@@ -72,14 +69,14 @@ export default function ProfileForm() {
     const sent = ++version.current;
     setSaving(true);
     setStatus("");
-    let msg = "Couldn't save. Try again.";
+    let msg = t("saveError");
     try {
       const res = await fetch("/api/me/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(profile),
       });
-      if (res.ok) msg = "Saved.";
+      if (res.ok) msg = t("saved");
       else if (res.status === 401) msg = EXPIRED;
     } catch {
       // network error: keep the retry message
@@ -88,17 +85,14 @@ export default function ProfileForm() {
     if (sent === version.current) setStatus(msg);
   }
 
-  if (state === "loading") return <p role="status">Loading your profile…</p>;
+  if (state === "loading") return <p role="status">{t("loading")}</p>;
   if (state === "signedOut")
     return (
       <p>
-        Please sign in to see your profile. <SignInLink />
+        {t("signedOut")} <SignInLink />
       </p>
     );
-  if (state === "error" || !profile)
-    return (
-      <p role="alert">Couldn&apos;t load your profile. Refresh to try again.</p>
-    );
+  if (state === "error" || !profile) return <p role="alert">{t("error")}</p>;
 
   const radio = "h-5 w-5 accent-blue-700";
   const legend = "mb-2 text-lg font-semibold";
@@ -106,44 +100,44 @@ export default function ProfileForm() {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-6">
       <p className="text-neutral-700 dark:text-neutral-300">
-        Signed in as <span className="font-medium">{email}</span>
+        {t("signedInAs")} <span className="font-medium">{email}</span>
       </p>
 
       <fieldset>
-        <legend className={legend}>Risk level</legend>
+        <legend className={legend}>{t("risk")}</legend>
         <div className="flex flex-col gap-2 sm:flex-row sm:gap-6">
           {RISK.map((o) => (
-            <label key={o.value} className="flex items-center gap-2">
+            <label key={o} className="flex items-center gap-2">
               <input
                 type="radio"
                 name="risk_level"
-                value={o.value}
-                checked={profile.risk_level === o.value}
-                onChange={() => edit({ ...profile, risk_level: o.value })}
+                value={o}
+                checked={profile.risk_level === o}
+                onChange={() => edit({ ...profile, risk_level: o })}
                 className={`${radio} ${focus}`}
               />
-              {o.label}
+              {t(o)}
             </label>
           ))}
         </div>
       </fieldset>
 
       <fieldset>
-        <legend className={legend}>Time horizon</legend>
+        <legend className={legend}>{t("horizon")}</legend>
         <div className="flex flex-col gap-2">
           {HORIZON.map((o) => (
-            <label key={o.value} className="flex items-center gap-2">
+            <label key={o} className="flex items-center gap-2">
               <input
                 type="radio"
                 name="horizon"
-                value={o.value}
-                checked={profile.horizon === o.value}
-                onChange={() => edit({ ...profile, horizon: o.value })}
+                value={o}
+                checked={profile.horizon === o}
+                onChange={() => edit({ ...profile, horizon: o })}
                 className={`${radio} ${focus}`}
               />
-              {o.label}
+              {t(o)}
               <span className="text-sm text-neutral-600 dark:text-neutral-400">
-                ({o.hint})
+                ({t(`${o}Hint`)})
               </span>
             </label>
           ))}
@@ -157,7 +151,7 @@ export default function ProfileForm() {
           onChange={(e) => edit({ ...profile, shariah_only: e.target.checked })}
           className={`h-5 w-5 accent-blue-700 ${focus}`}
         />
-        Show Shariah-compliant stocks only
+        {t("shariahOnly")}
       </label>
 
       <div className="flex items-center gap-4">
@@ -166,7 +160,7 @@ export default function ProfileForm() {
           disabled={saving}
           className={`rounded-md bg-blue-700 px-5 py-2.5 font-medium text-white hover:bg-blue-800 disabled:opacity-60 ${focus}`}
         >
-          {saving ? "Saving…" : "Save"}
+          {saving ? t("saving") : t("save")}
         </button>
         <p aria-live="polite" className="text-sm font-medium">
           {status}
