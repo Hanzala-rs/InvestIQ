@@ -1,6 +1,6 @@
 # Remaining work — InvestIQ (for any developer or agent picking this up)
 
-Last updated: 2026-12-21 by Claude. `docs/handoff.md` is the source of truth; if this file disagrees with it, handoff.md wins. Task status lives in `docs/TASKS.md`. Read `handoff.md` §1 (product rules) and §13 (agent messages) before starting.
+Last updated: 2026-12-21 (after P5.3/5.4/5.6/5.8) by Claude. `docs/handoff.md` is the source of truth; if this file disagrees with it, handoff.md wins. Task status lives in `docs/TASKS.md`. Read `handoff.md` §1 (product rules) and §13 (agent messages) before starting.
 
 ## 1. Where things stand
 
@@ -11,16 +11,12 @@ Last updated: 2026-12-21 by Claude. `docs/handoff.md` is the source of truth; if
 | `feat/p5-rest` (local, not pushed) | Contains everything in #43 and #44 + `develop` + the work in section 2. Its PR into `develop` will carry #43/#44. Push only when Hanzala asks; Codex pushes. |
 | Checks at the last full run (`e46e097`) | pytest 361 passed with Postgres; evals `--recorded` 54 OK; vitest 43; Playwright 20 passed + 2 opt-in skipped. |
 
-## 2. In progress right now by Claude on `feat/p5-rest` — do NOT start these
+## 2. Done by Claude on `feat/p5-rest` (in review, not pushed yet)
+P5.3 live SSE prices, P5.4 notifications + morning brief, P5.6 event calendar, P5.8 deploy files (`659cfda`, `71d0935`). All of Phase 5 is in review. Don't redo these; follow-ups below.
 
-| Task | What |
-|---|---|
-| P5.3 | SSE live prices on the stock page (mock feed via Redis, labelled "Mock feed") |
-| P5.4 | Notification preferences (email, browser push, morning brief), alert dispatch to watchlist users |
-| P5.6 | `/calendar` — policy-rate meetings + CPI releases from a hand-filled YAML, affected sectors, watchlist exposure |
-| P5.8 | Production deploy files (`infra/prod/`: compose, Caddy, Dockerfiles, backup/restore + local restore test, Grafana, Sentry) |
-
-When these land, TASKS.md will show them `in-review`. Check §13 before touching any file under `backend/app/api/`, `backend/app/notify/`, `pipeline/calendar/`, `infra/prod/`, `web/app/stocks/`, `web/app/calendar/`, `web/app/profile/`.
+- Wire the `alerts` stream into `backend/app/notify/dispatch.py` (a small consumer/cron) — nothing calls dispatch yet.
+- Fill `pipeline/calendar/events.yaml` from SBP's MPC calendar and PBS's release calendar (currently placeholders, `confirmed: false`).
+- Sentry wiring in code (steps in `infra/prod/README.md`); `uv add pywebpush` + VAPID keys for real push.
 
 ## 3. Open work you can pick up
 

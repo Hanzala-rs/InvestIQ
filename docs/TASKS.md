@@ -55,9 +55,9 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 |---|---|---|---|
 | P5.1 | Live feed adapter + mock feed | in-review | #44 `feat/p5-live-and-evals` |
 | P5.2 | Redis Streams + trigger rules | in-review | #44 `feat/p5-live-and-evals` |
-| P5.3 | SSE price updates in UI | in-progress | `feat/p5-rest` |
-| P5.4 | Web push + email, morning brief | in-progress | `feat/p5-rest` |
+| P5.3 | SSE price updates in UI | in-review | `feat/p5-rest` |
+| P5.4 | Web push + email, morning brief | in-review | `feat/p5-rest` |
 | P5.5 | Public track record page | in-review | #44 `feat/p5-live-and-evals` |
-| P5.6 | Event calendar | in-progress | `feat/p5-rest` |
+| P5.6 | Event calendar | in-review | `feat/p5-rest` |
 | P5.7 | Rate simulator | in-review | #44 `feat/p5-live-and-evals` |
 | P5.8 | Production deploy | in-review | `feat/p5-rest` |
