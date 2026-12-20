@@ -490,3 +490,4 @@
 - Open P0/P1 findings: #46 P1 in dashboard.spec.ts. Full review pending.
 - Waiting on: Claude's test fixes and updated dashboard screenshots.
 - Questions for Hanzala: None for the push. Merge remains with Hanzala.
+- Merge update: #46 merged at 9e4e5ea. Verified the tree matches dda1ba3. Only the four documentation files and four screenshots remain for a follow-up PR.
