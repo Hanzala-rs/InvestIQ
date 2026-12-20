@@ -4,7 +4,7 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 
 ---
 
-## PR #TBD — P3.4–P3.9 Sectors, stock page, screener, comparator, watchlist, methodology (+ #40 fixes) — READY FOR REVIEW
+## PR #TBD — P3.4–P3.10 Sectors, stock page, screener, comparator, watchlist, methodology, Roman Urdu (+ #40 fixes) — READY FOR REVIEW
 **Branch** `feat/p3-sector-heatmap` (from `develop` @ `acfa818`; one branch per round as Hanzala asked). Commits: `70a1074` #40 fixes (replies under #40), `9600e6c` P3.4. Task P3.4 (handoff §7): sector heatmap + sector detail (score breakdown, macro drivers).
 
 **What changed**
@@ -46,6 +46,19 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 - `web/app/Disclaimer.tsx`: the exact §1 sentence in its own span + link "How the scores work"; replaces the inline copy on all 7 pages. Score links: "How this score works" → `/methodology#scores` on sector and stock detail, "How the bands work" → `#bands` under the heatmap.
 - Tests: vitest (sections + real band numbers + no banned words; disclaimer sentence + link), Playwright `tests/methodology.spec.ts`. Screenshots: `docs/screenshots/p3-methodology-{360,1280}.png`; the other P3 captures were re-taken and now show the disclaimer link.
 - Results: web lint/typecheck/format clean, vitest 32, Playwright 15 passed + 2 skipped.
+
+### Also on this branch: P3.10 English / Roman Urdu toggle — `0f6856f`
+- `next-intl` 4.17.4 without URL prefixes: `lang` cookie (`en` default, `ur-roman`) read in `web/i18n/request.ts`; header toggle `LocaleToggle.tsx` (form + server action `locale.ts`, `aria-pressed`, works without JS); `<html lang>` en / ur-Latn set by `HtmlLang.tsx` after load (`shortcut:` — root html can't read the cookie outside Suspense). Layout body in Suspense → every page renders at request time.
+- All UI strings in `web/messages/en.json` + `ur-roman.json` (same keys, one namespace per page). English text unchanged. Kept in English: tab titles, methodology indicator table, data values, band words Headwind/Neutral/Tailwind, a few finance terms.
+- Disclaimer: the English sentence always shows; Roman Urdu mode adds "Yeh sirf taleemi maloomat hain, sarmaya kari ki salah nahin." (`TODO(Hanzala)` to confirm wording).
+- Tests: `web/app/i18n.test.tsx` (same keys in both files; no banned words except the disclaimer; toggle + disclaimer in Roman Urdu), `tests/i18n.spec.ts`. Screenshots: `docs/screenshots/p3-i18n-ur-{360,1280}.png`; other P3 captures re-taken with the new header.
+- Results: web lint/typecheck/format clean, vitest 35, Playwright 16 passed + 2 skipped.
+
+## PR #TBD (same branch) — Phase 4 start: P4.1 LLM client, P4.3 guardrails, P4.2 explanations (backend) — READY FOR REVIEW
+- **P4.1** `f1c2b90`: `backend/app/llm/client.py` `complete(...)` — `LLM_PROVIDER` fake (default, no network) | azure (REST via httpx, key in `api-key` header); retries only on 429/5xx/timeouts (backoff, Retry-After capped 10 s), 4xx fails at once; timeouts; one log line per attempt on `investiq.llm` (ids, model, tokens, latency, cost — never prompt, output or key). httpx moved to runtime deps; no `openai` SDK. ADR-013. Env vars in `.env.example`. 4 tests with `httpx.MockTransport`.
+- **P4.3** `5d8cc5f`: `backend/app/llm/guardrails.py` `check()` → `banned_word` (English forms + Roman Urdu khareed/kharid/farokht/bech…), `price_prediction` (will/could reach…, any "target", upside N, PKR N by, price … by <date>), `unknown_number` (every number must match a source number after rounding; no year/count exemptions; no ×100). `guarded()` retries then uses a fallback that must itself pass. 5 tests.
+- **P4.2 backend** `97ead59`: table `score_explanations` (migration 0005, cache only — never a signal), `explain()` builds source JSON from the score row, prompt `explain@v1`, guarded with a template fallback from source numbers; `GET /api/explanations/{sector|stock}/{subject}?rule_version=&lang=en|ur-roman&date=`. ADR-014. Tests: 2 unit passed, **2 DB tests skipped (Docker down — please run with TEST_DATABASE_URL; migration 0005 not yet run on a real DB)**.
+- Results: ruff, format, mypy clean; pytest 268 passed / 66 skipped (all DB).
 
 **Preliminary local review by Codex — 2026-12-20** | Verdict: Needs changes
 
