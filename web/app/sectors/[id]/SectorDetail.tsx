@@ -42,13 +42,13 @@ function Detail({ id, ruleVersion }: { id: string; ruleVersion: string }) {
     Promise.all([
       getJson<Sector[]>("/api/sectors"),
       getJson<Point[]>(
-        `/api/sectors/${encodeURIComponent(id)}/scores?limit=30`,
+        `/api/sectors/${encodeURIComponent(id)}/scores?limit=30&rule_version=${encodeURIComponent(ruleVersion)}`,
       ),
     ])
       .then(([sectors, history]) => {
         const sector = sectors?.find((s) => String(s.id) === id);
         if (!sector) return setState("notfound");
-        // The history endpoint has no rule_version filter, so keep only the approved one.
+        // The API filters by version before its limit; keep the client check as a guard.
         const points = (history ?? []).filter(
           (p) => p.rule_version === ruleVersion,
         );

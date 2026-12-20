@@ -70,7 +70,7 @@ test("detail shows the score breakdown and macro drivers from components", async
   };
   stub({
     "/api/sectors": [{ id: 1, name: "Banks", rule_group: "banks" }],
-    "/api/sectors/1/scores?limit=30": [
+    "/api/sectors/1/scores?limit=30&rule_version=v1": [
       { date: "2026-12-19", rule_version: "v1", total: 65.5, components },
       { date: "2026-12-19", rule_version: "v0", total: 10, components: {} },
     ],

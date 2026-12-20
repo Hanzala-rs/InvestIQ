@@ -88,13 +88,19 @@ def latest_sector_scores(
 
 @router.get("/sectors/{sector_id}/scores", response_model=list[SectorScorePoint])
 def sector_score_history(
-    sector_id: int, session: SessionDep, limit: Annotated[int, Query(ge=1, le=365)] = 30
+    sector_id: int,
+    session: SessionDep,
+    limit: Annotated[int, Query(ge=1, le=365)] = 30,
+    rule_version: str | None = None,
 ) -> list[SectorScorePoint]:
     if session.get(Sector, sector_id) is None:
         raise HTTPException(404, "sector not found")
+    filters = [SectorScore.sector_id == sector_id]
+    if rule_version:  # filter before LIMIT, so other versions can't crowd out the approved one
+        filters.append(SectorScore.rule_version == rule_version)
     rows = session.scalars(
         select(SectorScore)
-        .where(SectorScore.sector_id == sector_id)
+        .where(*filters)
         .order_by(SectorScore.date.desc(), SectorScore.rule_version)
         .limit(limit)
     )

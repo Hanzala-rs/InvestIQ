@@ -31,7 +31,8 @@ def client(scratch_db_url: str) -> Iterator[TestClient]:
                 "(2, 'BANKS', 'banks');"
                 "INSERT INTO sector_scores (date, sector_id, rule_version, total, components) "
                 "VALUES ('2026-12-01', 1, 'v1', 40, '{}'), ('2026-12-01', 2, 'v1', 70, '{}'), "
-                "('2026-12-15', 1, 'v1', 80, '{}'), ('2026-12-15', 2, 'v1', 20, '{}')"
+                "('2026-12-15', 1, 'v1', 80, '{}'), ('2026-12-15', 2, 'v1', 20, '{}'), "
+                "('2026-12-20', 1, 'v2', 10, '{}')"
             )
         )
 
@@ -57,5 +58,8 @@ def test_list_and_latest_scores(client: TestClient) -> None:
 
 def test_history_and_404(client: TestClient) -> None:
     rows = client.get("/api/sectors/1/scores", params={"limit": 1}).json()
+    assert [(r["date"], r["rule_version"]) for r in rows] == [("2026-12-20", "v2")]
+    # A newer v2 row must not crowd the v1 history out of the limit.
+    rows = client.get("/api/sectors/1/scores", params={"limit": 1, "rule_version": "v1"}).json()
     assert [(r["date"], r["total"]) for r in rows] == [("2026-12-15", 80.0)]
     assert client.get("/api/sectors/99/scores").status_code == 404
