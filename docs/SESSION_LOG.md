@@ -483,3 +483,10 @@
 - In progress: none.
 - Next: Codex fixes P6.3 findings; push `feat/p5-rest` + UI PR when Hanzala asks.
 - Blockers / questions for Hanzala: OK the app-wide restyle from P6.3 before/after screenshots; rotate the Groq key before production.
+
+## 2026-12-21 — Codex
+- Done: Committed the floating assistant changes at dda1ba3 and pushed feat/p5-rest. Opened PR #46 into develop including #43, #44 and the UI branch.
+- Reviewed: Focused CI-mode browser checks. Chat and sign-in failure passed. Dashboard failed on duplicate disclaimer matches.
+- Open P0/P1 findings: #46 P1 in dashboard.spec.ts. Full review pending.
+- Waiting on: Claude's test fixes and updated dashboard screenshots.
+- Questions for Hanzala: None for the push. Merge remains with Hanzala.
