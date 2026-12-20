@@ -109,3 +109,15 @@ Short ADRs. Claude writes, Hanzala approves.
 - **Reason:** handoff P5.2 / §4 live triggers; Streams give replay and at-least-once delivery without a new broker.
 - **Limits:** trigger state (session open, volume window, cooldowns) is in memory per consumer, and "open" is the first tick seen; no market-hours calendar. Alerts are not persisted or delivered to users yet (P5.4 reads the `alerts` stream). Crash between XADD alert and XACK can duplicate an alert.
 - **Status:** proposed.
+
+## ADR-021 — Event calendar from a hand-maintained YAML; watchlist as "portfolio" (2026-12-20)
+- **Decision:** `GET /api/calendar?from&to` (default PKT today + 60 days) serves `pipeline/calendar/events.yaml` (date, kind, indicator, title, source_url, note, confirmed). Each event's `affected_groups` comes from the v1.yaml rules whose `signal` equals the event's `indicator` (group + tailwind/headwind). `GET /api/me/calendar` adds `exposure` = the user's watchlist stocks whose sector `rule_group` is affected. No migration.
+- **Reason:** handoff P5.6; Hanzala: no scraping. SBP MPC and PBS calendars are published a few times a year, so a reviewed YAML file is enough and keeps the dates auditable in git.
+- **Limits:** shipped entries are PLACEHOLDERS (`confirmed: false`) until filled from the official pages. "Portfolio" is the watchlist (no holdings table yet). Wording is "sectors that tend to react under our rules", not a prediction. YAML is cached per process; a change needs an API restart.
+- **Status:** proposed.
+
+## ADR-020 — Production deploy on one VPS with Compose + Caddy (2026-12-20)
+- **Decision:** `infra/prod/`: `docker-compose.prod.yml` (postgres timescaledb-ha:pg16, redis with AOF, api, web, caddy, grafana; `restart: unless-stopped`, healthchecks, named volumes). Only Caddy publishes 80/443; Grafana is bound to 127.0.0.1 and reached over an SSH tunnel. Caddy gets TLS for `SITE_DOMAIN` itself and sends `/api/auth/*` to web (Auth.js) and other `/api/*` to FastAPI. The api image (uv, non-root, `PYTHONPATH=/app/backend`, ships `pipeline/` per ADR-019) runs `alembic upgrade head` in its entrypoint. The web image uses Next `output: "standalone"` (one-line change in `web/next.config.ts`) with `API_URL` as a build arg, because rewrites are fixed at build time. Backups: `pg_dump -Fc` run inside the postgres container (versions always match), timestamped, N-day retention, optional S3-compatible upload. Restore wraps `pg_restore` in `timescaledb_pre_restore()/post_restore()`. `infra/prod/test_restore.sh` tests it against a throwaway container.
+- **Reason:** handoff §5 (single VPS, Docker Compose, Caddy) and P5.8 "restore from backup tested". Caddy over nginx: automatic certificates, no certbot cron.
+- **Limits:** Grafana reads Postgres only (data freshness, signal volume). The API has no Prometheus metrics yet. Sentry: `SENTRY_DSN` is only reserved in env; wiring `sentry-sdk` and `@sentry/nextjs` needs app code changes (next step). No Prefect or MinIO in prod yet. Migrations on start assume a single api replica. Backups stay on the VPS until `BACKUP_S3_BUCKET` is set.
+- **Status:** proposed.

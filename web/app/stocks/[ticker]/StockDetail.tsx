@@ -21,6 +21,7 @@ import {
   type Point,
 } from "../../sectors/scores";
 import WatchButton from "../../watchlist/WatchButton";
+import LivePrice from "./LivePrice";
 
 type Stock = {
   ticker: string;
@@ -181,6 +182,7 @@ export default function StockDetail({
 }) {
   const t = useTranslations("Stock");
   const c = useTranslations("Common");
+  const l = useTranslations("Live");
   const stock = useJson<Stock>(`/api/stocks/${encodeURIComponent(ticker)}`);
   if (stock === "loading" || stock === "error")
     return <Status state={stock} loading={t("loading")} />;
@@ -209,6 +211,8 @@ export default function StockDetail({
         <WatchButton ticker={stock.ticker} />
       </div>
       <Section id="price" title={t("price")}>
+        <h3 className="text-lg font-semibold">{l("title")}</h3>
+        <LivePrice ticker={stock.ticker} />
         <Prices ticker={stock.ticker} />
       </Section>
       <Section id="score" title={c("scoreBreakdown")}>

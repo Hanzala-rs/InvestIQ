@@ -39,7 +39,8 @@
     "watchlist": "Watchlist",
     "ask": "Ask the economy",
     "simulate": "Rate simulator",
-    "trackRecord": "Track record"
+    "trackRecord": "Track record",
+    "calendar": "Event calendar"
   },
   "Simulator": {
     "title": "Rate simulator",
@@ -203,6 +204,22 @@
     "saved": "Saved.",
     "saveError": "Couldn't save. Try again."
   },
+  "Notifications": {
+    "title": "Notifications",
+    "channels": "How should we reach you?",
+    "email": "Email",
+    "push": "Browser notifications",
+    "morning_brief": "Morning brief (email, before market open)",
+    "watchlistAlerts": "Price alerts for my watchlist",
+    "save": "Save channels",
+    "saved": "Saved.",
+    "saveError": "Couldn't save. Try again.",
+    "error": "Couldn't load your notification settings. Refresh to try again.",
+    "enablePush": "Enable browser notifications",
+    "pushEnabled": "Browser notifications are on.",
+    "pushDenied": "Notifications are blocked in this browser.",
+    "pushUnsupported": "This browser can't show notifications."
+  },
   "SignIn": {
     "title": "Sign in",
     "intro": "We'll email you a sign-in link. No password needed.",
@@ -284,5 +301,33 @@
     "r_neutral": "Not counted",
     "r_pending": "Pending",
     "note": "Past signals do not promise future results."
+  },
+  "Live": {
+    "connecting": "Connecting to live prices…",
+    "unavailable": "Live prices are unavailable right now.",
+    "retry": "Try again",
+    "mockFeed": "Mock feed",
+    "price": "{price} PKR at {time} PKT",
+    "title": "Live price"
+  },
+  "Calendar": {
+    "title": "Event calendar",
+    "intro": "Scheduled economic releases, and the sectors that tend to react to each release under our rules. This is not a prediction of what the release will show.",
+    "loading": "Loading events…",
+    "error": "Couldn't load the event calendar. Refresh to try again.",
+    "empty": "No scheduled events in the next 60 days.",
+    "notConfirmed": "Not confirmed",
+    "kind": {
+      "policy_rate_meeting": "Policy rate meeting",
+      "cpi_release": "CPI release",
+      "other": "Other"
+    },
+    "affected": "Sectors that tend to react under our rules:",
+    "none": "None of our rules use this indicator.",
+    "tailwind": "Tailwind",
+    "headwind": "Headwind",
+    "yourWatchlist": "Your watchlist:",
+    "noExposure": "none of your watchlist stocks are in these sectors.",
+    "signInHint": "Sign in to see which of your watchlist stocks are in these sectors."
   }
 }

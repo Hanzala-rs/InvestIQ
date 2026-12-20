@@ -22,6 +22,9 @@ EXPECTED_TABLES = {
     "verification_token",
     "user_profiles",
     "watchlist",
+    "notification_prefs",
+    "push_subscriptions",
+    "notifications_sent",
     "score_explanations",
 }
 

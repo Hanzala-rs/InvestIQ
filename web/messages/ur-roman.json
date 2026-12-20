@@ -39,7 +39,8 @@
     "watchlist": "Watchlist",
     "ask": "Maeeshat se poochein",
     "simulate": "Rate simulator",
-    "trackRecord": "Track record"
+    "trackRecord": "Track record",
+    "calendar": "Event calendar"
   },
   "Simulator": {
     "title": "Rate simulator",
@@ -203,6 +204,22 @@
     "saved": "Save ho gaya.",
     "saveError": "Save nahin ho saka. Dobara koshish karein."
   },
+  "Notifications": {
+    "title": "Notifications",
+    "channels": "Hum aap tak kaise pohanchein?",
+    "email": "Email",
+    "push": "Browser notifications",
+    "morning_brief": "Subah ki brief (email, market khulne se pehle)",
+    "watchlistAlerts": "Meri watchlist ke price alerts",
+    "save": "Channels save karein",
+    "saved": "Save ho gaya.",
+    "saveError": "Save nahin ho saka. Dobara koshish karein.",
+    "error": "Notification settings load nahin ho sakin. Page refresh karein.",
+    "enablePush": "Browser notifications on karein",
+    "pushEnabled": "Browser notifications on hain.",
+    "pushDenied": "Is browser mein notifications band hain.",
+    "pushUnsupported": "Yeh browser notifications nahin dikha sakta."
+  },
   "SignIn": {
     "title": "Sign in",
     "intro": "Hum aap ko sign-in link email karenge. Password ki zaroorat nahin.",
@@ -284,5 +301,33 @@
     "r_neutral": "Shamil nahi",
     "r_pending": "Baqi",
     "note": "Guzishta signals mustaqbil ke nataij ka wada nahi karte."
+  },
+  "Live": {
+    "connecting": "Live prices se connect ho raha hai…",
+    "unavailable": "Live prices abhi dastyab nahin hain.",
+    "retry": "Dobara koshish karein",
+    "mockFeed": "Mock feed",
+    "price": "{price} PKR, {time} PKT par",
+    "title": "Live price"
+  },
+  "Calendar": {
+    "title": "Event calendar",
+    "intro": "Muqarrar maashi releases, aur woh sectors jo hamare rules ke mutabiq har release par react karte hain. Yeh release ke nateeje ki peshgoi nahin hai.",
+    "loading": "Events load ho rahe hain…",
+    "error": "Event calendar load nahin hua. Dobara koshish ke liye refresh karein.",
+    "empty": "Agle 60 din mein koi muqarrar event nahin.",
+    "notConfirmed": "Tasdeeq nahin hui",
+    "kind": {
+      "policy_rate_meeting": "Policy rate meeting",
+      "cpi_release": "CPI release",
+      "other": "Deegar"
+    },
+    "affected": "Hamare rules ke mutabiq react karne wale sectors:",
+    "none": "Hamara koi rule yeh indicator istemal nahin karta.",
+    "tailwind": "Tailwind",
+    "headwind": "Headwind",
+    "yourWatchlist": "Aap ki watchlist:",
+    "noExposure": "aap ki watchlist ka koi stock in sectors mein nahin.",
+    "signInHint": "Sign in karein taake dekhein aap ki watchlist ke kaun se stocks in sectors mein hain."
   }
 }

@@ -1,0 +1,44 @@
+# Event calendar (P5.6): scheduled macro releases shown on /calendar.
+#
+# Fill from SBP's published MPC calendar and PBS release calendar; do not scrape.
+# Hand-maintained: copy dates from the official pages, set `confirmed: true` once checked.
+#
+# Fields:
+#   date        YYYY-MM-DD (Pakistan date of the release)
+#   kind        policy_rate_meeting | cpi_release | other
+#   indicator   signal key from pipeline/rules/v1.yaml (policy_rate, cpi_inflation, ...) or null
+#   title       short English title
+#   source_url  official page the date was copied from
+#   note        free text (optional)
+#   confirmed   false until checked against the official schedule
+#
+# PLACEHOLDER entries below: example dates only, NOT taken from the official schedules.
+events:
+  - date: 2027-01-26
+    kind: policy_rate_meeting
+    indicator: policy_rate
+    title: SBP Monetary Policy Committee meeting
+    source_url: https://www.sbp.org.pk/m_policy/index.htm
+    note: PLACEHOLDER date, replace from the SBP MPC calendar
+    confirmed: false
+  - date: 2027-02-02
+    kind: cpi_release
+    indicator: cpi_inflation
+    title: PBS CPI release (January)
+    source_url: https://www.pbs.gov.pk/cpi
+    note: PLACEHOLDER date, replace from the PBS release calendar
+    confirmed: false
+  - date: 2027-03-02
+    kind: cpi_release
+    indicator: cpi_inflation
+    title: PBS CPI release (February)
+    source_url: https://www.pbs.gov.pk/cpi
+    note: PLACEHOLDER date, replace from the PBS release calendar
+    confirmed: false
+  - date: 2027-03-16
+    kind: policy_rate_meeting
+    indicator: policy_rate
+    title: SBP Monetary Policy Committee meeting
+    source_url: https://www.sbp.org.pk/m_policy/index.htm
+    note: PLACEHOLDER date, replace from the SBP MPC calendar
+    confirmed: false

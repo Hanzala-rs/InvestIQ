@@ -12,6 +12,7 @@ const LINKS = [
   "ask",
   "simulate",
   "trackRecord",
+  "calendar",
 ] as const;
 
 export default function Home() {

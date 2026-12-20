@@ -88,3 +88,39 @@ class Watchlist(Base):
         String(16), ForeignKey("instruments.ticker"), primary_key=True
     )
     added_at: Mapped[dt.datetime] = mapped_column(server_default=func.now())
+
+
+class NotificationPrefs(Base):
+    """Per-user channels (P5.4). No row = everything off."""
+
+    __tablename__ = "notification_prefs"
+    __table_args__ = (CheckConstraint("alerts_for IN ('watchlist', 'off')", name="alerts_for"),)
+
+    user_id: Mapped[int] = mapped_column(user_fk(), primary_key=True)
+    email: Mapped[bool] = mapped_column(server_default="false")
+    push: Mapped[bool] = mapped_column(server_default="false")
+    morning_brief: Mapped[bool] = mapped_column(server_default="false")
+    alerts_for: Mapped[str] = mapped_column(String(16), server_default="watchlist")
+    updated_at: Mapped[dt.datetime] = mapped_column(server_default=func.now())
+
+
+class PushSubscription(Base):
+    __tablename__ = "push_subscriptions"
+
+    endpoint: Mapped[str] = mapped_column(Text, primary_key=True)
+    user_id: Mapped[int] = mapped_column(user_fk(), index=True)
+    p256dh: Mapped[str] = mapped_column(Text)
+    auth: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[dt.datetime] = mapped_column(server_default=func.now())
+
+
+class NotificationSent(Base):
+    """One row per (user, alert): dedupes sends and feeds the morning brief's alert list."""
+
+    __tablename__ = "notifications_sent"
+
+    user_id: Mapped[int] = mapped_column(user_fk(), primary_key=True)
+    alert_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    ticker: Mapped[str] = mapped_column(String(16))
+    message: Mapped[str] = mapped_column(Text)
+    sent_at: Mapped[dt.datetime] = mapped_column(server_default=func.now(), index=True)
