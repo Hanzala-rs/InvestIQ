@@ -459,3 +459,9 @@
 - In progress: Full reviews pending. No new P0/P1 in the sector recheck.
 - Next: Check CI and review #42, #43 and #44 in order. Verify bases after merges.
 - Blockers / questions for Hanzala: Rotate the exposed Groq key. Keep public scores off pending P2.6.
+
+## 2026-12-21 — Codex
+- Done: Updated handoff §13. GitHub reports #42–#44 merged and all checks passed. Remote develop at 4c823df matches #42 only.
+- In progress: Full reviews pending. No new P0/P1 assessed during this handoff update.
+- Next: Verify inclusion of #43 and #44 from feat/p5-rest before the next push.
+- Blockers / questions for Hanzala: Groq key rotation and P2.6 sign-off remain pending.
