@@ -301,7 +301,7 @@
   "Assistant": {
     "open": "Assistant",
     "title": "InvestIQ Assistant",
-    "subtitle": "Answers with sources",
+    "subtitle": "Online · answers with sources",
     "intro": "What would you like to explore?",
     "try": "Try asking",
     "s1": "Which sectors have the strongest outlook right now?",
@@ -316,7 +316,11 @@
     "sources": "Sources",
     "you": "You",
     "clear": "New chat",
-    "close": "Close assistant"
+    "close": "Close assistant",
+    "greeting": "Ask me why a sector scores the way it does",
+    "dismiss": "Dismiss",
+    "unread": "New reply",
+    "skip": "Show the full reply"
   },
   "TrackRecord": {
     "title": "Track record",

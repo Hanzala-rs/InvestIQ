@@ -301,7 +301,7 @@
   "Assistant": {
     "open": "Assistant",
     "title": "InvestIQ Assistant",
-    "subtitle": "Hawalon ke saath jawab",
+    "subtitle": "Online · hawalon ke saath jawab",
     "intro": "Aap kya samajhna chahte hain?",
     "try": "Yeh pooch kar dekhein",
     "s1": "Abhi kaun se sectors ka outlook sab se mazboot hai?",
@@ -316,7 +316,11 @@
     "sources": "Sources",
     "you": "Aap",
     "clear": "Nayi chat",
-    "close": "Assistant band karein"
+    "close": "Assistant band karein",
+    "greeting": "Mujh se poochhein ke kisi sector ka score aisa kyun hai",
+    "dismiss": "Hata dein",
+    "unread": "Naya jawab",
+    "skip": "Poora jawab dikhayein"
   },
   "TrackRecord": {
     "title": "Track record",
