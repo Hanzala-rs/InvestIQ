@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_session
 from app.llm import explain as ex
-from app.llm.client import LLMResult
+from app.llm.client import LLMError, LLMResult
 from app.llm.guardrails import check
 from app.main import app
 
@@ -42,7 +42,7 @@ def _stub(text: str, calls: list[int]) -> Any:
 def test_fake_provider_text_passes(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LLM_PROVIDER", "fake")
     out = ex.generate(SOURCE, "en")
-    assert (out.text, out.used_fallback) == ("[fake:explain@v1]", False)
+    assert (out.text, out.used_fallback) == ("[fake:explain@v2]", False)
 
 
 def test_banned_output_falls_back_to_source_numbers(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -52,6 +52,15 @@ def test_banned_output_falls_back_to_source_numbers(monkeypatch: pytest.MonkeyPa
     assert out.used_fallback and len(calls) == 2
     assert out.text == "Score 61.4 (tailwind). Sab se bara driver: policy_rate (tailwind)."
     assert check(out.text, SOURCE) == []
+
+
+def test_provider_error_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
+    def boom(*_a: Any, **_k: Any) -> LLMResult:
+        raise LLMError("Groq returned an empty response")
+
+    monkeypatch.setattr(ex, "complete", boom)
+    out = ex.generate(SOURCE, "en")
+    assert out.used_fallback and out.text.startswith("Score 61.4")
 
 
 @pytest.fixture

@@ -12,21 +12,21 @@ from typing import Any
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.llm.client import complete
+from app.llm.client import LLMError, complete
 from app.llm.guardrails import GuardedText, guarded
 from app.models.scores import ScoreExplanation, SectorScore, StockScore
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"  # v2: no weights/percentages (live Groq run turned 0.6 into "60 %")
 # Bands mirror pipeline/rules v1 (headwind < 40, tailwind >= 60).
 HEADWIND_BELOW, TAILWIND_FROM = 40.0, 60.0
 
-SYSTEM_PROMPT_V1 = (
+SYSTEM_PROMPT = (
     "You explain an existing InvestIQ score to a retail reader in Pakistan. "
     "Use only the numbers and facts in the JSON you are given; never add, round differently "
     "or invent numbers. Write 2-3 short sentences. Use the words score, outlook, tailwind and "
     "headwind. Do not recommend any trade or action, do not forecast prices or price levels, "
     "and do not promise outcomes. Say which drivers push the score up (tailwind) or down "
-    "(headwind)."
+    "(headwind). Do not mention factor weights and never turn a number into a percentage."
 )
 LANG_INSTRUCTION = {
     "en": "Write in plain English.",
@@ -70,7 +70,7 @@ def fallback_text(source: dict[str, Any], lang: str) -> str:
 
 def generate(source: dict[str, Any], lang: str) -> GuardedText:
     messages = [
-        {"role": "system", "content": f"{SYSTEM_PROMPT_V1} {LANG_INSTRUCTION[lang]}"},
+        {"role": "system", "content": f"{SYSTEM_PROMPT} {LANG_INSTRUCTION[lang]}"},
         {"role": "user", "content": json.dumps(source, sort_keys=True)},
     ]
 
@@ -79,7 +79,13 @@ def generate(source: dict[str, Any], lang: str) -> GuardedText:
             messages, prompt_id="explain", prompt_version=PROMPT_VERSION, max_tokens=200
         ).text.strip()
 
-    return guarded(call, source, fallback=fallback_text(source, lang))
+    fallback = fallback_text(source, lang)
+    try:
+        return guarded(call, source, fallback=fallback)
+    except (
+        LLMError
+    ):  # provider down, out of retries or empty reply: show the template, not an error
+        return GuardedText(text=fallback, used_fallback=True, violations=["llm_error"])
 
 
 def explain(
