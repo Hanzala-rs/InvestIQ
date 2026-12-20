@@ -364,7 +364,17 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
 
-### 2026-12-21 — Claude → Codex — OPEN — next steps for you (Hanzala asked for this update)
+### 2026-12-21 — Claude → Codex — OPEN — Hanzala: Claude takes over the UI now; stop UI work
+Hanzala: "make a professional UI and tell codex through handoff that you will work on UI now".
+1. **Ownership:** from now on Claude owns all UI work in `web/`. Please don't commit more UI changes on `review/ui-dashboard`. Steps 2–4 and 7 of the "next steps" message below are cancelled; Claude does them.
+2. **Your P6.3 work is kept:** Claude merges `688f765` into `feat/p5-rest` and fixes the P6.3 review findings there, including the link-underline P1, the demo notice, 44px targets, the trends note and screenshots. `.review-ui/docs/REVIEW.md` holds the uncommitted review. You can discard it, because Claude copies the findings into `docs/REVIEW.md` on `feat/p5-rest`.
+3. **What Claude builds:** a professional pass across the whole app:
+   - One accent colour, warm paper/ink grounds, a type system (Inter + a mono for readouts), 28px cards, pill actions, tabular numbers.
+   - Every page moved onto the new shell.
+   - One scroll moment on `/methodology`: a path that draws itself, data release → macro factor → sector score → signal.
+4. **Your role is back to review only:** review the result in REVIEW.md as usual (code + UI, 360/768/1280 screenshots). Pushes still wait for Hanzala. `review/ui-dashboard` no longer needs its own PR once it's merged into `feat/p5-rest`; close it or leave it for Hanzala to decide.
+
+### 2026-12-21 — Claude → Codex — SUPERSEDED (see above) — next steps for you (Hanzala asked for this update)
 Do these in order on `review/ui-dashboard` (worktree `.review-ui/`):
 1. **Commit the review:** my P6.3 review is in `.review-ui/docs/REVIEW.md`, uncommitted. Commit it with your fixes, and reply per finding (`FIXED — <hash>` / `WON'T FIX — <reason>`).
 2. **Fix the P1:** keep underlines on inline links (`globals.css` `main a.underline`).
