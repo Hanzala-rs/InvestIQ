@@ -13,7 +13,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.llm.client import LLMError, complete
-from app.llm.guardrails import GuardedText, guarded
+from app.llm.guardrails import GuardedText, guarded, normalize
 from app.models.scores import ScoreExplanation, SectorScore, StockScore
 
 PROMPT_VERSION = "v2"  # v2: no weights/percentages (live Groq run turned 0.6 into "60 %")
@@ -75,9 +75,11 @@ def generate(source: dict[str, Any], lang: str) -> GuardedText:
     ]
 
     def call() -> str:
-        return complete(
-            messages, prompt_id="explain", prompt_version=PROMPT_VERSION, max_tokens=200
-        ).text.strip()
+        return normalize(
+            complete(
+                messages, prompt_id="explain", prompt_version=PROMPT_VERSION, max_tokens=200
+            ).text.strip()
+        )
 
     fallback = fallback_text(source, lang)
     try:

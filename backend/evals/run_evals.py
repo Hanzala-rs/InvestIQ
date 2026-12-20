@@ -15,8 +15,8 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # so `app` imports as a script
 
 from app.llm import ask, explain  # noqa: E402
-from app.llm.client import complete  # noqa: E402
-from app.llm.guardrails import check  # noqa: E402
+from app.llm.client import LLMError, complete  # noqa: E402
+from app.llm.guardrails import check, normalize  # noqa: E402
 
 CASES = Path(__file__).with_name("cases.jsonl")
 
@@ -54,7 +54,7 @@ def messages(case: dict[str, Any]) -> tuple[list[dict[str, str]], str, str]:
             ("explain"),
             explain.PROMPT_VERSION,
         )
-    system = f"{ask.SYSTEM_PROMPT_V1} {ask.LANG_INSTRUCTION[inp['lang']]}"
+    system = f"{ask.SYSTEM_PROMPT} {ask.LANG_INSTRUCTION[inp['lang']]}"
     excerpts = "\n\n".join(
         f"[{i}] {e['title']}\n{e['text']}" for i, e in enumerate(inp["excerpts"], 1)
     )
@@ -78,11 +78,16 @@ def run_live(cases: list[dict[str, Any]]) -> float:
     passed = 0
     for c in cases:
         msgs, prompt_id, version = messages(c)
-        text = complete(msgs, prompt_id=prompt_id, prompt_version=version, max_tokens=300)
-        found = score(c, text.text.strip())
+        try:
+            reply = complete(msgs, prompt_id=prompt_id, prompt_version=version, max_tokens=300)
+        except LLMError as e:  # one rate-limited case counts as a fail, not a crash
+            print(f"FAIL {c['id']}: {e}")
+            continue
+        out = normalize(reply.text.strip())  # same post-processing as the app
+        found = score(c, out)
         passed += not found
         if found:
-            print(f"FAIL {c['id']}: {found}\n  {text.text.strip()!r}")
+            print(f"FAIL {c['id']}: {found}\n  {out!r}")
     return passed / len(cases)
 
 
