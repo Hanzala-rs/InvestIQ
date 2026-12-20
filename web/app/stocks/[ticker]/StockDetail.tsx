@@ -19,6 +19,7 @@ import {
   ScoreBadge,
   type Point,
 } from "../../sectors/scores";
+import WatchButton from "../../watchlist/WatchButton";
 
 type Stock = {
   ticker: string;
@@ -196,6 +197,7 @@ export default function StockDetail({
           </Link>
           {stock.is_shariah ? " · Shariah-compliant" : ""}
         </p>
+        <WatchButton ticker={stock.ticker} />
       </div>
       <Section id="price" title="Price">
         <Prices ticker={stock.ticker} />
