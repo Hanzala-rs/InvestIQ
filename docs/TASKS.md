@@ -57,7 +57,7 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 | P5.2 | Redis Streams + trigger rules | in-review | `feat/p3-sector-heatmap` |
 | P5.3 | SSE price updates in UI | todo | |
 | P5.4 | Web push + email, morning brief | todo | |
-| P5.5 | Public track record page | in-progress | `feat/p3-sector-heatmap` |
+| P5.5 | Public track record page | in-review | `feat/p3-sector-heatmap` |
 | P5.6 | Event calendar | todo | |
-| P5.7 | Rate simulator | in-progress | `feat/p3-sector-heatmap` |
+| P5.7 | Rate simulator | in-review | `feat/p3-sector-heatmap` |
 | P5.8 | Production deploy | todo | |
