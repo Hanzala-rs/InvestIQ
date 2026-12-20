@@ -18,6 +18,9 @@ P5.3 live SSE prices, P5.4 notifications + morning brief, P5.6 event calendar, P
 - Fill `pipeline/calendar/events.yaml` from SBP's MPC calendar and PBS's release calendar (currently placeholders, `confirmed: false`).
 - Sentry wiring in code (steps in `infra/prod/README.md`); `uv add pywebpush` + VAPID keys for real push.
 
+## 2b. UI design is Codex's (Hanzala's request, 2026-12-21)
+Codex owns the design system, dashboard design and the UI across all pages (task P6.3, branch `review/ui-dashboard`). Claude builds the first-pass `/dashboard` and chat assistant (P6.1, P6.2) and then keeps to backend/API. Other developers: don't restyle pages; coordinate in handoff §13.
+
 ## 3. Open work you can pick up
 
 ### 3a. Blocked on Hanzala (ask, don't guess)
