@@ -29,35 +29,35 @@ Status: `todo` / `in-progress` / `in-review` / `done`. Task details and "Done wh
 ## Phase 3 — Web MVP
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
-| P3.1 | FastAPI endpoints | in-review | #29, #30, #40 merged; #40 fixes on `feat/p3-sector-heatmap` |
+| P3.1 | FastAPI endpoints | in-review | #42 #29, #30, #40 merged; #40 fixes on `feat/p3-pages` |
 | P3.2 | Auth + user profile | done | #31, #32, #34, #35 merged. |
 | P3.3 | Market overview page | done | #36–#39 merged. No-match screenshots verified. |
-| P3.4 | Sector heatmap + detail | in-review | `feat/p3-sector-heatmap` |
-| P3.5 | Stock page | in-review | `feat/p3-sector-heatmap` |
-| P3.6 | Screener | in-review | `feat/p3-sector-heatmap` |
-| P3.7 | Comparator | in-review | `feat/p3-sector-heatmap` |
-| P3.8 | Watchlist | in-review | `feat/p3-sector-heatmap` |
-| P3.9 | Methodology page + disclaimer component | in-review | `feat/p3-sector-heatmap` |
-| P3.10 | English / Roman Urdu toggle | in-review | `feat/p3-sector-heatmap` |
+| P3.4 | Sector heatmap + detail | in-review | #42 `feat/p3-pages` |
+| P3.5 | Stock page | in-review | #42 `feat/p3-pages` |
+| P3.6 | Screener | in-review | #42 `feat/p3-pages` |
+| P3.7 | Comparator | in-review | #42 `feat/p3-pages` |
+| P3.8 | Watchlist | in-review | #42 `feat/p3-pages` |
+| P3.9 | Methodology page + disclaimer component | in-review | #42 `feat/p3-pages` |
+| P3.10 | English / Roman Urdu toggle | in-review | #43 `feat/p4-ai-layer` |
 
 ## Phase 4 — AI layer
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
-| P4.1 | `llm/` wrapper | in-review | `feat/p3-sector-heatmap` |
-| P4.2 | Explanation cards | in-review | backend `97ead59`, web `8af186d` |
-| P4.3 | Output guardrails | in-review | `feat/p3-sector-heatmap` |
-| P4.4 | RAG index | in-review | `feat/p3-sector-heatmap` |
-| P4.5 | "Ask the economy" chat | in-review | `feat/p3-sector-heatmap` |
-| P4.6 | LLM eval set + script | in-review | `feat/p3-sector-heatmap` |
+| P4.1 | `llm/` wrapper | in-review | #43 `feat/p4-ai-layer` |
+| P4.2 | Explanation cards | in-review | #43 backend `97ead59`, web `8af186d` |
+| P4.3 | Output guardrails | in-review | #43 `feat/p4-ai-layer` |
+| P4.4 | RAG index | in-review | #43 `feat/p4-ai-layer` |
+| P4.5 | "Ask the economy" chat | in-review | #43 `feat/p4-ai-layer` |
+| P4.6 | LLM eval set + script | in-review | #44 `feat/p5-live-and-evals` |
 
 ## Phase 5 — Live layer + extras
 | ID | Task | Status | Branch / PR |
 |---|---|---|---|
-| P5.1 | Live feed adapter + mock feed | in-review | `feat/p3-sector-heatmap` |
-| P5.2 | Redis Streams + trigger rules | in-review | `feat/p3-sector-heatmap` |
+| P5.1 | Live feed adapter + mock feed | in-review | #44 `feat/p5-live-and-evals` |
+| P5.2 | Redis Streams + trigger rules | in-review | #44 `feat/p5-live-and-evals` |
 | P5.3 | SSE price updates in UI | todo | |
 | P5.4 | Web push + email, morning brief | todo | |
-| P5.5 | Public track record page | in-review | `feat/p3-sector-heatmap` |
+| P5.5 | Public track record page | in-review | #44 `feat/p5-live-and-evals` |
 | P5.6 | Event calendar | todo | |
-| P5.7 | Rate simulator | in-review | `feat/p3-sector-heatmap` |
+| P5.7 | Rate simulator | in-review | #44 `feat/p5-live-and-evals` |
 | P5.8 | Production deploy | todo | |

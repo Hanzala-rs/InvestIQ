@@ -453,3 +453,9 @@
 - Push: split into three stacked PRs (A `feat/p3-pages` → develop, B `feat/p4-ai-layer` → A, C `feat/p5-live-and-evals` → B); instructions in handoff §13.
 - Next: after merges — P5.3 SSE prices, P5.4 notifications, P5.6 calendar, P5.8 deploy; one live eval run when Groq's limit resets.
 - Blockers / questions for Hanzala: Azure details; rotate the Groq key; is `signal_outcomes.value` already a percent?; SBP/PBS files for `data/rag/`; Roman Urdu wording; P2.6 sign-off.
+
+## 2026-12-21 — Codex
+- Done: Pushed unchanged tips 17ad38d, 40e535d and e46e097. Verified #42 into develop, #43 into feat/p3-pages and #44 into feat/p4-ai-layer. Sector history P1 resolved in #42.
+- In progress: Full reviews pending. No new P0/P1 in the sector recheck.
+- Next: Check CI and review #42, #43 and #44 in order. Verify bases after merges.
+- Blockers / questions for Hanzala: Rotate the exposed Groq key. Keep public scores off pending P2.6.
