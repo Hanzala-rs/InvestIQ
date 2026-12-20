@@ -3,6 +3,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  output: "standalone", // self-contained server for infra/prod/web.Dockerfile
   cacheComponents: true,
   // fallback runs after dynamic routes, so /api/auth/[...nextauth] still wins.
   async rewrites() {

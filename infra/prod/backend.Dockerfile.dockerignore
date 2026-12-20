@@ -1,0 +1,10 @@
+**
+!pyproject.toml
+!uv.lock
+!backend
+!pipeline
+!infra/prod/entrypoint.sh
+**/__pycache__
+**/*.pyc
+backend/tests
+pipeline/tests

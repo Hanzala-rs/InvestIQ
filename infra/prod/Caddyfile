@@ -1,0 +1,25 @@
+# Caddy gets and renews the TLS certificate for SITE_DOMAIN automatically (DNS A record must point here).
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# Auth.js lives in the Next app under /api/auth; every other /api/* goes to FastAPI.
+	@auth path /api/auth /api/auth/*
+	handle @auth {
+		reverse_proxy web:3000
+	}
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

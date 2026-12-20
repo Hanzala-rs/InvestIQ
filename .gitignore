@@ -8,3 +8,6 @@ __pycache__/
 node_modules/
 .next/
 data/rag/
+
+# production env (infra/prod)
+.env.prod

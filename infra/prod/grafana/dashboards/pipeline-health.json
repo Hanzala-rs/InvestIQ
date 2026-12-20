@@ -1,0 +1,41 @@
+{
+  "title": "InvestIQ pipeline health",
+  "uid": "investiq-pipeline",
+  "schemaVersion": 39,
+  "time": { "from": "now-30d", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Days since last price row",
+      "gridPos": { "x": 0, "y": 0, "w": 8, "h": 6 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "investiq-pg" },
+      "targets": [
+        { "refId": "A", "format": "table", "rawQuery": true, "editorMode": "code",
+          "rawSql": "SELECT current_date - max(date) AS days FROM prices_daily" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Signals logged (24h)",
+      "gridPos": { "x": 8, "y": 0, "w": 8, "h": 6 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "investiq-pg" },
+      "targets": [
+        { "refId": "A", "format": "table", "rawQuery": true, "editorMode": "code",
+          "rawSql": "SELECT count(*) FROM signals_log WHERE created_at > now() - interval '24 hours'" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Signals logged per day",
+      "gridPos": { "x": 0, "y": 6, "w": 16, "h": 8 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "investiq-pg" },
+      "targets": [
+        { "refId": "A", "format": "time_series", "rawQuery": true, "editorMode": "code",
+          "rawSql": "SELECT date_trunc('day', created_at) AS time, count(*) AS signals FROM signals_log WHERE $__timeFilter(created_at) GROUP BY 1 ORDER BY 1" }
+      ]
+    }
+  ]
+}
