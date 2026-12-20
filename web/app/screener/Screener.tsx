@@ -102,7 +102,7 @@ export default function Screener({
     <>
       <form
         onSubmit={onSubmit}
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+        className="filters grid grid-cols-1 gap-4 sm:grid-cols-2"
       >
         {field(
           c("sector"),
