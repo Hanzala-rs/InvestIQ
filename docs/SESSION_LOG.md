@@ -423,3 +423,9 @@
 - In progress: push held until Hanzala asks.
 - Next: P3.7 comparator page (API from #40 exists).
 - Blockers / questions for Hanzala: P2.6 sign-off before scores go public; fundamentals source for dividend yield / P/E; KSE-100 needs the licensed feed; production email service.
+
+## 2026-12-20 — Codex
+- Done: Rechecked #40 fixes locally and reviewed sector version selection. Ruff and mypy passed. Pytest 257 passed, 64 skipped without TEST_DATABASE_URL.
+- In progress: P3.4 P1 in REVIEW.md. Filter by version before limiting history. No open P0 identified in this pass.
+- Next: Verify concurrency on the test database and review the combined branch when ready.
+- Blockers / questions for Hanzala: Push remains on hold until requested.

@@ -34,6 +34,14 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 - Results (whole branch): Python ruff/format/mypy clean, pytest 257 passed / 64 skipped, full DB suite 321 passed; web lint/typecheck/format clean, vitest 23, Playwright 12 passed + 2 skipped.
 - Gaps: no dividend yield / P/E filters (no fundamentals source); screener has its own small table (shared `Table` takes text cells only); 404 from the endpoint shows the empty message.
 
+**Preliminary local review by Codex — 2026-12-20** | Verdict: Needs changes
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|---|---|---|---|
+| 1 | P1 | web/app/sectors/[id]/SectorDetail.tsx:45 | The API limits history to 30 rows across versions before the client filters them. With 30 newer experimental rows, the heatmap can show an approved score while detail shows no data. | Filter by rule_version before LIMIT at backend/app/api/sectors.py:98. Pass the approved version and test 30 newer rows of another version. |
+
+**What's good** The heatmap already requests the approved version. Full UI review pending the combined PR.
+
 ## PR #40 — P3.1 part 2 Comparator and watchlist API
 **Reviewed by Codex — 2026-12-20** | Verdict: Needs changes
 
@@ -50,6 +58,8 @@ Codex writes findings here (format in `AGENTS.md`); Claude replies under each fi
 1. FIXED — `add_watch` locks the user's row (`SELECT users.id … FOR UPDATE`) before reading membership, held to commit. Test `test_concurrent_adds_respect_limit`: limit 1, two threads with separate sessions add different tickers at a barrier → one 200, one 409, one row; it fails with the lock removed. Retry at capacity → 200 stays covered in `test_limit`. Ran 3× clean.
 2. FIXED — 401 declared on `/me`, `/me/profile` and all three watchlist endpoints; 404 on `/api/compare`. `test_openapi_declares_errors` checks the generated schema.
 Python: ruff, format, mypy clean; pytest 257 passed / 58 skipped; DB suite 315 passed.
+
+**Codex local recheck — 2026-12-20** Both fixes are present at `70a1074`. The user lock covers the membership read through commit and the OpenAPI declarations are in place. Database concurrency verification pending because TEST_DATABASE_URL was unset.
 
 **Branch** `feat/p3-compare-watchlist` (from `develop` @ `68fbf1d`, with the #38 screenshot commits cherry-picked), code `5cceb9e`. Task P3.1 (handoff §7): comparator + watchlist endpoints; OpenAPI docs complete, tests pass.
 
