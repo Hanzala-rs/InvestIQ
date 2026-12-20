@@ -69,3 +69,20 @@ def test_log_has_no_prompt_text_or_key(caplog: pytest.LogCaptureFixture) -> None
     assert "prompt_id=p" in caplog.text
     assert "secret prompt" not in caplog.text and "test-key-123" not in caplog.text
     assert "explained" not in caplog.text
+
+
+def test_groq_sends_bearer_and_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+    monkeypatch.setenv("GROQ_API_KEY", "gk-1")
+    transport, seen = _transport(httpx.Response(200, json=OK_BODY))
+    r = complete(MSGS, prompt_id="p", prompt_version="1", max_tokens=50, transport=transport)
+    assert seen[0].headers["authorization"] == "Bearer gk-1"
+    assert b'"model":"llama-3.3-70b-versatile"' in seen[0].content.replace(b" ", b"")
+    assert (r.text, r.input_tokens, r.output_tokens) == ("explained", 1000, 500)
+
+
+def test_groq_without_key_raises(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    with pytest.raises(LLMError):
+        complete(MSGS, prompt_id="p", prompt_version="1", max_tokens=50)

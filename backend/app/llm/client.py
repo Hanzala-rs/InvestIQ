@@ -2,6 +2,8 @@
 
 `LLM_PROVIDER=fake` (default) returns canned text with no network, for dev, CI and tests.
 `LLM_PROVIDER=azure` calls the Azure OpenAI Chat Completions REST API with httpx.
+`LLM_PROVIDER=groq` calls Groq's OpenAI-compatible Chat Completions API (chat only).
+`EMBED_PROVIDER` (fake|azure) picks embeddings separately, since Groq has no embeddings API.
 Logs metadata only (ids, tokens, latency, cost, outcome); never prompt text, output or keys.
 """
 
@@ -82,15 +84,36 @@ def complete(
         result = LLMResult(text, "fake", prompt_id, prompt_version, input_tokens, 3, 0, 0.0)
         _log(prompt_id, prompt_version, "fake", "ok", input_tokens=input_tokens, output_tokens=3)
         return result
-    if provider != "azure":
-        raise LLMError(f"unknown LLM_PROVIDER {provider!r} (use 'azure' or 'fake')")
-
-    deployment = _env("AZURE_OPENAI_DEPLOYMENT")
-    body = {"messages": messages, "max_tokens": max_tokens, "temperature": temperature}
+    body: dict[str, Any] = {
+        "messages": messages,
+        "max_tokens": max_tokens,
+        "temperature": temperature,
+    }
     start = time.monotonic()
-    data, attempts = _azure_post(
-        deployment, "chat/completions", body, prompt_id, prompt_version, transport
-    )
+    if provider == "azure":
+        deployment = _env("AZURE_OPENAI_DEPLOYMENT")
+        data, attempts = _azure_post(
+            deployment, "chat/completions", body, prompt_id, prompt_version, transport
+        )
+    elif provider == "groq":
+        deployment = _env("GROQ_MODEL", "llama-3.3-70b-versatile")
+        key = _env("GROQ_API_KEY")
+        if not key:
+            raise LLMError("Groq is not configured (GROQ_API_KEY)")
+        base = _env("GROQ_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/")
+        data, attempts = _post(
+            f"{base}/chat/completions",
+            {"Authorization": f"Bearer {key}"},
+            body | {"model": deployment},
+            {},
+            "Groq",
+            deployment,
+            prompt_id,
+            prompt_version,
+            transport,
+        )
+    else:
+        raise LLMError(f"unknown LLM_PROVIDER {provider!r} (use 'azure', 'groq' or 'fake')")
     usage = data.get("usage", {})
     in_tok = int(usage.get("prompt_tokens", 0))
     out_tok = int(usage.get("completion_tokens", 0))
@@ -134,6 +157,31 @@ def _azure_post(
         raise LLMError("Azure OpenAI is not configured (endpoint, key, deployment)")
     api_version = _env("AZURE_OPENAI_API_VERSION", "2024-10-21")
     url = f"{endpoint}/openai/deployments/{deployment}/{op}"
+    return _post(
+        url,
+        {"api-key": key},
+        body,
+        {"api-version": api_version},
+        "Azure OpenAI",
+        deployment,
+        log_id,
+        log_version,
+        transport,
+    )
+
+
+def _post(
+    url: str,
+    headers: dict[str, str],
+    body: dict[str, Any],
+    params: dict[str, str],
+    label: str,
+    log_model: str,
+    log_id: str,
+    log_version: str,
+    transport: httpx.BaseTransport | None,
+) -> tuple[dict[str, Any], int]:
+    """POST JSON with retries on 429/5xx/timeouts (ADR-013). Never logs headers or body."""
     retries = int(_env("LLM_MAX_RETRIES", "2"))
     timeout = float(_env("LLM_TIMEOUT_SECONDS", "20"))
 
@@ -141,9 +189,7 @@ def _azure_post(
         for attempt in range(retries + 1):
             response: httpx.Response | None = None
             try:
-                response = http.post(
-                    url, params={"api-version": api_version}, headers={"api-key": key}, json=body
-                )
+                response = http.post(url, params=params, headers=headers, json=body)
             except httpx.TimeoutException:
                 reason = "timeout"
             except httpx.TransportError:
@@ -152,15 +198,15 @@ def _azure_post(
                 if response.status_code == 429 or response.status_code >= 500:
                     reason = f"http_{response.status_code}"
                 elif response.is_error:
-                    _log(log_id, log_version, deployment, f"http_{response.status_code}")
-                    raise LLMError(f"Azure OpenAI rejected the request: {response.status_code}")
+                    _log(log_id, log_version, log_model, f"http_{response.status_code}")
+                    raise LLMError(f"{label} rejected the request: {response.status_code}")
                 else:
                     data: dict[str, Any] = response.json()
                     return data, attempt + 1
-            _log(log_id, log_version, deployment, reason, attempt=attempt + 1)
+            _log(log_id, log_version, log_model, reason, attempt=attempt + 1)
             if attempt < retries:
                 time.sleep(_retry_wait(attempt, response))
-    raise LLMError(f"Azure OpenAI failed after {retries + 1} attempts ({reason})")
+    raise LLMError(f"{label} failed after {retries + 1} attempts ({reason})")
 
 
 def embed_dim() -> int:
@@ -174,12 +220,13 @@ def embed(
     transport: httpx.BaseTransport | None = None,
 ) -> list[list[float]]:
     """Embed texts. fake = deterministic unit vectors from a hash (no network);
-    azure = Embeddings REST on `model_id` or AZURE_OPENAI_EMBED_DEPLOYMENT."""
-    provider = _env("LLM_PROVIDER", "fake")
+    azure = Embeddings REST on `model_id` or AZURE_OPENAI_EMBED_DEPLOYMENT.
+    Chosen by EMBED_PROVIDER, not LLM_PROVIDER (Groq has no embeddings)."""
+    provider = _env("EMBED_PROVIDER", "fake")
     if provider == "fake":
         return [_fake_vector(t, embed_dim()) for t in texts]
     if provider != "azure":
-        raise LLMError(f"unknown LLM_PROVIDER {provider!r} (use 'azure' or 'fake')")
+        raise LLMError(f"unknown EMBED_PROVIDER {provider!r} (use 'azure' or 'fake')")
     deployment = model_id or _env("AZURE_OPENAI_EMBED_DEPLOYMENT")
     data, attempts = _azure_post(
         deployment, "embeddings", {"input": texts}, "embed", "-", transport
