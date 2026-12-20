@@ -96,7 +96,7 @@ def complete(
             deployment, "chat/completions", body, prompt_id, prompt_version, transport
         )
     elif provider == "groq":
-        deployment = _env("GROQ_MODEL", "llama-3.3-70b-versatile")
+        deployment = _env("GROQ_MODEL", "openai/gpt-oss-120b")
         key = _env("GROQ_API_KEY")
         if not key:
             raise LLMError("Groq is not configured (GROQ_API_KEY)")

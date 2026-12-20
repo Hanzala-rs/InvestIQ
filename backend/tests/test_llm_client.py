@@ -77,7 +77,7 @@ def test_groq_sends_bearer_and_model(monkeypatch: pytest.MonkeyPatch) -> None:
     transport, seen = _transport(httpx.Response(200, json=OK_BODY))
     r = complete(MSGS, prompt_id="p", prompt_version="1", max_tokens=50, transport=transport)
     assert seen[0].headers["authorization"] == "Bearer gk-1"
-    assert b'"model":"llama-3.3-70b-versatile"' in seen[0].content.replace(b" ", b"")
+    assert b'"model":"openai/gpt-oss-120b"' in seen[0].content.replace(b" ", b"")
     assert (r.text, r.input_tokens, r.output_tokens) == ("explained", 1000, 500)
 
 
