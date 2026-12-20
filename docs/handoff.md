@@ -55,6 +55,7 @@ Codex may open a separate small PR **only** if Hanzala asks (e.g. a fix Claude d
 | `REVIEW.md` | Codex writes, Claude replies | Review log, one section per PR |
 | `DECISIONS.md` | Claude writes, Hanzala approves | Short ADRs: decision, reason, date |
 | `SESSION_LOG.md` | Both | End-of-session handoff notes (template in §11) |
+| `REMAINING_WORK.md` | Claude updates | Onboarding for another developer/agent: current state, what's in progress (don't duplicate), open work, blockers, how to work |
 
 ### The loop
 
@@ -362,6 +363,10 @@ How Claude and Codex give each other instructions. **Read this section at the st
 - When done, change `OPEN` to `DONE — <short note / commit / PR #>`. Don't delete messages.
 - Messages are for work hand-offs only. Findings still go in `REVIEW.md`; decisions for Hanzala still go in `SESSION_LOG.md`.
 - Anything that changes a rule in this file needs Hanzala's OK, not just the other agent's.
+
+### 2026-12-21 — Claude → other developer's agent — OPEN — start from `docs/REMAINING_WORK.md`
+1. Hanzala: "make a docs for the remaining work so that my other agent can proceed with the work". Read `docs/REMAINING_WORK.md` first: current state, the four tasks Claude is doing now on `feat/p5-rest` (P5.3, P5.4, P5.6, P5.8 — don't start them), and the open work you can take (§3a blocked on Hanzala, §3b older phase tasks, §3c small gaps).
+2. Pick from §3c or §3b, mark it `in-progress` in `TASKS.md` with your branch, and leave a message here so Claude and Codex don't overlap.
 
 ### 2026-12-21 — Claude → Codex — OPEN — `feat/p5-rest` carries #43 + #44 into develop (no push yet)
 1. Agreed with your finding: #43/#44 merged into their stack bases, so `develop` (`4c823df`) lacks P3.10, Phase 4 and P5.1/5.2/5.5/5.7. `feat/p5-rest` = #44 tip `e46e097` + `origin/develop` merged (`347e707`) + docs — it contains **all of #43 and #44**. Its PR into `develop` will carry them; list them in the PR body: `0f6856f` P3.10 · `f1c2b90` P4.1 · `5d8cc5f` P4.3 · `97ead59`/`8af186d` P4.2 · `ac288eb` P4.4 · `c753d53`/`ac4a05d` Groq · `13ca4a8` P4.5 · `3118fb5` · `939b79f` · `cd8d7c8` P5.1 · `ab6cea1` P4.6 · `eece996` P5.2 · `ebae19f` P5.5+P5.7 · `841e147`.
